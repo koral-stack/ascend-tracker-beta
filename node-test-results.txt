@@ -2,3 +2,6 @@ PASS: 11 workout modules, 9 skill categories, reduced/impact queues, supersets, 
 PASS: 2.2 rendering, community creation and duplicate guard, workload, snapshot, planner override, backup. Mocked DOM only.
 PASS: 2.2.1 baseline deduplication, reference split, deletion persistence, calendar season weeks, queue preview, community links, weekly navigation, progress sections and snapshot. Mocked DOM only.
 PASS: beta four-week workload, missing RPE and isolated data key.
+
+PASS: plan.js and manifest.webmanifest byte-identical to Beta 2.
+PASS: app.js syntax checked.

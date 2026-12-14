@@ -1,6 +1,6 @@
-PASS: startup, all main tabs, preview, nested history, header and browser back, native History API
-PASS: legacy schema-v1 backup import, baseline and legacy text preserved, production storage untouched
-PASS: structured community creation/edit, station count, legacy text, no false strength sets, coach snapshot and CSV
-PASS: real DOM and browser History API, workout and timer state saved to simulated storage; offline not exercised
-PASS: Beta 2 expiry auto-hide, cue selection, skip auto-scroll and draft round-trip; physical audio not tested
-PASS: no uncaught JavaScript errors; stable data key not changed
+PASS: startup, synthetic Beta-2 schema-v1 backup import, IDs/references/check-in/deletion preserved, separate storage key; five primary overviews fit 393×852 CSS pixels in fixture.
+PASS: volume range/output/save, settings separation, 4/8/12 week filters, load graph, matching detail table, native back.
+PASS: searchable explicit picker, custom name, station data, navigation draft, template without old performance, activity creation/edit.
+PASS: strength stepper, manual log and rest timer, skip set and exercise, explicit finish.
+PASS: integrated left/right timer, auto-dismiss, duration proposal, no automatic performance logging.
+PASS: coach snapshot, JSON backup, CSV export handlers and production sentinel; no page errors. Inline Chromium with mocked localStorage; deadlines advanced for tests. Service worker, actual Android audio and wake lock NOT verified.
