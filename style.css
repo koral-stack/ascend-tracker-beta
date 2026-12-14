@@ -170,3 +170,13 @@ form label{margin:10px 0}
 .live3 .stepper3 input{height:48px!important;min-height:48px!important;padding:4px!important}.live3 .stepper3>div{height:44px}.live3 .stepper3 button{min-width:0;min-height:44px;padding:0}
 .dots4{padding:6px 3px 8px;gap:7px}.dots4 button{border:1px solid var(--input-line);font-variant-numeric:tabular-nums}.dots4 .selected4{background:var(--brand);border-color:var(--brand);color:#fff;outline:2px solid var(--category-wine);outline-offset:1px}.dots4 .done4:not(.selected4){background:var(--active);border-color:var(--lime);color:var(--lime)}.dots4 .deferred4:not(.selected4){border:2px dashed var(--rose)}
 @media(max-width:370px){.tree4{gap:10px 24px}.tree4 button.skill-node::before{width:12px;right:-13px}.tree4 button.skill-node:nth-child(even)::before{left:-13px}.journal-metrics{gap:5px}.live3 .panel form>.grid label:has(.stepper3){padding:3px}}
+
+
+/* DESIGN LAB 06 — Liquid Titanium / Satin Mirror */
+:root,:root[data-appearance=dark]{--titanium:linear-gradient(115deg,#626e75 0%,#aebac0 23%,#d3dbdf 34%,#8e9ba2 47%,#a1adb3 62%,#e2e7e9 79%,#78858b 100%);--metal-logo:linear-gradient(180deg,#e2e7e9 0%,#cbd5da 40%,#a1adb4 51%,#e2e7e9 84%,#b4c0c6 100%);--mirror-logo:linear-gradient(115deg,#b4c0c6 15%,#d3dce0 35%,#fff 45%,#a1adb4 49%,#e2e7e9 60%,#b4c0c6 85%)}
+:root[data-appearance=light]{--titanium:linear-gradient(115deg,#68747a,#b8c2c6 26%,#edf0ef 37%,#87949a 50%,#c6cfd1 77%,#667278);--metal-logo:linear-gradient(180deg,#46535a,#5c696f 46%,#414e55 52%,#536168);--mirror-logo:linear-gradient(115deg,#46535a 15%,#56636a 35%,#5c696f 45%,#414e55 49%,#58656b 60%,#46535a 85%)}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){.brand.mirror-once{background-image:var(--mirror-logo);background-size:230% 100%;animation:ascend-mirror-once 850ms cubic-bezier(.22,.61,.36,1) both}}
+@keyframes ascend-mirror-once{from{background-position:100% 50%}to{background-position:0% 50%}}
+.hero::after{content:"";width:20px;height:24px;clip-path:none;background:var(--titanium);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath fill='white' d='M7 0H10L3 24H0Z M17 0H20L13 24H10Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath fill='white' d='M7 0H10L3 24H0Z M17 0H20L13 24H10Z'/%3E%3C/svg%3E");-webkit-mask-size:contain;mask-size:contain;opacity:.72}
+@media(prefers-reduced-motion:reduce){.brand.mirror-once{animation:none;background-image:var(--metal-logo);background-size:auto}}
+@media(forced-colors:active){.brand.mirror-once{animation:none;background:none;color:CanvasText;-webkit-text-fill-color:CanvasText}.hero::after{display:none}}
