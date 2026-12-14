@@ -87,7 +87,7 @@ button:active:not(:disabled){filter:brightness(.93)}button:focus-visible{outline
 
 /* DESIGN LAB 04 — Titanium Signature / interaction and accessibility */
 :root,:root[data-appearance=dark]{--titanium:linear-gradient(115deg,#515c62 0%,#aeb9be 22%,#e0e5e6 34%,#768389 47%,#515c62 65%,#a9b5b9 88%,#667278);--metal-ink:#c4cdd0;--metal-logo:linear-gradient(180deg,#f4f6f6 8%,#cbd3d6 45%,#a1aeb3 52%,#e2e7e8 90%);--focus:#c1d4b8;--input-line:#76817d;--hero-base:#24292a;--nav-glass:rgba(18,20,21,.96)}
-:root[data-appearance=light]{--titanium:linear-gradient(115deg,#68747a,#b8c2c6 25%,#edf0ef 34%,#78858b 50%,#aeb8bc 77%,#667278);--metal-ink:#46535a;--metal-logo:linear-gradient(180deg,#46535a,#65747b 46%,#414e55 52%,#536168);--focus:#52694d;--input-line:#78867b;--hero-base:#e8ebe5;--nav-glass:rgba(241,242,239,.96)}
+:root[data-appearance=light]{--titanium:linear-gradient(115deg,#68747a,#b8c2c6 25%,#edf0ef 34%,#78858b 50%,#aeb8bc 77%,#667278);--metal-ink:#46535a;--metal-logo:linear-gradient(180deg,#46535a,#5c696f 46%,#414e55 52%,#536168);--focus:#52694d;--input-line:#78867b;--hero-base:#e8ebe5;--nav-glass:rgba(241,242,239,.96)}
 .brand{color:var(--metal-ink);font-weight:900;letter-spacing:-.055em}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){.brand{background:var(--metal-logo);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.brand .slash{color:var(--lime);-webkit-text-fill-color:var(--lime)}}
 :root[data-appearance=light] .brand .slash{color:var(--brand);-webkit-text-fill-color:var(--brand)}
