@@ -2,4 +2,5 @@ PASS: startup, all main tabs, preview, nested history, header and browser back, 
 PASS: legacy schema-v1 backup import, baseline and legacy text preserved, production storage untouched
 PASS: structured community creation/edit, station count, legacy text, no false strength sets, coach snapshot and CSV
 PASS: real DOM and browser History API, workout and timer state saved to simulated storage; offline not exercised
+PASS: Beta 2 expiry auto-hide, cue selection, skip auto-scroll and draft round-trip; physical audio not tested
 PASS: no uncaught JavaScript errors; stable data key not changed

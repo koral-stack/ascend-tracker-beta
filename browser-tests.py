@@ -17,7 +17,7 @@ try:
   page=ctx.new_page(); errors=[];page.on('pageerror',lambda e: errors.append(str(e)));page.on('dialog',lambda d:d.accept())
   page.set_default_timeout(5000)
   if INLINE:
-   html=(ROOT/'index.html').read_text();html=html.replace('<link rel="stylesheet" href="style.css?v=beta1">','<style>'+ (ROOT/'style.css').read_text()+'</style>');html=html.replace('<script src="plan.js?v=beta1"></script>','<script>'+ (ROOT/'plan.js').read_text()+'</script>');html=html.replace('<script src="app.js?v=beta1"></script>','<script>'+ (ROOT/'app.js').read_text()+'</script>');html=html.replace('<head>','<head><script>const betaTestStore=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>betaTestStore.get(k)??null,setItem:(k,v)=>betaTestStore.set(k,String(v)),removeItem:k=>betaTestStore.delete(k)}});</script>');page.set_content(html,wait_until='domcontentloaded',timeout=5000)
+   html=(ROOT/'index.html').read_text();html=html.replace('<link rel="stylesheet" href="style.css?v=beta2">','<style>'+ (ROOT/'style.css').read_text()+'</style>');html=html.replace('<script src="plan.js?v=beta2"></script>','<script>'+ (ROOT/'plan.js').read_text()+'</script>');html=html.replace('<script src="app.js?v=beta2"></script>','<script>'+ (ROOT/'app.js').read_text()+'</script>');html=html.replace('<head>','<head><script>const betaTestStore=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>betaTestStore.get(k)??null,setItem:(k,v)=>betaTestStore.set(k,String(v)),removeItem:k=>betaTestStore.delete(k)}});</script>');page.set_content(html,wait_until='domcontentloaded',timeout=5000)
   else: page.goto(url)
   expect(page.locator('#app h1').first).to_have_text('Ready to ascend?');expect(page.locator('#nav button')).to_have_count(6)
   assert page.evaluate('typeof window.history.pushState')=='function'
@@ -39,7 +39,7 @@ try:
   else:
    with page.expect_download() as dl: page.locator('[data-action=snapshot]').click()
    snapshot=Path(dl.value.path()).read_text()
-  assert '3.0-beta.1' in snapshot and 'Original free-text stations' in snapshot and '"stations"' in snapshot and '"reps": 31' in snapshot
+  assert '3.0-beta.2' in snapshot and 'Original free-text stations' in snapshot and '"stations"' in snapshot and '"reps": 31' in snapshot
   if INLINE:
    page.evaluate("window.betaCsv='';download=(name,data)=>{window.betaCsv=data};exportCSV()");assert 'community-station' in page.evaluate('window.betaCsv')
   else:
@@ -51,8 +51,17 @@ try:
   if INLINE:
    assert page.evaluate('JSON.parse(localStorage.getItem(KEY)).active.logs.length')==1;assert page.evaluate('JSON.parse(localStorage.getItem(KEY)).timer.deadline')==deadline;print('PASS: real DOM and browser History API, workout and timer state saved to simulated storage; offline not exercised')
   else:
-   page.wait_for_function('navigator.serviceWorker.controller !== null');cache_names=page.evaluate('caches.keys()');assert 'ascendbeta-3.0-beta1-001' in cache_names
+   page.wait_for_function('navigator.serviceWorker.controller !== null');cache_names=page.evaluate('caches.keys()');assert 'ascendbeta-3.0-beta2-001' in cache_names
    ctx.set_offline(True);page.reload();expect(page.locator('#app h1').first).to_have_text('Ready to ascend?');assert page.evaluate('state.active.logs.length')==1;assert page.evaluate('state.timer.deadline')==deadline;assert page.evaluate('state.sessions[1].stations[1].reps')==31;page.locator('[data-tab=train]').click();expect(page.locator('[data-tab=train]')).to_have_class('active');page.evaluate("window.history.back()");expect(page.locator('[data-tab=today]')).to_have_class('active');print('PASS: live workout set, timer deadline, finish/back, real service worker, offline reload, persisted station and active data')
+  # Beta 2 timer expiration, cue selection, scroll and draft round-trip.
+  page.evaluate("state.settings.workout2={prep:false,voice:false,sound:false,vibration:false,dismiss:true,awake:false};startTimer(30,'WORK TIMER');state.timer.deadline=Date.now()-1;updateTimer()")
+  assert page.evaluate('state.timer===null');expect(page.locator('#timer')).to_be_hidden()
+  assert page.evaluate("timerCue2({label:'WORK TIMER',duration:30,last:16},15,prefDefaults2)")=='Halfway done'
+  assert page.evaluate("timerCue2({label:'WORK TIMER',duration:30,last:11},10,prefDefaults2)")=='Ten seconds left'
+  assert page.evaluate("timerCue2({label:'WORK TIMER',duration:30,last:6},5,prefDefaults2)")=='5'
+  page.locator('[data-tab=train]').click();expect(page.locator('[data-tab=train]')).to_have_class('active');page.locator('[data-action=skip-exercise]').click();assert page.evaluate('window.scrollY')<=5
+  page.locator('[data-tab=today]').click();expect(page.locator('[data-tab=today]')).to_have_class('active');page.get_by_role('button',name='Community log',exact=True).click();page.locator('[name=title]').fill('Draft test');page.locator('[name=duration]').fill('25');page.locator('[data-action=station-add]').click();page.locator('[name=station-name]').fill('Row');page.locator('[name=station-distance]').fill('500');page.evaluate('window.history.back()');expect(page.locator('[data-tab=today]')).to_have_class('active');page.get_by_role('button',name='Community log',exact=True).click();expect(page.locator('[name=title]')).to_have_value('Draft test');expect(page.locator('[name=station-distance]')).to_have_value('500');assert page.evaluate('state.sessions.length')==2
+  print('PASS: Beta 2 expiry auto-hide, cue selection, skip auto-scroll and draft round-trip; physical audio not tested')
   assert not errors,errors
   assert page.evaluate("localStorage.getItem('ascend.v1')")=='production-sentinel'
   browser.close();print('PASS: no uncaught JavaScript errors; stable data key not changed')
