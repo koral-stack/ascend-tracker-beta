@@ -3,4 +3,6 @@ PASS: volume range/output/save, settings separation, 4/8/12 week filters, load g
 PASS: searchable explicit picker, custom name, station data, navigation draft, template without old performance, activity creation/edit.
 PASS: strength stepper, manual log and rest timer, skip set and exercise, explicit finish.
 PASS: integrated left/right timer, auto-dismiss, duration proposal, no automatic performance logging.
+PASS: dark/light appearance, skill branches, milestones, direct weight update preserving recovery, journal search and details, equipment catalogue.
+PASS: band multi-selection and log, manual rest sheet, overview and previous/next, simulated horizontal touch, no lost/duplicated sets, general session complaints.
 PASS: coach snapshot, JSON backup, CSV export handlers and production sentinel; no page errors. Inline Chromium with mocked localStorage; deadlines advanced for tests. Service worker, actual Android audio and wake lock NOT verified.
