@@ -199,3 +199,12 @@ button[data-id=journeyRC2]{background:linear-gradient(125deg,var(--surface),var(
 .band-swatch{display:inline-block;width:12px;height:12px;flex:none;border-radius:50%;background:var(--band-color);border:1px solid var(--input-line);vertical-align:middle;margin-right:8px}
 .body-check-rc2{margin:12px 0}.body-region-rc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.body-region-rc2>small{grid-column:1/-1;font:600 10px ui-monospace,monospace;letter-spacing:.13em;color:var(--muted)}.body-region-rc2 label{min-width:0;margin:3px 0}.body-region-rc2 select,.body-region-rc2 input{width:100%;min-width:0}
 @media(max-width:350px){.body-region-rc2{grid-template-columns:1fr}}
+
+
+/* RC2 personal-record signature */
+.pr-signature-rc2{border:1px solid transparent;background:linear-gradient(125deg,var(--panel),var(--surface)) padding-box,var(--titanium) border-box;position:relative;overflow:hidden}
+.pr-signature-rc2>small{color:var(--metal-ink);font-weight:750;letter-spacing:.1em}
+.pr-signature-rc2::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#b4c0c622 48%,#e2e7e94a 50%,transparent 68%);transform:translateX(-110%);animation:pr-signature-sweep 850ms cubic-bezier(.22,.61,.36,1) both}
+@keyframes pr-signature-sweep{to{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.pr-signature-rc2::before{animation:none;display:none}}
+@media(forced-colors:active){.pr-signature-rc2{border:1px solid CanvasText;background:Canvas}.pr-signature-rc2::before{display:none}}
