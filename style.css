@@ -239,3 +239,24 @@ nav button.active::after{animation:tab-arrive-rc2 180ms ease-out both}
 @media(max-width:350px){.entry-pillars{grid-template-columns:1fr}.entry-pillar{min-height:66px;display:grid;grid-template-columns:28px 1fr;align-content:center;align-items:center}.entry-pillar small{grid-column:2}.entry-copy h1{font-size:54px}}
 @media(prefers-reduced-motion:reduce){.entry-chrome,.toast-arrive-rc2,nav button.active::after{animation:none!important}button:not(:disabled):active{transform:none}}
 @media(forced-colors:active){.entry-hero,.entry-pillar{background:Canvas;color:CanvasText;border:1px solid CanvasText}.entry-chrome,.hero::before,.hero::after{display:none}.entry-copy h1,.entry-copy p,.entry-copy small,.entry-caption,.entry-pillar small{color:CanvasText}}
+
+
+/* Mobile final usability pass */
+.overview-section-rc2{font-size:15px;margin:20px 0 8px;letter-spacing:-.02em}
+.overview-intro-rc2{max-width:45ch}
+@media(max-width:600px){
+ header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+ .entry-hero{min-height:clamp(265px,43svh,360px)}
+ .entry-actions{position:sticky;bottom:0;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);z-index:2}
+ .entry-actions .primary{margin-top:0}
+ .entry-pillar{min-height:108px}
+ .mobile-flow-rc2 label{line-height:1.35}
+ .mobile-flow-rc2 summary{min-height:44px;display:flex;align-items:center}
+ .mobile-flow-rc2 input,.mobile-flow-rc2 select,.mobile-flow-rc2 textarea{scroll-margin-bottom:100px}
+ .keyboard-open-rc2 nav{display:none!important}
+ .keyboard-open-rc2 #timer{bottom:8px}
+ .keyboard-open-rc2 main{padding-bottom:100px}
+ .keyboard-open-rc2 .entry-actions{position:static}
+ .pillrow button{min-height:44px}
+ .panel .row{min-width:0}
+}
