@@ -1,5 +1,5 @@
-const CACHE='ascendbeta-3.0-rc2-signature-02-001';
-const FILES=['./','./index.html','./style.css?v=rc2-signature-02','./plan.js?v=rc2-signature-02','./app.js?v=rc2-signature-02','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='ascendbeta-3.0-rc2-signature-03-001';
+const FILES=['./','./index.html','./style.css?v=rc2-signature-03','./plan.js?v=rc2-signature-03','./app.js?v=rc2-signature-03','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ascendbeta-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(CACHE);if(e.request.mode==='navigate'){try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok)return r}catch{}return await c.match(new URL('./index.html',self.registration.scope))||Response.error()}return await c.match(e.request)||fetch(e.request)})())});
