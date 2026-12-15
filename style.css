@@ -193,3 +193,9 @@ button[data-id=journeyRC2]{background:linear-gradient(125deg,var(--surface),var(
 @media(max-width:350px){.season-track{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.signature-reveal,.signature-reveal .signature-badge.earned::before{animation:none!important}}
 @media(forced-colors:active){.signature-badge.earned::before{display:none}.signature-badge.earned .badge-shell{fill:Canvas;stroke:CanvasText}.badge-core{fill:Canvas;stroke:CanvasText}.badge-symbol{stroke:CanvasText}.season-track .current{outline:2px solid Highlight}button[data-id=journeyRC2]{border:1px solid CanvasText}}
+
+
+/* RC2 personal context */
+.band-swatch{display:inline-block;width:12px;height:12px;flex:none;border-radius:50%;background:var(--band-color);border:1px solid var(--input-line);vertical-align:middle;margin-right:8px}
+.body-check-rc2{margin:12px 0}.body-region-rc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.body-region-rc2>small{grid-column:1/-1;font:600 10px ui-monospace,monospace;letter-spacing:.13em;color:var(--muted)}.body-region-rc2 label{min-width:0;margin:3px 0}.body-region-rc2 select,.body-region-rc2 input{width:100%;min-width:0}
+@media(max-width:350px){.body-region-rc2{grid-template-columns:1fr}}
