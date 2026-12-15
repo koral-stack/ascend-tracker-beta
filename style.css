@@ -260,3 +260,6 @@ nav button.active::after{animation:tab-arrive-rc2 180ms ease-out both}
  .pillrow button{min-height:44px}
  .panel .row{min-width:0}
 }
+
+/* Brand home — native button with original wordmark appearance */
+header .brand-home-rc2{display:inline-flex;align-items:center;justify-content:flex-start;background:none;border:0;border-radius:6px;padding:0 4px;min-height:44px;min-width:44px;text-align:left;white-space:nowrap;box-shadow:none}header .brand-home-rc2:disabled{opacity:1;cursor:default}header .brand-home-rc2:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
