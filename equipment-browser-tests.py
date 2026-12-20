@@ -191,6 +191,40 @@ with sync_playwright() as p:
         expect(page.locator('#current-exercise')).to_have_text('Bird Dog')
         assert page.evaluate('JSON.stringify(state.active)')==before
         print('PASS: catalogue search, offline original guide, custom exercise persistence and safe live guide navigation')
+    if page.evaluate('typeof swapOptions33==="function"'):
+        page.evaluate("""() => {state.active=null;state.timer=null;startSession({get:k=>({id:'foundation',minutes:'60',mode32:'full'})[k],has:k=>k==='impact'});goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-7'));logSet({get:k=>({weight:'40',reps:'8',rir:'3'})[k]??null,has:()=>false});}""")
+        before=page.evaluate('JSON.stringify(state.active.logs)')
+        master=page.evaluate('JSON.stringify(PLAN)')
+        page.locator('.workcontrols3 details summary').click()
+        page.locator('.workcontrols3 [data-action=swap]').click()
+        expect(page.locator('h1')).to_have_text('Swap exercise')
+        expect(page.locator('#app')).to_contain_text('Cable Glute Kickback')
+        swapform=page.locator('form[data-form=swap33]')
+        swapform.locator('[name=replacement]').select_option('ex-cable-glute-kickback')
+        expect(swapform.locator('[name=target]')).to_have_value('12–15/side')
+        swapform.locator('button[type=submit]').click()
+        expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
+        assert page.evaluate('JSON.stringify(state.active.logs)')==before
+        assert page.evaluate('JSON.stringify(PLAN)')==master
+        expect(form.locator('[name=weight]')).to_have_value('')
+        expect(form.locator('[name=right]')).to_be_visible()
+        page.reload()
+        expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
+        form.locator('[name=equipment31]').select_option('')
+        form.locator('[name=weight]').fill('7.5')
+        form.locator('[name=reps]').fill('12')
+        form.locator('[name=right]').fill('12')
+        form.locator('[name=rir]').fill('3')
+        form.locator('button[type=submit]').click()
+        assert page.evaluate('state.active.logs.at(-1).exerciseKey')=='ex-cable-glute-kickback'
+        page.locator('.workcontrols3 details summary').click()
+        page.locator('.workcontrols3 [data-action=swap]').click()
+        swapform.locator('[name=replacement]').select_option('original')
+        swapform.locator('button[type=submit]').click()
+        expect(page.locator('#current-exercise')).to_have_text('Machine Hip Thrust')
+        assert page.evaluate('state.active.logs.length')==2
+        assert page.evaluate('JSON.stringify(PLAN)')==master
+        print('PASS: curated temporary swap, target and mode, no weight transfer, reload, distinct logged identity and restore')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
