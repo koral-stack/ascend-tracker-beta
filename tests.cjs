@@ -77,3 +77,17 @@ if(run('typeof adaptivePlan32==="function"')){
  assert.equal(run('timerCue2({label:"WORK TIMER",duration:40,last:40},2,prefs2())'),'2');
  console.log('PASS: protected training, adaptive budgets, flows, full mode, impact choice, clock, flexible buffer, legacy audio volume and crossed cues.');
 }
+
+if(run('typeof replacementFor32==="function"')){
+ run('state.active=null;state.timer=null;state.planner[today()]="foundation"');
+ const before=run('JSON.stringify(state.planner)');
+ run('saveCommunity22({get:k=>({title:"Synthetic replacement",date:today(),duration:"35",rpe:"6",category:"Athletic",replacesPlan32:"foundation"})[k]??null})');
+ assert.equal(run('replacementFor32(today()).title'),'Synthetic replacement');
+ assert.equal(run('JSON.stringify(state.planner)'),before);
+ assert(run('dashboard().includes("SESSION REPLACED")'));assert(run('planner22().includes("FOUNDATION replaced by Synthetic replacement")'));
+ const count=run('state.sessions.length');
+ run('saveCommunity22({get:k=>({title:"Synthetic duplicate replacement",date:today(),duration:"40",rpe:"6",category:"Athletic",replacesPlan32:"foundation"})[k]??null})');
+ assert.equal(run('state.sessions.length'),count);
+ run('state.planner[today()]="ascent"');assert(!run('replacementFor32(today())'));
+ console.log('PASS: explicit community replacement, unchanged underlying planner, duplicate guard and later explicit plan override.');
+}
