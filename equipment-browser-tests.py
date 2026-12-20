@@ -409,6 +409,12 @@ with sync_playwright() as p:
         assert page.evaluate('records().every(l=>l.sessionId!=="synthetic-community39")')
         assert page.evaluate('weekLoadBeta().load')==load
         print('PASS: confirmed community single-set link, reload, safe unlink and unchanged workload')
+    if page.evaluate('typeof linkCommunitySet39==="function"'):
+        page.evaluate("state.active=null;state.timer=null;save();navigate('welcomeRC2')")
+        expect(page.locator('.entry-hero-hit37')).to_be_visible()
+        assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").includes("chrome-reflection-39.svg")')
+        assert page.evaluate("""async () => {const img=new Image();img.src='chrome-reflection-39.svg';await img.decode();return img.naturalWidth===896&&img.naturalHeight===576}""")
+        print('PASS: original reflection asset decoded and used by Signature Home')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
