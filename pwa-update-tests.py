@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta5-preview-003'
-ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg']
+NEW_CACHE='ascendbeta-3.1-beta5-preview-004'
+ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
     directory.mkdir()
@@ -44,6 +44,7 @@ with TemporaryDirectory() as tmp:
               logSet({get:k=>({weight:'35',reps:'7',rir:'3',convention:'total'})[k]??null,has:()=>false});
               save();
             }""")
+            old_link_support=page.evaluate('typeof linkCommunitySet39')
             before=page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')
             for name in ASSETS:
                 shutil.copyfile(ROOT/name,directory/name)
@@ -53,25 +54,25 @@ with TemporaryDirectory() as tmp:
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
             page.wait_for_function('window.controllerChanges>=1',timeout=20000)
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
-            assert page.evaluate('typeof linkCommunitySet39')=='undefined'
+            assert page.evaluate('typeof linkCommunitySet39')==old_link_support
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&keys.includes("'+OLD_CACHE+'"))')
             # Reload explicitly, while a second old client remains open.
             oldtab=context.new_page()
             # New navigation is now served by the new shell even while the old document stays alive.
             oldtab.goto(url)
-            oldtab.wait_for_function('typeof linkCommunitySet39==="function"')
-            assert page.evaluate('typeof linkCommunitySet39')=='undefined'
+            oldtab.wait_for_function(f'typeof ASCEND_BUILD32!=="undefined" && ASCEND_BUILD32==="{NEW_CACHE}"')
+            assert page.evaluate('typeof linkCommunitySet39')==old_link_support
             oldtab.close()
             page.reload()
-            page.wait_for_function('typeof linkCommunitySet39==="function"')
+            page.wait_for_function(f'typeof ASCEND_BUILD32!=="undefined" && ASCEND_BUILD32==="{NEW_CACHE}"')
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof linkCommunitySet39==="function"')
+            page.wait_for_function(f'typeof ASCEND_BUILD32!=="undefined" && ASCEND_BUILD32==="{NEW_CACHE}"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
@@ -166,8 +167,8 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('isTestSession31(state.sessions.find(s=>s.id==="upgrade-history"))')
             assert page.evaluate('JSON.stringify(state.sessions.find(s=>s.id==="upgrade-history").logs)')==previous_logs
             # The material must be a decoded, non-flat local image, available offline.
-            assert page.evaluate("""async () => {const image=new Image();image.src='chrome-reflection-39.svg';await image.decode();if(image.naturalWidth!==896||image.naturalHeight!==576)return false;const c=document.createElement('canvas');c.width=896;c.height=576;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,896,576).data;let lo=255,hi=0;for(let i=0;i<data.length;i+=4){lo=Math.min(lo,data[i]);hi=Math.max(hi,data[i])}return hi-lo>130;}""")
-            assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").includes("chrome-reflection-39.svg")')
+            assert page.evaluate("""async () => {const image=new Image();image.src='chrome-studio-40.webp';await image.decode();if(image.naturalWidth!==1200||image.naturalHeight!==800)return false;const c=document.createElement('canvas');c.width=1200;c.height=800;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,1200,800).data;let lo=255,hi=0;for(let i=0;i<data.length;i+=4){lo=Math.min(lo,data[i]);hi=Math.max(hi,data[i])}return hi-lo>130;}""")
+            assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").includes("chrome-studio-40.webp")')
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')

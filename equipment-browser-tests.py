@@ -412,9 +412,14 @@ with sync_playwright() as p:
     if page.evaluate('typeof linkCommunitySet39==="function"'):
         page.evaluate("state.active=null;state.timer=null;save();navigate('welcomeRC2')")
         expect(page.locator('.entry-hero-hit37')).to_be_visible()
-        assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").includes("chrome-reflection-39.svg")')
-        assert page.evaluate("""async () => {const img=new Image();img.src='chrome-reflection-39.svg';await img.decode();return img.naturalWidth===896&&img.naturalHeight===576}""")
-        print('PASS: original reflection asset decoded and used by Signature Home')
+        assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").includes("chrome-studio-40.webp")')
+        assert page.evaluate("""async () => {const img=new Image();img.src='chrome-studio-40.webp';await img.decode();return img.naturalWidth===1200&&img.naturalHeight===800}""")
+        page.locator('.entry-hero-hit37').tap()
+        expect(page.locator('.session-card40')).to_be_visible()
+        assert page.evaluate("""() => ['::before','::after'].every(p=>getComputedStyle(document.querySelector('.session-card40'),p).display==='none')""")
+        assert page.evaluate("""() => !getComputedStyle(document.querySelector('.session-card40')).backgroundImage.includes('chrome-studio')""")
+        assert page.evaluate("""() => document.documentElement.scrollWidth<=window.innerWidth""")
+        print('PASS: studio metal decoded, Home navigation intact, functional dashboard without decorative slashes or texture')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
