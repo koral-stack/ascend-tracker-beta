@@ -1,0 +1,36 @@
+name: ASCEND 3.1 Foundation QA
+on:
+  push:
+    branches: [adaptive-performance-3.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  masterplan-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node foundation-tests.cjs
+  rc2-regression-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a8a3091b4c674e68a99c26253072c57e5b3f7926
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests.cjs
+  branch-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests.cjs
