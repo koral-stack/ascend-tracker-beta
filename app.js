@@ -830,7 +830,7 @@ const feedbackIdentity34=e=>e.exerciseKey||exerciseKeyForName(e.name)||'legacy:'
 function feedbackFor34(s,e){
  return (s?.exerciseFeedback34||[]).find(f=>f.slotId===(e.exerciseId||e.id)&&f.exerciseKey===feedbackIdentity34(e))||null;
 }
-function reviewFeedback34(f){return !!f&&(f.technique==='limited'||f.complaints==='yes'||!!String(f.notes||'').trim());}
+function reviewFeedback34(f){return !!f&&(['mixed','limited'].includes(f.technique)||f.complaints==='yes'||!!String(f.notes||'').trim());}
 function validFeedback34(list){
  if(list==null)return true;
  if(!Array.isArray(list)||list.length>1000)return false;
@@ -878,7 +878,7 @@ function captureSkill34(e,fd,equipment){
 function linkedSkillAttempts34(sessions=state.sessions){
  const seen=new Set(),out=[];
  for(const s of sessions){
-  if(!s||isTestSession31(s)||s.date>today())continue;
+  if(!s||typeof s.date!=='string'||isTestSession31(s)||s.date>today())continue;
   for(const l of s.logs||[]){
    const def=skillLink34(l);
    if(!def||l.warmup||typeof l.id!=='string'||typeof s.id!=='string')continue;
@@ -903,7 +903,7 @@ function linkedSkillAttempts34(sessions=state.sessions){
 }
 function skillAttempts34(){
  const linked=linkedSkillAttempts34(),seen=new Set(linked.map(x=>x.id));
- const manual=(state.skillLogs||[]).filter(l=>l&&skillKeyValid34(l.key)&&['seconds','reps'].includes(l.metric)&&Number.isFinite(l.value)&&l.value>0&&typeof l.id==='string'&&!seen.has(l.id)&&!l.test&&!l.synthetic&&l.date<=today()).map(l=>({...l,source:'manual',variant:l.variant34||'',reserve:l.reserve34??null}));
+ const manual=(state.skillLogs||[]).filter(l=>l&&skillKeyValid34(l.key)&&['seconds','reps'].includes(l.metric)&&Number.isFinite(l.value)&&l.value>0&&typeof l.id==='string'&&!seen.has(l.id)&&!l.test&&!l.synthetic&&typeof l.date==='string'&&l.date<=today()).map(l=>({...l,source:'manual',variant:l.variant34||'',reserve:l.reserve34??null}));
  return linked.concat(manual).sort((a,b)=>a.date.localeCompare(b.date)||String(a.updatedAt||'').localeCompare(String(b.updatedAt||'')));
 }
 function skillComparableKey34(a){return JSON.stringify([a.key,a.metric,a.source,a.exerciseKey||null,a.slotId||null,a.variant||'',a.assistance??null]);}
@@ -920,7 +920,16 @@ function skillRecommendation34(attempts){
   const sets=attempts.filter(x=>x.sessionId===id&&x.target===a.target);
   return Number.isInteger(a.plannedSets)&&a.plannedSets>0&&sets.length===a.plannedSets&&sets.every(x=>x.plannedSets===a.plannedSets&&!x.review&&x.value>=hi&&x.reserve!=null&&x.reserve>=minimumReserve);
  });
- if(ready)return {decision:'consider',message:'Upper target reached in two comparable sessions with reserve. Consider the next variation or a small increase with your coach; keep this variation until confirmed.'};
+ if(ready){
+  let next='Review the next variation or a small target increase with your coach.';
+  if(a.key==='CORE:L-Sit'&&a.variant==='Tuck')next='Consider a controlled one-leg-extended L-sit.';
+  else if(a.key==='CORE:L-Sit'&&a.variant==='One leg extended')next='Consider a controlled full L-sit.';
+  else if(a.key==='PULL:Pull-Up'&&a.variant.startsWith('Machine assistance:'))next='Review one smaller confirmed assistance step with the working-weight recommendation.';
+  else if(a.key==='PULL:Pull-Up'&&a.variant.startsWith('Bands:'))next='Review a slightly less assisted band setup; band resistance is not a measured weight.';
+  else if(a.key==='PLANCHE:Planche Lean')next='Consider a small, controlled increase in lean, keeping elbow and wrist control.';
+  else if(a.key==='HANDSTAND:Wall Handstand')next='Review wall-line control and supported weight shifts before unsupported practice.';
+  return {decision:'consider',message:'Upper target reached in two comparable sessions with reserve. '+next+' Keep this variation until confirmed.'};
+ }
  if(a.reserve==null)return {decision:'hold',message:'Keep the current target; reserve was not recorded.'};
  if(a.value<lo||a.reserve<minimumReserve)return {decision:'hold',message:'Repeat the current variation at a controllable target; do not make it harder yet.'};
  return {decision:'practice',message:'Next practice: up to '+Math.min(hi,Math.floor(a.value)+(hold?2:1))+unit+' within the programmed range. Keep the same variation and confirm reserve.'};
