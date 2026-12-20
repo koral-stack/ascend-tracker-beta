@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta2-002'
+NEW_CACHE='ascendbeta-3.1-beta3-preview-001'
 ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
@@ -52,25 +52,25 @@ with TemporaryDirectory() as tmp:
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
             page.wait_for_function('window.controllerChanges>=1',timeout=20000)
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
-            assert page.evaluate('typeof ASCEND_BUILD32')=='undefined'
+            assert page.evaluate('typeof exerciseCatalog33')=='undefined'
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&keys.includes("'+OLD_CACHE+'"))')
             # Reload explicitly, while a second old client remains open.
             oldtab=context.new_page()
             # New navigation is now served by the new shell even while the old document stays alive.
             oldtab.goto(url)
-            oldtab.wait_for_function('typeof ASCEND_BUILD32==="string"')
-            assert page.evaluate('typeof ASCEND_BUILD32')=='undefined'
+            oldtab.wait_for_function('typeof exerciseCatalog33==="function"')
+            assert page.evaluate('typeof exerciseCatalog33')=='undefined'
             oldtab.close()
             page.reload()
-            page.wait_for_function('typeof ASCEND_BUILD32==="string"')
+            page.wait_for_function('typeof exerciseCatalog33==="function"')
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof ASCEND_BUILD32==="string"')
+            page.wait_for_function('typeof exerciseCatalog33==="function"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
@@ -91,6 +91,12 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.active.logs.length')==2
             assert page.evaluate('state.active.logs[0].weight')==35
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
+            page.evaluate("navigate('exerciseLibrary33')")
+            expect(page.locator('.catalog-count33')).to_have_text('119 exercises')
+            page.locator('#exercise-filters33 [name=q]').fill('Bird Dog')
+            page.locator('.exercise-result33').click()
+            expect(page.locator('.exercise-illustration33 svg')).to_have_count(2)
+            expect(page.locator('h1')).to_have_text('Bird Dog')
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')
