@@ -1609,7 +1609,7 @@ function weekCalendar42(){
 }
 function readiness42(){
  const c=[...state.checkins].filter(x=>x.date<=today()&&[x.energy,x.recovery,x.sleep,x.soreness].some(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
- return '<section class="panel field-readiness42"><div class="row"><small>'+ (c?'Self-reported · '+esc(c.date===today()?'Today':c.date):'No check-in yet')+'</small>'+btn(c?.date===today()?'Update':'Check in','checkin','quiet')+'</div><div class="grid three">'+metric3('Energy',c?.energy==null?'—':c.energy+'/10')+metric3('Recovery',c?.recovery==null?'—':c.recovery+'/10')+metric3('Sleep',c?.sleep==null?'—':c.sleep+' h')+'</div></section>';
+ return '<section class="panel field-readiness42"><div class="row"><small>'+ (c?'Self-reported · '+esc(c.date===today()?'Today':c.date):'No check-in yet')+'</small>'+btn(c?.date===today()?'Edit':'Check in','checkin','quiet')+'</div><div class="grid three">'+metric3('Energy',c?.energy==null?'—':c.energy+'/10')+metric3('Recovery',c?.recovery==null?'—':c.recovery+'/10')+metric3('Sleep',c?.sleep==null?'—':c.sleep+' h')+'</div></section>';
 }
 function fieldHeading42(n,sub){return '<div class="field-heading42"><h1>'+esc(n)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'}
 function fieldSection42(n,action=''){return '<div class="field-section42"><h2>'+esc(n)+'</h2>'+action+'</div>';}
@@ -1645,7 +1645,7 @@ function filterWorkouts42(){
 library=function(){
  return fieldHeading42('Plan','HYBRID / ASCEND 2.1')+
  '<section class="panel field-week-panel42"><div class="row"><h2>This week</h2>'+btn('Planner ›','field-planner42','quiet')+'</div>'+weekCalendar42()+'</section>'+
- '<div class="grid field-plan-shortcuts42">'+go3('Personal workouts','personalWorkouts41','Create & reuse')+go3('Exercise library','exerciseLibrary33','119 masterplan movements')+'</div>'+
+ '<div class="grid field-plan-shortcuts42">'+go3('Personal workouts','personalWorkouts41')+go3('Exercise library','exerciseLibrary33')+'</div>'+
  fieldSection42('Workout library')+field('Search workouts','workout-search42','search',libraryQuery42,'id="workout-search42" placeholder="Workout or exercise" autocomplete="off"')+
  '<div class="pillrow field-chips42" aria-label="Workout category">'+['All','Strength','Athletic','Combat','Mobility','Core'].map(f=>btn(f,'field-workout-filter42','field-filter42'+(libraryFilter42===f?' active':''),'data-filter="'+f+'" aria-pressed="'+(libraryFilter42===f)+'"')).join('')+'</div>'+
  '<div id="field-workouts42" aria-live="polite">'+filterWorkouts42()+'</div>'+
@@ -1669,8 +1669,11 @@ train=function(){
  let h=oldTrain42(),a=state.active,e=current();
  if(!a)return fieldHeading42('Train','Your workout, without distractions.')+'<section class="panel field-empty42"><h2>No session in progress</h2><p>Choose your next workout or log a completed activity.</p>'+btn('Open plan','library','primary full')+btn('Log community / past activity','community','full')+btn('Training history','history','full')+'</section>';
  if(e){
-  h=h.replace(/(<div class="live-beta2 live3[^"]*"[^>]*>)/,'$1<div class="field-live-top42">'+btn(state.settings.focus42?'Focus on':'Focus off','toggle-focus42','quiet','aria-pressed="'+!!state.settings.focus42+'" aria-label="Toggle focus display"')+'</div>');
-  h=h.replace(/(<button class="primary full" type="submit">)(LOG SET &amp; START REST|LOG SET & START REST|LOG SET & CONTINUE)/i,'<p class="field-confirm42">Confirm your actual values before saving.</p>$1$2');
+  const focus=btn(state.settings.focus42?'Focus on':'Focus off','toggle-focus42','quiet','aria-pressed="'+!!state.settings.focus42+'" aria-label="Toggle focus display"');
+  h=h.replace(/(<button[^>]*data-action="finish-view"[^>]*>[^<]*<\/button>)/,'<div class="field-live-top42">'+focus+'$1</div>');
+  const completed=a.queue.filter((q,i)=>a.logs.some(l=>!l.warmup&&l.queueIndex===i)||a.flow4?.skipped?.includes(i)).length,pct=Math.round(completed/Math.max(1,a.queue.length)*100);
+  h=h.replace(/(<small>Step \d+\/\d+<\/small><small>)\d+%(<\/small>)/,(_,prefix,suffix)=>prefix+pct+'% through'+suffix).replace(/(<div class="bar"><span style="width:)\d+%/,(_,prefix)=>prefix+pct+'%');
+  h=h.replace(/(<button class="primary full" type="submit">)(LOG SET &amp; START REST|LOG SET & START REST|LOG SET & CONTINUE)/i,'<p class="field-confirm42">Confirm actual values before saving.</p>$1$2');
  }
  return h;
 };

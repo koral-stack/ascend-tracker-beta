@@ -233,3 +233,22 @@ body:not(.entry-open) .signature-achievement,.milestone-earned,.journey4{backgro
 @media(max-width:430px){.live3 .panel form>.grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
 @media(max-width:370px){header:has(#install:not([hidden])) #network{display:none}.timerButtons button{min-height:48px;min-width:42px}}
 #storage-warning42{position:sticky;top:0;z-index:10;max-width:680px;margin:0 auto;padding:10px 16px;background:var(--surface);color:var(--text);border:2px solid var(--warn);font-size:14px}
+/* Final visual-QA refinements: prioritize the logging action and results. */
+.field-section42{margin-top:15px}
+body:not(.entry-open) .session-card40.field-session42{padding:16px}
+.field-session42 .field-session-top42{margin-bottom:12px}
+.field-session42 p{margin-bottom:13px!important}
+.field-plan-shortcuts42>.tile3{min-height:56px;font-size:14px;padding-block:10px}
+.field-chips42{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px 1px 5px}
+.field-chips42>button{flex:0 0 auto;min-height:48px;white-space:nowrap}
+.field-live-top42{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:4px;margin:0}
+.field-live-top42 button{min-width:48px;min-height:48px;padding:7px 8px;font-size:12px}
+.live3>.row>.eyebrow{max-width:none;flex:1;line-height:1.35;overflow-wrap:anywhere}
+body[data-page=train] main:has(.live3 form[data-form=set]){padding-bottom:calc(var(--nav42) + var(--timer-height42) + 108px + env(safe-area-inset-bottom,0px))}
+body[data-page=train] .live3 form[data-form=set]>button.primary[type=submit]{
+ position:fixed;left:0;right:0;bottom:calc(var(--nav42) + var(--timer-height42) + 8px + env(safe-area-inset-bottom,0px));
+ width:calc(100% - 24px);max-width:644px;min-height:56px!important;margin:0 auto!important;z-index:6;
+ box-shadow:0 3px 12px #0005;
+}
+body.keyboard-open-rc2[data-page=train] .live3 form[data-form=set]>button.primary[type=submit]{position:static;width:100%;margin:8px 0!important;box-shadow:none}
+body.keyboard-open-rc2[data-page=train] main:has(.live3 form[data-form=set]){padding-bottom:32px!important}

@@ -50,6 +50,18 @@ with sync_playwright() as p:
     focus.click()
     expect(focus).to_have_attribute('aria-pressed','true')
     assert page.evaluate('JSON.stringify(state.active)')==previous
+    cta=page.locator('.live3 form[data-form=set]>button.primary[type=submit]')
+    expect(cta).to_be_in_viewport()
+    assert page.evaluate('getComputedStyle(document.querySelector(".live3 form[data-form=set]>button.primary[type=submit]")).position')=='fixed'
+    page.evaluate("startTimer(60,'REST TIMER')")
+    expect(page.locator('#timer')).to_be_visible()
+    expect(cta).to_be_in_viewport()
+    for width in [320,393,430]:
+        page.set_viewport_size({'width':width,'height':852})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+        assert page.evaluate('document.querySelector(".live3 form[data-form=set]>button.primary[type=submit]").getBoundingClientRect().bottom<=document.querySelector("#timer").getBoundingClientRect().top+1')
+    page.set_viewport_size({'width':393,'height':852})
+    page.evaluate("state.timer=null;save();updateTimer()")
     capture()
     page.locator('nav [data-tab=restore]').click()
     expect(page.locator('h1')).to_have_text('Recover')
@@ -73,6 +85,23 @@ with sync_playwright() as p:
     out=io.BytesIO();montage.save(out,format='JPEG',quality=72)
     b64=base64.b64encode(out.getvalue()).decode()
     for i in range(0,len(b64),1500):print(f'FIELD_SCREENSHOT_{i//1500:03d}:{b64[i:i+1500]}')
+    assert not errors,errors
+    # The standalone review is built from the same implementation with a separate data key.
+    import subprocess, tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        f=Path(tmp)/'review.html'
+        subprocess.run(['python','make-field-review.py',str(f)],check=True)
+        preview=browser.new_page(viewport={'width':393,'height':852},is_mobile=True,has_touch=True)
+        preview.on('pageerror',lambda e: errors.append(str(e)))
+        preview.goto(f.as_uri())
+        expect(preview.locator('h1')).to_have_text('Today')
+        expect(preview.locator('#review-banner42')).to_contain_text('SAMPLE DATA ONLY')
+        expect(preview.locator('.field-session42')).to_contain_text('FOUNDATION')
+        assert preview.evaluate('KEY')=='ascend.field-review.v1'
+        assert preview.evaluate('state.checkins[0].notes')=='Fictional review data'
+        preview.locator('nav [data-tab=library]').click()
+        expect(preview.locator('.field-workout42')).to_have_count(11)
     assert not errors,errors
     browser.close()
     print('PASS: navigation, unique session colors, library search, mobile width, settings, Focus, persistent resume, themes, no browser exceptions')
