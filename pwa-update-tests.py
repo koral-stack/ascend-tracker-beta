@@ -4,12 +4,12 @@ from tempfile import TemporaryDirectory
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
-import subprocess, tarfile, shutil, time
+import subprocess, tarfile, shutil, time, os
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
-BASELINE='a8a3091b4c674e68a99c26253072c57e5b3f7926'
-OLD_CACHE='ascendbeta-3.0-rc2-signature-final-02-001'
-NEW_CACHE='ascendbeta-3.1-beta1-001'
+BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
+OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
+NEW_CACHE='ascendbeta-3.1-beta2-001'
 ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
@@ -48,7 +48,7 @@ with TemporaryDirectory() as tmp:
                 shutil.copyfile(ROOT/name,directory/name)
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)',timeout=20000)
-            assert page.evaluate('typeof progressionDecision31')=='undefined'
+            assert page.evaluate('typeof adaptivePlan32')=='undefined'
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             page.close()
             # Allow the old controlled document to close before opening the new shell.
@@ -56,7 +56,7 @@ with TemporaryDirectory() as tmp:
             page=context.new_page()
             page.on('pageerror',lambda error: errors.append(str(error)))
             page.goto(url)
-            page.wait_for_function('typeof progressionDecision31 === "function"')
+            page.wait_for_function('typeof adaptivePlan32 === "function"')
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
             page.wait_for_function('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&!keys.includes("'+OLD_CACHE+'"))',timeout=20000)
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
@@ -64,7 +64,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof progressionDecision31==="function"')
+            page.wait_for_function('typeof adaptivePlan32==="function"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
