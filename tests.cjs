@@ -273,3 +273,28 @@ if(run('typeof classifyActivity38==="function"')){
  assert.equal(run('weekLoadBeta().total'),1);
  console.log('PASS: explicit local test classification excludes activity from analytics and coach eligibility without deleting logs.');
 }
+
+if(run('typeof linkCommunitySet39==="function"')){
+ run('state.active=null;state.timer=null;state.sessions=[];state.runs=[];state.settings.equipment31=[{id:"synthetic-profile39",name:"Synthetic rack",exerciseKey:exerciseKeyForName("Barbell Back Squat"),exerciseName:"Barbell Back Squat",step:2.5,convention:"total"}]');
+ run('globalThis.community39={id:"synthetic-community39",title:"Synthetic circuit",date:today(),updatedAt:iso(),planId:"community",category:"Strength",durationMinutes:25,rpe:6,logs:[],stations:[{name:"Barbell Back Squat",weight:42,reps:8,convention:"total",distance:null,seconds:null,notes:""},{name:"Barbell Back Squat",weight:42,reps:8,convention:"per dumbbell",notes:""},{name:"Unknown exercise",weight:20,reps:8,convention:"total"}]};state.sessions.push(community39);save()');
+ assert.equal(run('communityCandidates39(community39).length'),1);
+ const workload=run('weekLoadBeta().load');
+ run('globalThis.linkFd39={get:k=>({sessionId:"synthetic-community39",stationIndex:"0",fingerprint:communityCandidates39(community39)[0]?.fingerprint,equipmentId:"synthetic-profile39",rir:"3"})[k]??null,has:k=>k==="confirmed"}');
+ assert(!run('linkCommunitySet39({...linkFd39,has:()=>false})'));
+ assert(run('linkCommunitySet39(linkFd39)'));
+ assert.equal(run('community39.logs.length'),1);
+ assert.equal(run('records().length'),1);
+ assert.equal(run('records()[0].equipmentId'),'synthetic-profile39');
+ assert(!run('linkCommunitySet39(linkFd39)'));
+ assert.equal(run('weekLoadBeta().load'),workload);
+ assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ run('globalThis.squat39=getPlan("foundation").exercises.find(e=>e.name==="Barbell Back Squat")');
+ assert.equal(run('suggestion(squat39,equipmentList31()[0]).decision'),'unknown');
+ assert.equal(run('suggestion(squat39,equipmentList31()[0]).p.weight'),42);
+ assert.equal(run('signaturePRsRC2({...community39,id:"synthetic-new39",logs:community39.logs.map(l=>({...l,weight:44.5}))},[community39]).length'),1);
+ assert(run('unlinkCommunitySet39(community39.id,community39.logs[0].id)'));
+ assert.equal(run('records().length'),0);
+ assert.equal(run('community39.stations.length'),3);
+ assert.equal(run('weekLoadBeta().load'),workload);
+ console.log('PASS: explicit community single-set links, duplicate and convention guards, unchanged workload, PR comparison and safe unlink.');
+}
