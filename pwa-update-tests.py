@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta2-001'
+NEW_CACHE='ascendbeta-3.1-beta2-002'
 ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
@@ -46,25 +46,31 @@ with TemporaryDirectory() as tmp:
             before=page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')
             for name in ASSETS:
                 shutil.copyfile(ROOT/name,directory/name)
+            # Simulate Android keeping an old tab alive. Activation must NOT wait for closure.
+            old=page.evaluate('navigator.serviceWorker.controller.scriptURL')
+            page.evaluate("""() => {window.controllerChanges=0;navigator.serviceWorker.addEventListener('controllerchange',()=>window.controllerChanges++);}""")
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
-            page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)',timeout=20000)
-            assert page.evaluate('typeof adaptivePlan32')=='undefined'
-            assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
-            page.close()
-            # Allow the old controlled document to close before opening the new shell.
-            time.sleep(1)
-            page=context.new_page()
-            page.on('pageerror',lambda error: errors.append(str(error)))
-            page.goto(url)
-            page.wait_for_function('typeof adaptivePlan32 === "function"')
+            page.wait_for_function('window.controllerChanges>=1',timeout=20000)
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
-            page.wait_for_function('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&!keys.includes("'+OLD_CACHE+'"))',timeout=20000)
+            assert page.evaluate('typeof ASCEND_BUILD32')=='undefined'
+            assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
+            assert page.evaluate('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&keys.includes("'+OLD_CACHE+'"))')
+            # Reload explicitly, while a second old client remains open.
+            oldtab=context.new_page()
+            # New navigation is now served by the new shell even while the old document stays alive.
+            oldtab.goto(url)
+            oldtab.wait_for_function('typeof ASCEND_BUILD32==="string"')
+            assert page.evaluate('typeof ASCEND_BUILD32')=='undefined'
+            oldtab.close()
+            page.reload()
+            page.wait_for_function('typeof ASCEND_BUILD32==="string"')
+            assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof adaptivePlan32==="function"')
+            page.wait_for_function('typeof ASCEND_BUILD32==="string"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
@@ -87,6 +93,6 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
             assert not errors,errors
             browser.close()
-            print('PASS: RC2 active workout and history survive waiting worker, new shell activation, offline reload and offline logging.')
+            print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')
     finally:
         server.shutdown()
