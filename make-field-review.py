@@ -3,10 +3,11 @@ import base64, re
 import sys
 source=Path(__file__).resolve().parent
 html=(source/'index.html').read_text()
-css=(source/'style.css').read_text()+'\n'+(source/'field.css').read_text()
+css=(source/'style.css').read_text()+'\n'+(source/'field.css').read_text()+'\n'+(source/'material.css').read_text()
 # Remove obsolete material references in the self-contained review.
 css=re.sub(r'url\(["\']?(?:chrome-reflection-39\.svg|chrome-studio-40\.webp)["\']?\)', 'none', css)
 css+='''\n/* Review wrapper, not part of installable app. */
+#app .achievement-notice36{display:none!important}
 #review-banner42{border-bottom:1px solid var(--line);padding:7px 16px;text-align:center;color:var(--muted);font:650 11px/1.3 system-ui;background:var(--panel);letter-spacing:.025em}
 #install,[data-action=check-update32],[data-id=backup3],[data-action=snapshot],[data-id=coach35],[data-id=install3]{display:none!important}
 '''
@@ -16,9 +17,9 @@ def asset(name):return 'data:image/png;base64,'+base64.b64encode((source/name).r
 html=html.replace('href="favicon-signature-48.png"',f'href="{asset("favicon-signature-48.png")}"').replace('src="icon-signature-512.png"',f'src="{asset("icon-signature-512.png")}"')
 html=re.sub(r'<link rel="stylesheet"[^>]+>', '', html)
 html=html.replace('</head>','<style>'+css+'</style></head>')
-html=html.replace('<body>','<body><div id="review-banner42">FIELD SYSTEM / DESIGN REVIEW · SAMPLE DATA ONLY</div>')
-html=html.replace('<title>ASCEND BETA // Hybrid Athlete</title>','<title>ASCEND // Field System — Design review</title>')
-app=(source/'app.js').read_text().replace("const KEY='ascend.beta.v1'","const KEY='ascend.field-review.v1'").replace('localStorage.','reviewStorage.')
+html=html.replace('<body>','<body><div id="review-banner42">MATERIAL SYSTEM / DESIGN REVIEW · SAMPLE DATA ONLY</div>')
+html=html.replace('<title>ASCEND BETA // Hybrid Athlete</title>','<title>ASCEND // Material System — Design review</title>')
+app=(source/'app.js').read_text().replace("const KEY='ascend.beta.v1'","const KEY='ascend.material-final-review.v1'").replace('localStorage.','reviewStorage.')
 app=app.replace("if(!wrongBetaPath&&'serviceWorker'in navigator&&location.protocol!=='file:')", "if(false)")
 app=app.replace("if(updateBusy32||!navigator.onLine||!navigator.serviceWorker||startupFault)return;", "return; // Updates deliberately disabled for standalone review.")
 # In-memory fallback keeps review interactive in a restricted file viewer.
@@ -39,10 +40,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest?.('button');if(
 app=app.replace('window.visualViewport?.addEventListener(\'resize\',syncKeyboardRC2);',seed+"\nwindow.visualViewport?.addEventListener('resize',syncKeyboardRC2);")
 for name, content in [('plan.js',(source/'plan.js').read_text()),('guide-visuals.js',(source/'guide-visuals.js').read_text()),('app.js',app)]:
  html=re.sub(r'<script src="'+re.escape(name)+r'[^"]*"></script>',lambda _: '<script>'+re.sub(r'</script',r'<\\/script',content,flags=re.I)+'</script>', html)
-out=Path(sys.argv[1]) if len(sys.argv)>1 else Path('ASCEND-Field-System-Design-Review.html')
+out=Path(sys.argv[1]) if len(sys.argv)>1 else Path('ASCEND-Material-System-Design-Review.html')
 out.write_text(html)
 # Verify full JS blocks, size and external references.
 scripts=re.findall(r'<script>(.*?)</script>',html,flags=re.S|re.I)
-assert len(scripts)==3 and 'ascend.field-review.v1' in scripts[2] and 'ascend.beta.v1' not in scripts[2]
+assert len(scripts)==3 and 'ascend.material-final-review.v1' in scripts[2] and 'ascend.beta.v1' not in scripts[2]
 assert '<link rel="manifest"' not in html and '<script src=' not in html and 'SAMPLE DATA ONLY' in html
 print(out.resolve(), out.stat().st_size)

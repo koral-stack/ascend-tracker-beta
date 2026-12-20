@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta5-field-006'
-ASSETS=['index.html','app.js','plan.js','guide-visuals.js','style.css','field.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
+NEW_CACHE='ascendbeta-3.1-beta5-material-007'
+ASSETS=['index.html','app.js','plan.js','guide-visuals.js','style.css','field.css','material.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
     directory.mkdir()
@@ -94,7 +94,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.active.logs[0].weight')==35
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
             page.evaluate("navigate('exerciseLibrary33')")
-            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-','ascendbeta-3.1-beta5-preview-')) else 119
+            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-','ascendbeta-3.1-beta5-preview-','ascendbeta-3.1-beta5-field-')) else 119
             expect(page.locator('.catalog-count33')).to_have_text(str(expected_count)+' exercises')
             if expected_count==120:
                 assert page.evaluate('exerciseByName33("Synthetic upgrade exercise").id')=='custom-ex-upgrade-fixture'
@@ -170,6 +170,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('isTestSession31(state.sessions.find(s=>s.id==="upgrade-history"))')
             assert page.evaluate('JSON.stringify(state.sessions.find(s=>s.id==="upgrade-history").logs)')==previous_logs
             assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").trim()==="none"')
+            assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-version").trim()==="007"')
             assert page.evaluate('getComputedStyle(document.querySelector("nav")).display==="flex"')
             assert not errors,errors
             browser.close()

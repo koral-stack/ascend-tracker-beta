@@ -1,7 +1,7 @@
 name: ASCEND 3.1 Foundation QA
 on:
   push:
-    branches: [adaptive-performance-3.1, field-system-2027]
+    branches: [adaptive-performance-3.1, field-system-2027, material-system-2027]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,8 @@ jobs:
         with:
           node-version: '22'
       - run: node tests.cjs
+      - run: python3 generate-material.py
+      - run: git diff --exit-code -- material.css
 
   equipment-browser:
     runs-on: ubuntu-latest
@@ -129,3 +131,7 @@ jobs:
         env:
           ASCEND_BASELINE: 2592191617d9bc869cf7342203cd87063cc6f43f
           ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-preview-005
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: 08cfe5a26a123f86144c37c46d4df8bbdc4d90d1
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-field-006

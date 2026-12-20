@@ -449,10 +449,10 @@ const updateTimerBase3=updateTimer;updateTimer=function(){let before=state.timer
 
 // Beta 4: additive presentation and data changes; storage key unchanged.
 let checkinBase4=checkin;checkin=function(){return checkinBase4().replace(/(<button class="primary full">SAVE CHECK-IN)/,'<label>Other symptoms / complaints (optional)<textarea name="complaints" placeholder="Body area, intensity, symptoms"></textarea></label>$1')};
-function applyTheme4(){if(!document.documentElement?.dataset)return;let mode=state.settings.appearance4||'system';document.documentElement.dataset.appearance=mode==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=document.documentElement.dataset.appearance==='dark'?'#141716':'#F1F0E9';}
+function applyTheme4(){if(!document.documentElement?.dataset)return;let mode=state.settings.appearance4||'dark';document.documentElement.dataset.appearance=mode==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=document.documentElement.dataset.appearance==='dark'?'#121416':'#F3F2EF';}
 let renderBase4=render;render=function(){applyTheme4();renderBase4();};
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',applyTheme4);
-parent3.appearance4='more';pages3.appearance4=()=>title3('Appearance','LIQUID TITANIUM')+panel(form('appearance4',`<label>Theme<select name="theme">${['system','dark','light'].map(k=>`<option value="${k}" ${k===(state.settings.appearance4||'system')?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></label><div class="palette4">${['#ACC048','#9EAC54','#796E54','#340007','#AE2A41','#E5B2C5','#DDC8B3'].map(c=>`<span style="background:${c}"></span>`).join('')}</div><button class="primary full">Save appearance</button>`));
+parent3.appearance4='more';pages3.appearance4=()=>title3('Appearance','LIQUID TITANIUM')+panel(form('appearance4',`<label>Theme<select name="theme">${['system','dark','light'].map(k=>`<option value="${k}" ${k===(state.settings.appearance4||'dark')?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></label><div class="palette4">${['#ACC048','#9EAC54','#796E54','#340007','#AE2A41','#E5B2C5','#DDC8B3'].map(c=>`<span style="background:${c}"></span>`).join('')}</div><button class="primary full">Save appearance</button>`));
 let settingsBase4=pages3.settings3;pages3.settings3=()=>settingsBase4()+go3('Appearance','appearance4','Light, dark & system');
 let dashboardBase4=dashboard;dashboard=function(){let h=dashboardBase4();if(state.active)h=h.replace(/(<section class="panel hero">[\s\S]*?<h2>)[\s\S]*?(<\/h2><p>)[\s\S]*?(<\/p>)/,(_,a,b,c)=>a+esc(state.active.title)+b+'Active workout · '+esc(state.active.category)+c);return h;};
 // One weight per date, reuse check-ins. A weight-only entry does not erase recovery.
@@ -575,7 +575,7 @@ let entryRouteRC2=drawRouteBeta;drawRouteBeta=function(r){entryRouteRC2(r);if(r.
 function enterSignatureRC2(dest){navigate(dest==='train'&&!state.active?'library':dest);}
 document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2')navigate('welcomeRC2');else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
 
-const ASCEND_BUILD32='ascendbeta-3.1-beta5-field-006';
+const ASCEND_BUILD32='ascendbeta-3.1-beta5-material-007';
 let updateBusy32=false;
 function workerBuild32(worker){
  return new Promise(resolve=>{
@@ -603,7 +603,7 @@ async function checkUpdate32(manual=false){
  }catch{if(manual)toast('Update check unavailable. Check your internet connection.');}
  finally{updateBusy32=false;}
 }
-let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta5-field-006</small>'+btn('ASCEND Home','entry-open-rc2','quiet full');};
+let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta5-material-007</small>'+btn('ASCEND Home','entry-open-rc2','quiet full');};
 document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action=check-update32]'))checkUpdate32(true);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate32();});
 window.addEventListener('online',()=>checkUpdate32());
@@ -1661,9 +1661,9 @@ restore=function(){
  return fieldHeading42('Recover','Readiness and recovery')+readiness42()+fieldSection42('Recovery details')+panel(grid3([metric3('Soreness',c?.soreness==null?'—':c.soreness+'/10'),metric3('Back tension',c?.backTension==null?'—':c.backTension+'/10')])+go3('Recovery trends','recovery3'))+fieldSection42('Mobility & Core')+ '<div class="field-workouts42">'+PLAN.filter(w=>['Mobility','Core'].includes(w.category)).map(workoutCard42).join('')+'</div>';
 };
 const oldMore42=more;
-more=function(){return oldMore42().replace('Your ASCEND</h1>','Settings</h1>').replace('3.1 BETA 5 PREVIEW · LOCAL DATA','FIELD SYSTEM · LOCAL BETA').replace(/<button[^>]*data-action="entry-open-rc2"[^>]*>ASCEND Home<\/button>/,'');};
+more=function(){return oldMore42().replace('Your ASCEND</h1>','Settings</h1>').replace('3.1 BETA 5 PREVIEW · LOCAL DATA','MATERIAL SYSTEM · LOCAL BETA').replace(/<button[^>]*data-action="entry-open-rc2"[^>]*>ASCEND Home<\/button>/,'');};
 const oldAppearance42=pages3.appearance4;
-pages3.appearance4=()=>oldAppearance42().replace('LIQUID TITANIUM','FIELD SYSTEM');
+pages3.appearance4=()=>oldAppearance42().replace('LIQUID TITANIUM','MATERIAL SYSTEM').replace(/<div class="palette4">[\s\S]*?<\/div>/,'<div class="material-palette43" aria-label="Session colors">'+[['Foundation','sand'],['Ascent','amethyst'],['Ignition','ember'],['Sculpt','rose'],['Elevate','periwinkle'],['Momentum','jade'],['Strike','cinnabar'],['Running','glacier'],['Restore A/B/C','sage'],['Home Core','limestone'],['Community','community']].map(([label,tone])=>'<span data-tone42="'+tone+'"><i aria-hidden="true"></i>'+esc(label)+'</span>').join('')+'</div>');
 const oldTrain42=train;
 train=function(){
  let h=oldTrain42(),a=state.active,e=current();

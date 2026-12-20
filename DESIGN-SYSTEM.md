@@ -25,3 +25,8 @@ The review artifact is deliberately isolated and must not be used to import/expo
 
 ## Quality gates
 Node regression suite, original RC2 regression baseline, immutable masterplan test, equipment and workflow browser tests, Field-specific browser tests and service worker update/offline suite. Physical Android usability, native system font rendering and long real-world workouts still require athlete acceptance before deploying.
+
+## Build 007 — approved Carbon / Satin material selection (21 December 2026)
+Source: the athlete's own Material Lab export, `material-design.json`. All 11 identity colors are preserved as raw design tokens; text/indicator accents are derived separately in dark and light for contrast. Carbon grounds the UI in neutral graphite instead of a green cast. Satin gradients match the selected 10% color depth and 10% microtexture. The 85% volume setting determines elevated shadow and light edge strength; glass 80 is intentionally restricted to the bottom navigation (11.2% translucency and a 15px blur), not the cards, timers or data-entry controls. Existing explicit appearance settings survive; unspecified appearance defaults to Dark as selected by the athlete.
+This is a CSS-only presentation layer apart from build identifiers, appearance defaults, theme-color and the accurate appearance palette. No structural changes to the workout engine, storage format, plan or exercise guides.
+`python3 generate-material.py` reproduces the local deterministic stylesheet and its embedded grain. The current theme's base, all chosen raw identity values and accessible derived color levels are tested. The 3D/texture rendering remains subject to real-device visual acceptance.
