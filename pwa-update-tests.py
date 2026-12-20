@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta5-preview-001'
+NEW_CACHE='ascendbeta-3.1-beta5-preview-002'
 ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
@@ -53,25 +53,25 @@ with TemporaryDirectory() as tmp:
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
             page.wait_for_function('window.controllerChanges>=1',timeout=20000)
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
-            assert page.evaluate('typeof homeRoot37')=='undefined'
+            assert page.evaluate('typeof classifyActivity38')=='undefined'
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&keys.includes("'+OLD_CACHE+'"))')
             # Reload explicitly, while a second old client remains open.
             oldtab=context.new_page()
             # New navigation is now served by the new shell even while the old document stays alive.
             oldtab.goto(url)
-            oldtab.wait_for_function('typeof homeRoot37==="boolean" && homeRoot37===true')
-            assert page.evaluate('typeof homeRoot37')=='undefined'
+            oldtab.wait_for_function('typeof classifyActivity38==="function"')
+            assert page.evaluate('typeof classifyActivity38')=='undefined'
             oldtab.close()
             page.reload()
-            page.wait_for_function('typeof homeRoot37==="boolean" && homeRoot37===true')
+            page.wait_for_function('typeof classifyActivity38==="function"')
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof homeRoot37==="boolean" && homeRoot37===true')
+            page.wait_for_function('typeof classifyActivity38==="function"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
@@ -93,7 +93,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.active.logs[0].weight')==35
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
             page.evaluate("navigate('exerciseLibrary33')")
-            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-')) else 119
+            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-','ascendbeta-3.1-beta5-preview-')) else 119
             expect(page.locator('.catalog-count33')).to_have_text(str(expected_count)+' exercises')
             if expected_count==120:
                 assert page.evaluate('exerciseByName33("Synthetic upgrade exercise").id')=='custom-ex-upgrade-fixture'
@@ -152,6 +152,19 @@ with TemporaryDirectory() as tmp:
             page.go_back()
             expect(page.locator('.entry-hero-hit37')).to_be_visible()
             assert page.evaluate('JSON.stringify(state.active)')==current_workout
+            # Every masterplan guide must be available offline, including newly added guidance.
+            page.evaluate("openExerciseGuide33(exerciseKeyForName('Cat-Cow'))")
+            expect(page.locator('h1')).to_have_text('Cat-Cow')
+            expect(page.locator('.exercise-illustration33 svg')).to_have_count(2)
+            expect(page.locator('#app')).to_contain_text('Variations')
+            assert page.evaluate('Object.keys(EXERCISE_GUIDES38).length')==119
+            # Explicit classification excludes completed test activities without deleting original data.
+            previous_logs=page.evaluate('JSON.stringify(state.sessions.find(s=>s.id==="upgrade-history").logs)')
+            assert page.evaluate('classifyActivity38("upgrade-history","session",true)')
+            assert page.evaluate('records().every(l=>l.sessionId!=="upgrade-history")')
+            page.reload()
+            assert page.evaluate('isTestSession31(state.sessions.find(s=>s.id==="upgrade-history"))')
+            assert page.evaluate('JSON.stringify(state.sessions.find(s=>s.id==="upgrade-history").logs)')==previous_logs
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')
