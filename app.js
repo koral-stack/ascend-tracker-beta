@@ -659,11 +659,23 @@ function saveCustomExercise33(fd){
 function exerciseHistory33(e){
  return state.sessions.filter(s=>!isTestSession31(s)).flatMap(s=>s.logs.filter(l=>!l.warmup&&(l.exerciseKey?l.exerciseKey===e.id:l.name===e.name)).map(l=>({...l,date:s.date,sessionTitle:s.title}))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
 }
+// Original two-frame instructional schematics; no third-party media embedded.
+function exerciseIllustration33(kind){
+ const poses={
+ 'wall-slide':{title:'Wall slides: bent elbows to overhead reach',left:'<path d="M37 20V122" stroke="currentColor" opacity=".35"/><circle cx="69" cy="33" r="10"/><path d="M69 44V83M69 55L50 64L50 39M69 55L88 64L88 39M69 83L60 118M69 83L79 118"/>',right:'<path d="M37 20V122" stroke="currentColor" opacity=".35"/><circle cx="69" cy="33" r="10"/><path d="M69 44V83M69 55L49 39L46 15M69 55L89 39L92 15M69 83L60 118M69 83L79 118"/>',labels:['Start','Slide up']},
+ 'hinge':{title:'Hip hinge: upright to hips back',left:'<circle cx="70" cy="20" r="10"/><path d="M70 31L70 79L71 103L69 122M70 43L85 72M69 122H86"/>',right:'<circle cx="103" cy="49" r="10"/><path d="M94 58L48 84L70 103L69 122M84 64L82 107M69 122H86"/><path d="M48 75H20M20 75l9-5M20 75l9 5" stroke="var(--lime,currentColor)"/>',labels:['Stand tall','Hips back']},
+ 'bird-dog':{title:'Bird dog: quadruped to opposite arm and leg extension',left:'<circle cx="108" cy="51" r="9"/><path d="M98 61L53 64M98 61L101 105M53 64L43 102L16 102M101 105H112"/>',right:'<circle cx="108" cy="51" r="9"/><path d="M98 61L53 64M98 61L101 105M98 61L133 61M53 64L43 102L16 102M53 64L16 64M101 105H112"/>',labels:['Hands and knees','Opposite reach']},
+ 'dead-bug':{title:'Dead bug: tabletop to opposite arm and leg reach',left:'<circle cx="22" cy="96" r="9"/><path d="M32 100L79 100M39 100L39 49M79 100L79 61L119 61"/>',right:'<circle cx="22" cy="96" r="9"/><path d="M32 100L79 100M39 100L39 49M39 100L8 76M79 100L79 61L119 61M79 100L136 92"/>',labels:['Tabletop','Opposite reach']}
+ };
+ const p=poses[kind];if(!p)return '';
+ const frame=(shape,label)=>'<figure><svg viewBox="0 0 145 135" role="img" aria-label="'+esc(label)+'" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 125H139" opacity=".25" stroke-width="1"/>'+shape+'</g></svg><figcaption>'+esc(label)+'</figcaption></figure>';
+ return '<div class="exercise-illustration33" role="group" aria-label="'+esc(p.title)+'">'+frame(p.left,p.labels[0])+frame(p.right,p.labels[1])+'</div><small>Original movement schematic · not to scale</small>';
+}
 function exerciseGuidePage33(){
  const e=exerciseProfile33(routeBeta.id);if(!e)return title3('Exercise not found')+go3('Exercise Library','exerciseLibrary33');
  const history=exerciseHistory33(e),guide=typeof EXERCISE_GUIDES33==='object'?EXERCISE_GUIDES33[e.id]:null;
  const meta='<div class="exercise-meta33"><small>Primary muscles</small><b>'+esc(e.muscles)+'</b><small>Equipment</small><b>'+esc(e.equipment)+'</b><small>Movement</small><b>'+esc(e.pattern)+'</b><small>Difficulty</small><b>'+esc(e.difficulty)+'</b></div>';
- const content=guide?'<h2>Execution</h2><p>'+esc(guide.description)+'</p><h2>Technique</h2><p>'+esc(guide.cue)+'</p><h2>Common mistakes</h2><p>'+esc(guide.error)+'</p><small>Secondary muscles: '+esc(guide.secondary)+'</small>':e.custom&&e.description?'<h2>Personal instructions</h2><p>'+esc(e.description)+'</p>':'<p>Detailed movement guide not yet available. No substitute instructions have been generated.</p>';
+ const content=guide?exerciseIllustration33(guide.illustration)+'<h2>Execution</h2><p>'+esc(guide.description)+'</p><h2>Technique</h2><p>'+esc(guide.cue)+'</p><h2>Common mistakes</h2><p>'+esc(guide.error)+'</p><small>Secondary muscles: '+esc(guide.secondary)+'</small>':e.custom&&e.description?'<h2>Personal instructions</h2><p>'+esc(e.description)+'</p>':'<p>Detailed movement guide not yet available. No substitute instructions have been generated.</p>';
  return title3(e.name,'EXERCISE PROFILE')+meta+content+
  (e.slots.length?'<h2>Masterplan prescriptions</h2>'+e.slots.map(slot=>'<div class="line"><small>'+esc(getPlan(slot.planId)?.title+' · '+slot.block)+'</small><b>'+slot.sets+' × '+esc(slot.target)+'</b><small>Rest '+slot.rest+'s</small></div>').join(''):'')+
  '<h2>Training history</h2>'+(history.length?history.slice(0,12).map(l=>'<div class="line"><small>'+esc(l.date+' · '+l.sessionTitle)+'</small><b>'+esc(logText(l))+'</b><small>'+esc(l.equipmentSnapshot?.name||'Equipment not confirmed')+'</small></div>').join(''):'<p>No verified working sets recorded.</p>')+
