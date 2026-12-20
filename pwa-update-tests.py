@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta4-preview-001'
+NEW_CACHE='ascendbeta-3.1-beta4-preview-002'
 ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
@@ -53,25 +53,25 @@ with TemporaryDirectory() as tmp:
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
             page.wait_for_function('window.controllerChanges>=1',timeout=20000)
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
-            assert page.evaluate('typeof validateRecommendation35')=='undefined'
+            assert page.evaluate('typeof collectAchievements36')=='undefined'
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&keys.includes("'+OLD_CACHE+'"))')
             # Reload explicitly, while a second old client remains open.
             oldtab=context.new_page()
             # New navigation is now served by the new shell even while the old document stays alive.
             oldtab.goto(url)
-            oldtab.wait_for_function('typeof validateRecommendation35==="function"')
-            assert page.evaluate('typeof validateRecommendation35')=='undefined'
+            oldtab.wait_for_function('typeof collectAchievements36==="function"')
+            assert page.evaluate('typeof collectAchievements36')=='undefined'
             oldtab.close()
             page.reload()
-            page.wait_for_function('typeof validateRecommendation35==="function"')
+            page.wait_for_function('typeof collectAchievements36==="function"')
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof validateRecommendation35==="function"')
+            page.wait_for_function('typeof collectAchievements36==="function"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
@@ -93,7 +93,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.active.logs[0].weight')==35
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
             page.evaluate("navigate('exerciseLibrary33')")
-            expected_count=120 if OLD_CACHE.startswith('ascendbeta-3.1-beta3-preview-') else 119
+            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-')) else 119
             expect(page.locator('.catalog-count33')).to_have_text(str(expected_count)+' exercises')
             if expected_count==120:
                 assert page.evaluate('exerciseByName33("Synthetic upgrade exercise").id')=='custom-ex-upgrade-fixture'
@@ -133,6 +133,14 @@ with TemporaryDirectory() as tmp:
             page.locator('#coach-import35').set_input_files({'name':'recommendation.json','mimeType':'application/json','buffer':json.dumps(rec).encode()})
             expect(page.locator('#coach-status35')).to_contain_text('Finish the active workout')
             assert page.evaluate('state.active.logs.length')==2
+            # Existing records seed durable achievements once; no live workout interruption.
+            assert page.evaluate('achievementRecords36().some(r=>r.id==="first-session")')
+            assert page.evaluate('achievementRecords36().some(r=>r.id==="strength-foundation")')
+            assert page.evaluate('achievementRecords36().every(r=>r.origin==="existing")')
+            assert page.evaluate('document.querySelector(".achievement-notice36")===null')
+            saved_achievements=page.evaluate('JSON.stringify(state.achievements36)')
+            page.reload()
+            assert page.evaluate('JSON.stringify(state.achievements36)')==saved_achievements
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')
