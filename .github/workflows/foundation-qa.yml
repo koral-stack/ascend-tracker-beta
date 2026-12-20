@@ -79,3 +79,7 @@ jobs:
         env:
           ASCEND_BASELINE: 4abfaea452de0e0da254689cbb46a12eab7c328c
           ASCEND_OLD_CACHE: ascendbeta-3.1-beta3-preview-001
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: d2af3f6710394fea1b1ec05c47fbadf594899ad5
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta3-preview-002
