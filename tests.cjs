@@ -188,3 +188,41 @@ if(run('typeof linkedSkillAttempts34==="function"')){
  assert(!run('validFeedback34([{slotId:"x"}])'));
  console.log('PASS: linked skill projection and deduplication, bilateral minimum, distinct assistance, reserve, repeated-session recommendation, optional feedback and no automatic mastery.');
 }
+
+if(run('typeof validateRecommendation35==="function"')){
+ run('state.active=null;state.timer=null;state.coachHistory35=[]');
+ const before=run('JSON.stringify(state.sessions)'),master=run('JSON.stringify(PLAN)');
+ run('globalThis.coachDate35=localDate(new Date(Date.now()+86400000));globalThis.coachBatch35=coachEnvelope35([{type:"exercise",planId:"foundation",slotId:"foundation-7",exerciseKey:exerciseKeyForName("Machine Hip Thrust"),effectiveFrom:today(),effectiveUntil:null,patch:{sets:2,target:"8–10",rir:3}},{type:"schedule",date:coachDate35,planId:"rest"}],"Synthetic coaching test")');
+ assert.equal(run('coachPreview35(validateRecommendation35(coachBatch35)).length'),2);
+ assert.equal(run('getPlan("foundation").exercises[6].sets'),3);
+ assert.equal(run('effectivePlan35("foundation").exercises[6].sets'),3);
+ assert.throws(()=>run('validateRecommendation35({...coachBatch35,extra:true})'));
+ assert.throws(()=>run('validateRecommendation35({...coachBatch35,base:{...coachBatch35.base,context:"stale"}})'));
+ assert.throws(()=>run('validateRecommendation35({...coachBatch35,createdAt:"2000-01-01T00:00:00Z"})'));
+ assert.throws(()=>run('validateRecommendation35({...coachBatch35,changes:[{...coachBatch35.changes[0],patch:{sets:0}}]})'));
+ assert.throws(()=>run('validateRecommendation35({...coachBatch35,changes:[{...coachBatch35.changes[0],patch:{replacementKey:exerciseKeyForName("Dead Hang"),target:"8–10"}}]})'));
+ assert.throws(()=>run('validateRecommendation35({...coachBatch35,changes:[{...coachBatch35.changes[0],patch:{workingLoad:{equipmentId:"missing",value:40}}}]})'));
+ assert(run('applyRecommendation35(coachBatch35)'));
+ assert.throws(()=>run('applyRecommendation35(coachBatch35)'));
+ assert.equal(run('effectivePlan35("foundation").exercises[6].sets'),2);
+ assert.equal(run('effectivePlan35("foundation").exercises[6].target'),'8–10');
+ assert.equal(run('planned22(coachDate35)'),'rest');
+ assert.equal(run('JSON.stringify(state.sessions)'),before);
+ assert.equal(run('JSON.stringify(PLAN)'),master);
+ run('startSession({get:k=>({id:"foundation",minutes:"60",mode32:"full"})[k],has:k=>k==="impact"});goExercise4(state.active.queue.findIndex(q=>q.exerciseId==="foundation-7"))');
+ assert.equal(run('current().target'),'8–10');
+ assert.equal(run('rirFor35(current())'),'3');
+ assert.equal(run('state.active.queue.filter(q=>q.exerciseId==="foundation-7").length'),2);
+ assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ assert.throws(()=>run('undoCoach35(coachBatch35.id)'));
+ assert.throws(()=>run('validateRecommendation35(coachEnvelope35([{type:"exercise",planId:"foundation",slotId:"foundation-7",exerciseKey:exerciseKeyForName("Machine Hip Thrust"),effectiveFrom:today(),effectiveUntil:null,patch:{sets:1}}],"Active guard"))'));
+ run('state.active=null;state.timer=null;save()');
+ assert(run('undoCoach35(coachBatch35.id)'));
+ assert.equal(run('effectivePlan35("foundation").exercises[6].sets'),3);
+ assert.equal(run('JSON.stringify(state.sessions)'),before);
+ assert.equal(run('JSON.stringify(PLAN)'),master);
+ assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ assert(run('snapshot22().includes("COACH PROTOCOL V1")'));
+ assert(run('snapshot22().includes("masterExerciseKey")'));
+ console.log('PASS: strict local coach protocol, stale/duplicate guards, preview, effective plan, frozen active prescription, undo and immutable masterplan/history.');
+}
