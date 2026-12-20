@@ -270,3 +270,7 @@ header .brand-home-rc2{display:inline-flex;align-items:center;justify-content:fl
 @media(max-width:600px){.entry-hero{min-height:clamp(310px,49svh,440px)}.entry-copy{padding:18px}.entry-pillar{padding:10px;min-height:116px}.entry-copy p{font-size:15px}.entry-actions{position:static;padding-bottom:env(safe-area-inset-bottom,0px)}}
 @media(max-width:350px){.entry-pillars{grid-template-columns:1fr}.entry-pillar{grid-template-columns:28px 1fr;grid-template-rows:auto auto;min-height:66px}.entry-pillar small{grid-column:2}.entry-copy h1{font-size:54px}}
 @media(prefers-reduced-motion:reduce){.entry-hero::after{animation:none;display:none}}
+
+/* ASCEND 3.1 Beta 2 — live training clock and responsive navigation. */
+.session-clock32{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--input-line);margin:0 0 8px}
+.session-clock32>div{display:grid;gap:2px}.session-clock32 strong{font-size:clamp(25px,7vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.session-clock32>small{max-width:48%;text-align:right;line-height:1.35}.dots4{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}.dots4 button{flex-shrink:0}.equipment-profile31 [hidden]{display:none!important}.session-clock32 small{font-size:11px}
