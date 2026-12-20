@@ -54,6 +54,24 @@ with sync_playwright() as p:
     first.locator('button').click()
     assert page.evaluate('state.settings.equipment31[0].step')==2.5
     assert page.evaluate('state.active.logs[0].equipmentSnapshot.step')==2
+    # A profile saved during warm-up is reused, without treating its load as a working set.
+    page.evaluate("""() => {
+      navigate('train');
+      goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-8'));
+    }""")
+    expect(form.locator('[name=equipment31]')).to_have_value('new')
+    form.locator('[name=equipmentName31]').fill('Synthetic squat rack')
+    form.locator('[name=equipmentConvention31]').select_option('including bar')
+    form.locator('[name=equipmentStep31]').fill('2.5')
+    form.locator('[name=weight]').fill('20')
+    form.locator('[name=reps]').fill('8')
+    form.locator('[name=warmup]').check()
+    form.locator('button[type=submit]').click()
+    warm=page.evaluate('state.settings.equipment31.at(-1)')
+    expect(form.locator('[name=equipment31]')).to_have_value(warm['id'])
+    expect(form.locator('[name=weight]')).to_have_value('')
+    assert page.evaluate('state.active.logs.at(-1).warmup')
+    assert page.evaluate('suggestion(current()).p===undefined')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs')
