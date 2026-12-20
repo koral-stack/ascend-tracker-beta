@@ -4,21 +4,22 @@ const defaults=()=>({schemaVersion:1,deviceId:uid(),seasonStart:today(),sessions
 let state, startupFault=null;try{const raw=localStorage.getItem(KEY);state=raw===null?defaults():JSON.parse(raw);if(!state||typeof state!=='object'||Array.isArray(state)||state.schemaVersion!==1)throw Error('Unsupported local data')}catch(e){startupFault=e;state=defaults()};state={...defaults(),...state,settings:{...defaults().settings,...state.settings}};
 let weekOffset=0, progressSection="strength";
 let tab=state.active?'train':'today', selectedExercise='', installEvent=null, toastHandle, audio=null;
-function save(){if(startupFault)return false;state.updatedAt=iso();try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){alert('Storage failed. Export a backup now. Your latest changes are only in memory.');return false}}
+function save(){if(startupFault)return false;state.updatedAt=iso();try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){alert('Storage failed. Export a backup now. Your latest changes are only in memory.');const warning=document.getElementById?.('storage-warning42');if(warning)warning.hidden=false;return false}}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastHandle);toastHandle=setTimeout(()=>t.style.display='none',2600)}
 // Navigation uses the actual browser History API, never the history() view function.
 const homeRoot37=true;
-const BETA_NAV='ascend-beta-nav-2', topTabs=new Set(['today','library','train','progress','restore','more']);
+const BETA_NAV='ascend-beta-nav-3-field', topTabs=new Set(['today','library','train','progress','restore','more']);
 let routeBeta={type:'page',tab:'today'}, depthBeta=0, pendingBeta=null;
 const browserHistory=()=>window.history && typeof window.history.pushState==='function'?window.history:null;
 function routeOK(r){return r&&['page','preview','edit','finish'].includes(r.type)&&['today','library','train','progress','restore','more','history','skills','run','checkin','community',...Object.keys(pages3)].includes(r.tab)}
 function drawRouteBeta(r){const changed=routeBeta.tab!==r.tab||routeBeta.type!==r.type||routeBeta.id!==r.id;routeBeta=r;tab=r.tab;render();if(r.type==='preview'&&getPlan(r.id))drawPreviewBeta(r.id);if(r.type==='edit'){communityStep4=0;let x=(r.kind==='run'?state.runs:state.sessions).find(s=>s.id===r.id);if(x)$('#app').innerHTML=x.planId==='community'?community22(x):edit22(x,r.kind)}if(r.type==='finish'&&state.active)$('#app').innerHTML=`<h1>Finish ${esc(state.active.title)}?</h1>${finishForm()}${sessionLog(state.active)}`;$('#back').hidden=depthBeta===0;showCommunityStep4();window.scrollTo(0,0);if(changed&&r.tab!=='train'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#app').animate?.([{opacity:.78,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:170,easing:'cubic-bezier(.2,.7,.2,1)'})}}
 function stampBeta(r,depth,replace=false){const h=browserHistory();if(h)h[replace?'replaceState':'pushState']({ascend:BETA_NAV,route:r,depth},'');depthBeta=depth;drawRouteBeta(r)}
 function navigate(t){
+ if(t==='welcomeRC2')t='today';
  const r={type:'page',tab:t},h=browserHistory();
  if(!routeOK(r)||pendingBeta)return;
  if(!h){tab=t;routeBeta=r;render();return;}
- if(t==='welcomeRC2'){
+ if(t==='today'){
   if(depthBeta>0){pendingBeta=r;h.go(-depthBeta);}else stampBeta(r,0,true);
   return;
  }
@@ -36,17 +37,17 @@ function navigate(t){
 }
 function subRouteBeta(r){if(pendingBeta)return;if(browserHistory())stampBeta(r,depthBeta+1);else drawRouteBeta(r)}
 function initBeta(){
- const h=browserHistory(),root={type:'page',tab:'welcomeRC2'};
- if(!h){tab=state.active?'train':'welcomeRC2';routeBeta={type:'page',tab};render();return;}
- const v=h.state,valid=v?.ascend===BETA_NAV&&routeOK(v.route)&&Number.isInteger(v.depth)&&v.depth>=0&&(v.depth!==0||v.route.tab==='welcomeRC2');
+ const h=browserHistory(),root={type:'page',tab:'today'};
+ if(!h){tab=state.active?'train':'today';routeBeta={type:'page',tab};render();return;}
+ const v=h.state,valid=v?.ascend===BETA_NAV&&routeOK(v.route)&&Number.isInteger(v.depth)&&v.depth>=0&&(v.depth!==0||v.route.tab==='today');
  if(valid){depthBeta=v.depth;drawRouteBeta(v.route);}
  else{stampBeta(root,0,true);if(state.active)stampBeta({type:'page',tab:'train'},1);}
  window.addEventListener('popstate',e=>{
-  const v=e.state,valid=v?.ascend===BETA_NAV&&routeOK(v.route)&&Number.isInteger(v.depth)&&v.depth>=0&&(v.depth!==0||v.route.tab==='welcomeRC2');
+  const v=e.state,valid=v?.ascend===BETA_NAV&&routeOK(v.route)&&Number.isInteger(v.depth)&&v.depth>=0&&(v.depth!==0||v.route.tab==='today');
   const next=pendingBeta;pendingBeta=null;
   depthBeta=valid?v.depth:0;
   if(!valid)stampBeta(root,0,true);
-  if(next){if(next.tab==='welcomeRC2')stampBeta(root,0,true);else stampBeta(next,1);return;}
+  if(next){if(next.tab==='today')stampBeta(root,0,true);else stampBeta(next,1);return;}
   if(valid)drawRouteBeta(v.route);
  });
  $('#back').addEventListener('click',()=>{if(depthBeta&&!pendingBeta)h.back()});
@@ -62,7 +63,7 @@ const btn=(label,action,cls='',attrs='')=>`<button type="button" class="${cls}" 
 const panel=html=>`<section class="panel">${html}</section>`;
 const field=(label,name,type='number',value='',attrs='')=>`<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
 const form=(action,body)=>`<form data-form="${action}">${body}</form>`;
-function render(){ensure22();migrate221();const nav=$('#nav');nav.innerHTML=NAV.map(([id,icon,label])=>`<button data-tab="${id}" class="${(tab===id||parent3[tab]===id)?'active':''}" ${(tab===id||parent3[tab]===id)?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</button>`).join('');$('#app').innerHTML=({today:dashboard,library:library,train:train,progress:progress,restore:restore,more:more,history:historyView,skills:skills,run:run,checkin:checkin,community:community22,...pages3})[tab]();updateTimer();syncWake2();}
+function render(){ensure22();migrate221();const nav=$('#nav');nav.innerHTML=NAV.filter(([id])=>id!=='more').map(([id,icon,label])=>`<button data-tab="${id}" class="${(tab===id||parent3[tab]===id)?'active':''}" ${(tab===id||parent3[tab]===id)?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${id==='library'?'Plan':id==='restore'?'Recover':label}</button>`).join('');$('#app').innerHTML=({today:dashboard,library:library,train:train,progress:progress,restore:restore,more:more,history:historyView,skills:skills,run:run,checkin:checkin,community:community22,...pages3})[tab]();updateTimer();syncWake2();}
 function old_dashboard(){let w=weekNumber(), {ss,counts}=weekly(), day=new Date().getDay(), ids=['strike','foundation','ascent',null,null,'sculpt','elevate'], scheduled=planned22(today()), plan=scheduled&&getPlan(scheduled), last=state.sessions.at(-1), done=state.sessions.filter(s=>s.date===today()).concat(state.runs.filter(r=>r.date===today())), runDay=[0,2,4].includes(day), mainCount=counts.Strength+counts.Athletic+counts.Combat+counts.Running;let exhausted=mainCount>=4;return `<p class="eyebrow">SEASON 01 / WEEK ${String(w).padStart(2,'0')} · ${phase(w)}</p><h1>Ready to ascend?</h1><p>${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p><section class="panel hero"><p class="eyebrow">TODAY'S SCHEDULE IDEA</p><h1>${done.length?'SESSION LOGGED':plan?plan.title:scheduled==='run'?'ENDURANCE':scheduled==='community'?'COMMUNITY':scheduled==='unplanned'?'NO PLAN SAVED':'RECOVERY'}</h1><p>${done.length?'You have already logged a session today. Rest is a valid choice.':plan?plan.description:scheduled==='run'?'NRC 5K · optional, depending on recovery':scheduled==='community'?'Log a completed community session or plan a replacement.':scheduled==='unplanned'?'Choose a session or rest according to recovery.':'Rest · optional gentle mobility'}</p>${state.active?btn('RESUME WORKOUT','resume','primary full'):plan&&!done.length?btn('VIEW & START','preview','primary full',`data-id="${plan.id}"`):btn('VIEW LIBRARY','library','primary full')}${scheduled==='community'?btn('Log community workout','community','full'):''}${runDay||scheduled==='run'?btn('Log NRC run','run','full'):''}</section>${exhausted?panel('<p class="warning">Four or more main sessions logged this calendar week. Do not automatically add missed sessions; consider rest and your established workload.</p>'):''}${panel(`<div class="row"><h2>Weekly overview</h2>${btn('Targets','more','quiet')}</div>${Object.entries(counts).map(([k,v])=>{let m=state.targets[k]||0;return `<div class="row"><span>${k}</span><small>${v}${m?'/'+m:' · optional'}</small></div><div class="bar"><span style="width:${m?Math.min(100,v/m*100):0}%"></span></div>`}).join('')}<small>Calendar week (Mon–Sun) · season weeks ${state.settings.calendarSeasonWeeks?'aligned to Monday':'use your season start date'}. Targets are preferences, not obligations. Maintain at least one full rest day.</small>`)}${panel(`<h2>Recovery & readiness</h2><p>${state.checkins.at(-1)?`Last check-in: ${esc(state.checkins.at(-1).date)}`:'No check-in logged yet.'}</p>${btn('Daily check-in','checkin','full')}${btn('RESTORE routines','restore','full')}`)}${planner22()}${last?panel(`<h2>Last session</h2><p>${esc(last.title)} · ${esc(last.date)} · ${last.planId==='community'?(last.stations?.length?last.stations.length+' stations':'Community activity'):last.logs.length+' logged sets'}</p>${btn('View history','history','full')}`):''}`}
 function libraryOld3(category){let items=category?PLAN.filter(w=>category.includes(w.category)):PLAN;return `<p class="eyebrow">TRAINING LIBRARY</p><h1>${category?esc(category.join(' & ')):'Choose your session'}</h1><p>Choose according to recovery. Athletic and combat sessions initially replace other main sessions.</p>${items.map(w=>`<button class="listbutton" data-action="preview" data-id="${w.id}"><div class="row"><b>${w.title}</b><span class="chip">${w.minutes} min</span></div><small>${w.description}</small><small>${w.exercises.length} exercises · ${w.category}</small></button>`).join('')}`}
 // 3.1 Beta 2 — duration estimates and protected training priorities.
@@ -329,7 +330,7 @@ function pr22(groups){if(groups.length<2)return '<p>Record at least two comparab
 function old_recovery22(){let c=state.checkins.slice(-14),last=c.at(-1);return panel(`<h2>Recovery trends</h2>${['energy','recovery','sleep','soreness','backTension'].map(k=>`<h3>${esc(k==='backTension'?'Lower back tension':k)}</h3>${chart(c.filter(x=>x[k]!=null).map(x=>({date:x.date,value:x[k]})),k)}`).join('')}<p>${last?`Latest: ${esc(last.date)} · soreness ${fmt(last.soreness)} · back tension ${fmt(last.backTension)}`:'No check-ins yet.'}</p><small>Subjective scores, not medical clearance. Reduce or replace training if recovery is poor; do not make up missed volume.</small>`)}
 function skill22(){let keys=Object.entries(SKILLS).flatMap(([cat,a])=>a.map(n=>[cat+':'+n,cat+' / '+n])),ach=keys.filter(([k])=>state.skills[k]==='achieved').length,focus=keys.filter(([k])=>state.skills[k]==='focus').length;return panel(`<h2>Skill performance</h2><div class="grid"><div class="metric"><small>Achieved</small><b>${ach}/${keys.length}</b></div><div class="metric"><small>Focus</small><b>${focus}</b></div></div><div class="bar"><span style="width:${100*ach/keys.length}%"></span></div>${form('skill22',select22('Skill','key',keys,keys[0][0])+field('Date','date','date',today(),`required max="${today()}"`)+select22('Metric','metric',[['seconds','Hold (seconds)'],['reps','Clean reps']],'seconds')+field('Value','value','number','','required min="0" step="0.1"')+'<label>Next goal / technique notes<textarea name="notes"></textarea></label><button class="primary full">LOG SKILL ATTEMPT</button>')}${keys.filter(([k])=>state.skillLogs.some(l=>l.key===k)).map(([k,v])=>`<div class="line"><b>${esc(v)}</b>${['seconds','reps'].map(m=>{let a=state.skillLogs.filter(l=>l.key===k&&l.metric===m);return a.length?`<p>Best ${fmt(Math.max(...a.map(l=>l.value)))} ${m} · latest ${fmt(a.at(-1).value)} · ${esc(a.at(-1).notes)}</p>`:''}).join('')}</div>`).join('')}<small>Category lists are learning roadmaps, not mandatory prerequisites or automatic unlocks.</small>`)}
 function saveCommunity22(fd){let id=String(fd.get('id')||''),old=state.sessions.find(s=>s.id===id),title=String(fd.get('title')).trim(),date=String(fd.get('date')),duration=number(fd.get('duration')),category=String(fd.get('category'));if(!title||!categories22.includes(category)||!duration||date>today())return;if(state.sessions.some(s=>s.id!==id&&s.date===date&&s.title.trim().toLowerCase()===title.toLowerCase()&&s.durationMinutes===duration)){toast('Possible duplicate: edit the existing activity instead.');return}let replacement32=null,replaceId=String(fd.get('replacesPlan32')||''),replaceDate=String(fd.get('replacesDate32')||date);if(replaceId){if(!getPlan(replaceId)&&replaceId!=='run'||!/^\d{4}-\d{2}-\d{2}$/.test(replaceDate)||!Number.isFinite(Date.parse(replaceDate))){toast('Choose a valid planned session and date.');return;}if(state.sessions.some(x=>x.id!==id&&x.replacement32?.planId===replaceId&&x.replacement32?.date===replaceDate)){toast('This planned session already has a linked replacement. Edit it instead.');return;}replacement32={planId:replaceId,date:replaceDate};}let stations=readStationsBeta(fd);if(stations?.some(x=>!x.name)){toast('Name every station or remove the empty row.');return}if(stations&&old?.logs.some(l=>l.communitySet39?.confirmed&&(!stations[l.communitySet39.stationIndex]||communityFingerprint41(stations[l.communitySet39.stationIndex])!==l.communitySet39.fingerprint))){toast('Remove the confirmed performance link before changing its station.');return}let s={...old,stations:stations??old?.stations??[],id:old?.id||uid(),planId:'community',replacement32,title,date,category,durationMinutes:duration,rpe:number(fd.get('rpe')),back:String(fd.get('back')||''),complaints:String(fd.get('complaints')||''),details:String(fd.get('details')||''),notes:String(fd.get('notes')||''),logs:old?.logs||[],updatedAt:iso()};if(old)state.sessions[state.sessions.indexOf(old)]=s;else state.sessions.push(s);ensure22();delete state.communityDraft2;save();navigate('history')}
-function snapshot22(){ensure22();let {counts}=weekly(),all=records().filter(l=>!l.warmup);return `ASCEND ATHLETE STATE SNAPSHOT\nApp: 3.1-beta.5-preview (Signature Home preview)\nUpdated: ${iso()}\nSeason start: ${state.seasonStart}\nWeek ${weekNumber()} / ${phase(weekNumber())}\nSeason week mode: ${state.settings.calendarSeasonWeeks?'Monday–Sunday':'Start-date intervals'}\nCalendar week: ${JSON.stringify(counts)}\nWeekly workload: ${JSON.stringify(load22())}\nWorkload by calendar week: ${JSON.stringify([-3,-2,-1,0].map(weekLoadBeta))}\nData context: LOCAL BETA — actual and explicitly marked test records may coexist; test records are not training evidence.\nOptional bodyweight reference: ${bodyGoalRC2()??'not set'}\n\nBASELINES (not PRs)\n${JSON.stringify(state.baselines,null,2)}\n\nLATEST PERFORMANCE\n${[...new Set(all.map(l=>l.name))].map(n=>n+': '+compareSets(n).map(logText).join(' | ')).join('\n')}\n\nRECENT SESSIONS (stable IDs)\n${JSON.stringify(state.sessions.slice(-30).map(s=>({...s,performanceEligible:actualRecord36(s)&&!isTestSession31(s)})),null,2)}\n\nRUNS\n${JSON.stringify(state.runs.slice(-20).map(r=>({...r,performanceEligible:actualRecord36(r)})),null,2)}\n\nCHECKINS\n${JSON.stringify(state.checkins.slice(-14),null,2)}\n\nSKILLS\n${JSON.stringify(state.skills,null,2)}\n\nSKILL ATTEMPTS\n${JSON.stringify(skillAttempts34().slice(-50),null,2)}\n\nWEEKLY PLAN\n${JSON.stringify(Object.fromEntries([...new Set([...dates22(0),...Object.keys(state.planner)])].sort().map(d=>[d,planned22(d)])),null,2)}\n\nDELETED RECORDS\n${JSON.stringify(state.deleted.slice(-100),null,2)}`+coachSnapshot35()+'\n\nACHIEVEMENTS\n'+JSON.stringify(achievementRecords36(),null,2)+'\n\nSEASON REFLECTIONS\n'+JSON.stringify(state.seasonReflections36||[],null,2)}
+function snapshot22(){ensure22();let {counts}=weekly(),all=records().filter(l=>!l.warmup);return `ASCEND ATHLETE STATE SNAPSHOT\nApp: 3.1-beta.5-preview (Field System 006)\nUpdated: ${iso()}\nSeason start: ${state.seasonStart}\nWeek ${weekNumber()} / ${phase(weekNumber())}\nSeason week mode: ${state.settings.calendarSeasonWeeks?'Monday–Sunday':'Start-date intervals'}\nCalendar week: ${JSON.stringify(counts)}\nWeekly workload: ${JSON.stringify(load22())}\nWorkload by calendar week: ${JSON.stringify([-3,-2,-1,0].map(weekLoadBeta))}\nData context: LOCAL BETA — actual and explicitly marked test records may coexist; test records are not training evidence.\nOptional bodyweight reference: ${bodyGoalRC2()??'not set'}\n\nBASELINES (not PRs)\n${JSON.stringify(state.baselines,null,2)}\n\nLATEST PERFORMANCE\n${[...new Set(all.map(l=>l.name))].map(n=>n+': '+compareSets(n).map(logText).join(' | ')).join('\n')}\n\nRECENT SESSIONS (stable IDs)\n${JSON.stringify(state.sessions.slice(-30).map(s=>({...s,performanceEligible:actualRecord36(s)&&!isTestSession31(s)})),null,2)}\n\nRUNS\n${JSON.stringify(state.runs.slice(-20).map(r=>({...r,performanceEligible:actualRecord36(r)})),null,2)}\n\nCHECKINS\n${JSON.stringify(state.checkins.slice(-14),null,2)}\n\nSKILLS\n${JSON.stringify(state.skills,null,2)}\n\nSKILL ATTEMPTS\n${JSON.stringify(skillAttempts34().slice(-50),null,2)}\n\nWEEKLY PLAN\n${JSON.stringify(Object.fromEntries([...new Set([...dates22(0),...Object.keys(state.planner)])].sort().map(d=>[d,planned22(d)])),null,2)}\n\nDELETED RECORDS\n${JSON.stringify(state.deleted.slice(-100),null,2)}`+coachSnapshot35()+'\n\nACHIEVEMENTS\n'+JSON.stringify(achievementRecords36(),null,2)+'\n\nSEASON REFLECTIONS\n'+JSON.stringify(state.seasonReflections36||[],null,2)}
 
 
 function seasonWeek221(d){let start=state.settings.calendarSeasonWeeks?weekStart(parseDate(state.seasonStart)):state.seasonStart;return Math.max(1,Math.floor((Date.UTC(...dateParts(d))-Date.UTC(...dateParts(start)))/604800000)+1)}
@@ -448,7 +449,7 @@ const updateTimerBase3=updateTimer;updateTimer=function(){let before=state.timer
 
 // Beta 4: additive presentation and data changes; storage key unchanged.
 let checkinBase4=checkin;checkin=function(){return checkinBase4().replace(/(<button class="primary full">SAVE CHECK-IN)/,'<label>Other symptoms / complaints (optional)<textarea name="complaints" placeholder="Body area, intensity, symptoms"></textarea></label>$1')};
-function applyTheme4(){if(!document.documentElement?.dataset)return;let mode=state.settings.appearance4||'system';document.documentElement.dataset.appearance=mode==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=document.documentElement.dataset.appearance==='dark'?'#141516':'#f1f2ef';}
+function applyTheme4(){if(!document.documentElement?.dataset)return;let mode=state.settings.appearance4||'system';document.documentElement.dataset.appearance=mode==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=document.documentElement.dataset.appearance==='dark'?'#141716':'#F1F0E9';}
 let renderBase4=render;render=function(){applyTheme4();renderBase4();};
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',applyTheme4);
 parent3.appearance4='more';pages3.appearance4=()=>title3('Appearance','LIQUID TITANIUM')+panel(form('appearance4',`<label>Theme<select name="theme">${['system','dark','light'].map(k=>`<option value="${k}" ${k===(state.settings.appearance4||'system')?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></label><div class="palette4">${['#ACC048','#9EAC54','#796E54','#340007','#AE2A41','#E5B2C5','#DDC8B3'].map(c=>`<span style="background:${c}"></span>`).join('')}</div><button class="primary full">Save appearance</button>`));
@@ -574,7 +575,7 @@ let entryRouteRC2=drawRouteBeta;drawRouteBeta=function(r){entryRouteRC2(r);if(r.
 function enterSignatureRC2(dest){navigate(dest==='train'&&!state.active?'library':dest);}
 document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2')navigate('welcomeRC2');else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
 
-const ASCEND_BUILD32='ascendbeta-3.1-beta5-preview-005';
+const ASCEND_BUILD32='ascendbeta-3.1-beta5-field-006';
 let updateBusy32=false;
 function workerBuild32(worker){
  return new Promise(resolve=>{
@@ -602,7 +603,7 @@ async function checkUpdate32(manual=false){
  }catch{if(manual)toast('Update check unavailable. Check your internet connection.');}
  finally{updateBusy32=false;}
 }
-let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta5-preview-005</small>'+btn('ASCEND Home','entry-open-rc2','quiet full');};
+let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta5-field-006</small>'+btn('ASCEND Home','entry-open-rc2','quiet full');};
 document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action=check-update32]'))checkUpdate32(true);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate32();});
 window.addEventListener('online',()=>checkUpdate32());
@@ -1586,6 +1587,151 @@ function restoreBackup41(o){
  state=old;achievementContext36=null;return false;
 }
 
+/* ASCEND Field System 006 — presentation only. Stable masterplan and training engine retained. */
+const FIELD42=true;
+const toneMap42=Object.freeze({foundation:'sand',ascent:'amethyst',ignition:'ember',sculpt:'rose',elevate:'periwinkle',momentum:'jade',strike:'cinnabar',run:'glacier','restore-a':'sage','restore-b':'sage','restore-c':'sage','home-core':'limestone',rest:'sage',community:'community',unplanned:'neutral'});
+function tone42(id,category){return toneMap42[id]||({Strength:'sand',Athletic:'jade',Combat:'cinnabar',Mobility:'sage',Core:'limestone',Running:'glacier'}[category])||'neutral';}
+function recordTone42(s){return tone42(s?.planId||(s?.km!=null?'run':null),s?.category);}
+function toneAttr42(id,category){return 'data-tone42="'+tone42(id,category)+'"';}
+function actualDay42(date){
+ const sessions=state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.date===date);
+ const runs=state.runs.filter(r=>actualRecord36(r)&&!isTestSession31(r)&&r.date===date);
+ const id=planned22(date),candidate=replacementFor32(date),replacement=candidate&&actualRecord36(candidate)?candidate:null;
+ const plannedMatch=id==='run'?runs.length>0:id==='community'?sessions.some(s=>s.planId==='community'):sessions.some(s=>s.planId===id);
+ return {id,sessions,runs,replacement,matched:!!replacement||plannedMatch,logged:sessions.length+runs.length};
+}
+function dayTitle42(id){return getPlan(id)?.title||({run:'Run',rest:'Rest',community:'Community',unplanned:'Unplanned'}[id]||'Unplanned');}
+function weekCalendar42(){
+ return '<div class="week3 field-week42" role="list" aria-label="Current week">'+dates22(0).map(date=>{
+  let d=actualDay42(date),first=d.sessions[0],tone=d.replacement?'community':d.id==='unplanned'&&d.logged?(first?recordTone42(first):'glacier'):tone42(d.id),stateText=d.replacement?'Replaced':d.matched?'Completed':d.logged?'Other activity logged':d.id==='rest'?'Rest':d.id==='unplanned'?'Unplanned':'Planned';
+  return '<span role="listitem" class="'+(date===today()?'current3':'')+'" data-tone42="'+tone+'" aria-label="'+esc(parseDate(date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+', '+dayTitle42(d.id)+', '+stateText)+'"><span class="field-day-label42">'+esc(parseDate(date).toLocaleDateString('en-GB',{weekday:'short'}))+'</span><b>'+parseDate(date).getDate()+'</b><i class="field-day-state42" aria-hidden="true">'+(d.matched?'✓':d.logged?'•':d.id==='rest'?'–':d.id==='unplanned'?'·':'●')+'</i></span>';
+ }).join('')+'</div>';
+}
+function readiness42(){
+ const c=[...state.checkins].filter(x=>x.date<=today()&&[x.energy,x.recovery,x.sleep,x.soreness].some(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+ return '<section class="panel field-readiness42"><div class="row"><small>'+ (c?'Self-reported · '+esc(c.date===today()?'Today':c.date):'No check-in yet')+'</small>'+btn(c?.date===today()?'Update':'Check in','checkin','quiet')+'</div><div class="grid three">'+metric3('Energy',c?.energy==null?'—':c.energy+'/10')+metric3('Recovery',c?.recovery==null?'—':c.recovery+'/10')+metric3('Sleep',c?.sleep==null?'—':c.sleep+' h')+'</div></section>';
+}
+function fieldHeading42(n,sub){return '<div class="field-heading42"><h1>'+esc(n)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'}
+function fieldSection42(n,action=''){return '<div class="field-section42"><h2>'+esc(n)+'</h2>'+action+'</div>';}
+dashboard=function(){
+ const date=today(),d=actualDay42(date),w=getPlan(d.id),a=state.active;
+ let title=w?.title||({run:'Running',rest:'Rest day',community:'Community workout',unplanned:'Choose a session'}[d.id]||'Choose a session'),meta=w?w.category+' · '+w.minutes+' min · '+w.exercises.length+' movements':d.id==='run'?'Manual running log':d.id==='rest'?'Rest is part of the plan.':d.id==='community'?'Log a completed activity or link a replacement.':'Choose based on your plan and recovery.';
+ let id=d.id,tone=tone42(id,w?.category),status=d.replacement?'Replaced':d.matched?'Completed':d.id==='rest'?'Recovery':d.id==='unplanned'?'Unplanned':'Planned',primary;
+ if(a){title=a.title;meta=a.category+' · Workout in progress';tone=recordTone42(a);status='In progress';primary=btn('Resume workout','resume','primary full');}
+ else if(d.matched){title=d.replacement?.title||(w?.title|| (d.id==='run'?'Running':'Community workout'));meta=d.replacement?dayTitle42(d.id)+' replaced · no additional session required':'Session logged · rest is a valid choice.';tone=d.replacement?'community':tone;primary=btn('View training history','history','primary full');}
+ else if(w){primary=btn('View & start','preview','primary full','data-id="'+esc(w.id)+'"');}
+ else if(d.id==='run'){primary=btn('Log run','run','primary full');}
+ else if(d.id==='rest'){primary=btn('Open recovery','restore','primary full');}
+ else if(d.id==='community'){primary=btn('Log community workout','community','primary full');}
+ else primary=btn('Open workout library','library','primary full');
+ const other=d.logged&&!d.matched&&!a?'<div class="field-note42" role="status">'+d.logged+' other '+(d.logged===1?'activity':'activities')+' logged today. Review your plan before adding training. '+btn('History','history','quiet')+'</div>':'';
+ let wload=weekLoadBeta(0);
+ return fieldHeading42('Today',parseDate(date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+' · Week '+weekNumber()+' · '+phase(weekNumber()))+
+ '<section class="panel hero session-card40 field-session42" data-tone42="'+tone+'"><div class="field-session-top42"><span class="field-category42">'+esc(a?.category||w?.category||dayTitle42(d.id))+'</span><span class="field-status42">'+esc(status)+'</span></div><h2>'+esc(title)+'</h2><p>'+esc(meta)+'</p>'+primary+
+ (a?'': '<div class="field-actions42">'+btn('Change plan','field-planner42','quiet full')+btn('Log activity','field-activity42','quiet full')+'</div>')+'</section>'+other+
+ fieldSection42('This week',btn('Planner ›','field-planner42','quiet'))+'<section class="panel field-week-panel42">'+weekCalendar42()+'</section>'+
+ fieldSection42('Your readiness')+readiness42()+fieldSection42('Training overview',btn('History ›','history','quiet'))+
+ '<section class="panel field-overview42"><div class="grid three">'+metric3('Activities',wload.total)+metric3('Minutes',fmt(wload.minutes))+metric3('Load AU',wload.rated?fmt(wload.load):'—')+'</div>'+go3('Weekly summary','weeksummary')+'</section>'+
+ '<div class="grid field-secondary42">'+btn('Community log','community')+btn('Log run','run')+'</div>';
+};
+function workoutCard42(w){
+ return '<button class="listbutton field-workout42" data-action="preview" data-id="'+esc(w.id)+'" '+toneAttr42(w.id,w.category)+'><span class="field-category42">'+esc(w.category)+'</span><b>'+esc(w.title)+'</b><span class="field-card-meta42">'+w.minutes+' min · '+w.exercises.length+' movements</span><span class="field-card-arrow42" aria-hidden="true">›</span></button>';
+}
+let libraryFilter42='All',libraryQuery42='';
+function filterWorkouts42(){
+ const q=libraryQuery42.toLowerCase().trim(),items=PLAN.filter(w=>(libraryFilter42==='All'||w.category===libraryFilter42)&&(!q||[w.title,w.category,w.description,...w.exercises.map(x=>x.name)].join(' ').toLowerCase().includes(q)));
+ return '<small class="field-result-count42">'+items.length+' '+(items.length===1?'workout':'workouts')+'</small>'+(items.length?'<div class="field-workouts42">'+items.map(workoutCard42).join('')+'</div>':'<div class="panel"><h3>No matching workouts</h3><p>Change your search or category.</p></div>');
+}
+library=function(){
+ return fieldHeading42('Plan','HYBRID / ASCEND 2.1')+
+ '<section class="panel field-week-panel42"><div class="row"><h2>This week</h2>'+btn('Planner ›','field-planner42','quiet')+'</div>'+weekCalendar42()+'</section>'+
+ '<div class="grid field-plan-shortcuts42">'+go3('Personal workouts','personalWorkouts41','Create & reuse')+go3('Exercise library','exerciseLibrary33','119 masterplan movements')+'</div>'+
+ fieldSection42('Workout library')+field('Search workouts','workout-search42','search',libraryQuery42,'id="workout-search42" placeholder="Workout or exercise" autocomplete="off"')+
+ '<div class="pillrow field-chips42" aria-label="Workout category">'+['All','Strength','Athletic','Combat','Mobility','Core'].map(f=>btn(f,'field-workout-filter42','field-filter42'+(libraryFilter42===f?' active':''),'data-filter="'+f+'" aria-pressed="'+(libraryFilter42===f)+'"')).join('')+'</div>'+
+ '<div id="field-workouts42" aria-live="polite">'+filterWorkouts42()+'</div>'+
+ fieldSection42('Other activities')+'<div class="grid field-secondary42">'+btn('Log run','run')+btn('Community log','community')+'</div>';
+};
+libraryOld3=function(categories){const items=categories?PLAN.filter(w=>categories.includes(w.category)):PLAN;return fieldHeading42(categories?categories.join(' & '):'Workout library','Choose according to recovery.')+'<div class="field-workouts42">'+items.map(workoutCard42).join('')+'</div>';};
+parent3.planner='library';parent3.history='progress';parent3.run='library';parent3.community='library';parent3.checkin='restore';
+pages3.planner=()=>fieldHeading42('Weekly planner','Schedule or replace workouts without changing the masterplan.')+planner22();
+pages3.welcomeRC2=()=>dashboard(); // Old deep route resolves to the same functional landing.
+const oldRecover42=restore;
+restore=function(){
+ const c=[...state.checkins].filter(x=>x.date<=today()&&[x.energy,x.recovery,x.sleep,x.soreness,x.backTension].some(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+ return fieldHeading42('Recover','Readiness and recovery')+readiness42()+fieldSection42('Recovery details')+panel(grid3([metric3('Soreness',c?.soreness==null?'—':c.soreness+'/10'),metric3('Back tension',c?.backTension==null?'—':c.backTension+'/10')])+go3('Recovery trends','recovery3'))+fieldSection42('Mobility & Core')+ '<div class="field-workouts42">'+PLAN.filter(w=>['Mobility','Core'].includes(w.category)).map(workoutCard42).join('')+'</div>';
+};
+const oldMore42=more;
+more=function(){return oldMore42().replace('Your ASCEND</h1>','Settings</h1>').replace('3.1 BETA 5 PREVIEW · LOCAL DATA','FIELD SYSTEM · LOCAL BETA').replace(/<button[^>]*data-action="entry-open-rc2"[^>]*>ASCEND Home<\/button>/,'');};
+const oldAppearance42=pages3.appearance4;
+pages3.appearance4=()=>oldAppearance42().replace('LIQUID TITANIUM','FIELD SYSTEM');
+const oldTrain42=train;
+train=function(){
+ let h=oldTrain42(),a=state.active,e=current();
+ if(!a)return fieldHeading42('Train','Your workout, without distractions.')+'<section class="panel field-empty42"><h2>No session in progress</h2><p>Choose your next workout or log a completed activity.</p>'+btn('Open plan','library','primary full')+btn('Log community / past activity','community','full')+btn('Training history','history','full')+'</section>';
+ if(e){
+  h=h.replace(/(<div class="live-beta2 live3[^"]*"[^>]*>)/,'$1<div class="field-live-top42">'+btn(state.settings.focus42?'Focus on':'Focus off','toggle-focus42','quiet','aria-pressed="'+!!state.settings.focus42+'" aria-label="Toggle focus display"')+'</div>');
+  h=h.replace(/(<button class="primary full" type="submit">)(LOG SET &amp; START REST|LOG SET & START REST|LOG SET & CONTINUE)/i,'<p class="field-confirm42">Confirm your actual values before saving.</p>$1$2');
+ }
+ return h;
+};
+const fieldPreviewBase42=drawPreviewBeta;
+drawPreviewBeta=function(id){fieldPreviewBase42(id);const w=getPlan(id),main=$('#app');if(w&&main?.dataset){main.dataset.tone42=tone42(w.id,w.category);main.dataset.view42='preview';}};
+function decorateField42(){
+ const main=$('#app'),body=document.body;
+ if(!main||!body)return;
+ if(main.dataset){
+  main.dataset.view42=routeBeta.type||'page';
+  const w=routeBeta.type==='preview'?getPlan(routeBeta.id):tab==='train'&&state.active?state.active:null;
+  main.dataset.tone42=w?recordTone42(w):tab==='restore'||parent3[tab]==='restore'?'sage':'neutral';
+  if(routeBeta.type==='preview'&&w?.id)main.dataset.tone42=tone42(w.id,w.category);
+ }
+ body.classList.toggle('field-focus42',tab==='train'&&!!state.active&&!!state.settings.focus42);
+ const resume=$('#resume42'),a=state.active,show=!!a&&(tab!=='train'||routeBeta.type!=='page');
+ if(resume){
+  resume.hidden=!show;body.classList.toggle('field-resume-open42',show);
+  if(show){const n=a.queue.filter((q,i)=>a.logs.some(l=>!l.warmup&&l.queueIndex===i)||a.flow4?.skipped?.includes(i)).length;resume.innerHTML='<span><small>Active workout</small><b>'+esc(a.title)+'</b></span><span>'+n+'/'+a.queue.length+' ›</span>';}
+ }
+ if(typeof document.createElement!=='function')return;
+ $('#settings42')?.setAttribute('aria-current',tab==='more'||parent3[tab]==='more'?'page':'false');
+ // Color history by the real plan ID, not array order. Preserve existing journal logic.
+ main.querySelectorAll('.journal4').forEach(el=>{const r=state.sessions.find(s=>s.id===el.dataset.id)||state.runs.find(s=>s.id===el.dataset.id);if(r)el.dataset.tone42=recordTone42(r);});
+ main.querySelectorAll('[data-action=preview][data-id]').forEach(el=>{const w=getPlan(el.dataset.id);if(w)el.dataset.tone42=tone42(w.id,w.category);});
+ main.querySelectorAll('form[data-form=planner22] select').forEach(el=>{el.dataset.tone42=tone42(el.value,getPlan(el.value)?.category);});
+ main.querySelectorAll('.dots4 button').forEach(el=>{if(el.classList.contains('selected4'))el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
+}
+const oldRender42=render;
+render=function(){oldRender42();decorateField42();};
+const oldRoute42=drawRouteBeta;
+drawRouteBeta=function(r){oldRoute42(r);decorateField42();};
+const timerBase42=updateTimer;
+updateTimer=function(){
+ timerBase42();let t=state.timer,el=$('#timer'),next=$('#timer-next42');
+ if(document.body?.classList)document.body.classList.toggle('field-timer-open42',!!t);
+ if(!t||!el)return;
+ if(el.style?.setProperty){const total=Math.max(1,(t.deadline-(t.startsAt||t.createdAt||Date.now()))/1000),remain=Math.max(0,(t.deadline-Date.now())/1000);el.style.setProperty('--remaining42',Math.max(0,Math.min(1,remain/total))*100+'%');}
+ if(next){const e=current();next.textContent=t.label==='WORK TIMER'?'Review actual duration before logging':e?'Up next · '+e.name:'';}
+};
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest?.('button');if(!b)return;const a=b.dataset.action;
+ if(a==='field-planner42'){weekOffset=0;navigate('planner');}
+ if(a==='resume-field42'){navigate('train');}
+ if(a==='toggle-focus42'){
+  state.settings.focus42=!state.settings.focus42;if(!save()){state.settings.focus42=!state.settings.focus42;return;}
+  document.body.classList.toggle('field-focus42',state.settings.focus42);b.textContent=state.settings.focus42?'Focus on':'Focus off';b.setAttribute('aria-pressed',String(state.settings.focus42));
+ }
+ if(a==='field-workout-filter42'){
+  libraryFilter42=b.dataset.filter;
+  const list=$('#field-workouts42');if(list)list.innerHTML=filterWorkouts42();
+  document.querySelectorAll('[data-action=field-workout-filter42]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});
+ }
+ if(a==='field-activity42'){
+  const d=document.createElement('dialog');d.className='sheet4 field-action-sheet42';d.innerHTML='<h2>Log activity</h2>'+btn('Community / past workout','community','full')+btn('Running','run','full')+btn('Daily check-in','checkin','full')+btn('Close','close4','full');
+  document.body.append(d);d.showModal();d.addEventListener('click',x=>{if(x.target.closest('button'))d.close()});d.addEventListener('close',()=>d.remove(),{once:true});
+ }
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='workout-search42'){libraryQuery42=ev.target.value;const list=$('#field-workouts42');if(list)list.innerHTML=filterWorkouts42();}});
+document.addEventListener('change',ev=>{if(ev.target.closest?.('form[data-form=planner22]')&&ev.target.tagName==='SELECT')ev.target.dataset.tone42=tone42(ev.target.value,getPlan(ev.target.value)?.category);});
+
 window.visualViewport?.addEventListener('resize',syncKeyboardRC2);document.addEventListener('focusin',syncKeyboardRC2);document.addEventListener('focusout',()=>document.body.classList.remove('keyboard-open-rc2'));
 
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#install').hidden=false});$('#install').addEventListener('click',async()=>{if(installEvent){await installEvent.prompt();installEvent=null;$('#install').hidden=true}});window.addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('ASCEND installed')});function network(){ $('#network').textContent=navigator.onLine?'LOCAL':'OFFLINE'}window.addEventListener('online',network);window.addEventListener('offline',network);network();const wrongBetaPath=location.hostname==='koral-stack.github.io'&&/^\/ascend-tracker(?:\/|$)/.test(location.pathname);if(!wrongBetaPath&&'serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>checkUpdate32()).catch(e=>console.warn('Offline cache unavailable',e));if(wrongBetaPath){$('#app').textContent='This is the BETA build. Install in a separate test repository, not your live ASCEND path. No data was saved.'}else if(startupFault||!validBackup(state)){$('#app').textContent='Local test data could not be read. No changes were saved. Keep your backup and do not clear storage.'}else{save();initBeta();$('#brand-home-rc2').disabled=false;if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const mark=document.querySelector('.brand');if(mark){mark.classList.add('mirror-once');mark.addEventListener('animationend',()=>mark.classList.remove('mirror-once'),{once:true});}}}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#install').hidden=false});$('#install').addEventListener('click',async()=>{if(installEvent){await installEvent.prompt();installEvent=null;$('#install').hidden=true}});window.addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('ASCEND installed')});function network(){ $('#network').textContent=navigator.onLine?'LOCAL':'OFFLINE'}window.addEventListener('online',network);window.addEventListener('offline',network);network();const wrongBetaPath=location.hostname==='koral-stack.github.io'&&/^\/ascend-tracker(?:\/|$)/.test(location.pathname);if(!wrongBetaPath&&'serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>checkUpdate32()).catch(e=>console.warn('Offline cache unavailable',e));if(wrongBetaPath){$('#app').textContent='This is the BETA build. Install in a separate test repository, not your live ASCEND path. No data was saved.'}else if(startupFault||!validBackup(state)){$('#app').textContent='Local test data could not be read. No changes were saved. Keep your backup and do not clear storage.'}else{save();initBeta();$('#brand-home-rc2').disabled=false;}

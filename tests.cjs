@@ -84,7 +84,7 @@ if(run('typeof replacementFor32==="function"')){
  run('saveCommunity22({get:k=>({title:"Synthetic replacement",date:today(),duration:"35",rpe:"6",category:"Athletic",replacesPlan32:"foundation"})[k]??null})');
  assert.equal(run('replacementFor32(today()).title'),'Synthetic replacement');
  assert.equal(run('JSON.stringify(state.planner)'),before);
- assert(run('dashboard().includes("SESSION REPLACED")'));assert(run('planner22().includes("FOUNDATION replaced by Synthetic replacement")'));
+ assert(run('typeof FIELD42!=="undefined" ? dashboard().includes("replaced · no additional session required") : dashboard().includes("SESSION REPLACED")'));assert(run('planner22().includes("FOUNDATION replaced by Synthetic replacement")'));
  const count=run('state.sessions.length');
  run('saveCommunity22({get:k=>({title:"Synthetic duplicate replacement",date:today(),duration:"40",rpe:"6",category:"Athletic",replacesPlan32:"foundation"})[k]??null})');
  assert.equal(run('state.sessions.length'),count);
@@ -322,4 +322,13 @@ if(run('typeof GUIDE_VISUALS41!=="undefined"')){
  run('state.sessions[1].complaints="Synthetic review"');
  assert.equal(run('suggestion(e41,p41).decision'),'review');
  console.log('PASS: 119 two-phase original diagrams, personal templates, isolated masterplan, cross-device backup, duplicate guards, active-session protection, slot-specific progression and newer feedback.');
+}
+if(run('typeof FIELD42!=="undefined"')){
+ assert.equal(run('new Set(PLAN.map(w=>tone42(w.id,w.category))).size'),9);
+ run('state.active=null;state.timer=null;state.planner[today()]="foundation"');
+ assert(run('dashboard().includes("Today")'));
+ assert(run('library().includes("Workout library")'));
+ assert(run('weekCalendar42().includes("Current week")'));
+ assert(run('restore().includes("Recovery details")'));
+ console.log('PASS: Field design tokens, plan, semantic calendar and recovery presentation.');
 }

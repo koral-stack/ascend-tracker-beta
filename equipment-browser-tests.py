@@ -409,7 +409,7 @@ with sync_playwright() as p:
         assert page.evaluate('records().every(l=>l.sessionId!=="synthetic-community39")')
         assert page.evaluate('weekLoadBeta().load')==load
         print('PASS: confirmed community single-set link, reload, safe unlink and unchanged workload')
-    if page.evaluate('typeof linkCommunitySet39==="function"'):
+    if page.evaluate('typeof linkCommunitySet39==="function" && typeof FIELD42==="undefined"'):
         page.evaluate("state.active=null;state.timer=null;save();navigate('welcomeRC2')")
         expect(page.locator('.entry-hero-hit37')).to_be_visible()
         assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").includes("chrome-studio-40.webp")')

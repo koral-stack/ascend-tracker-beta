@@ -1,7 +1,7 @@
 name: ASCEND 3.1 Foundation QA
 on:
   push:
-    branches: [adaptive-performance-3.1]
+    branches: [adaptive-performance-3.1, field-system-2027]
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,12 +44,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright
+      - run: python -m pip install playwright pillow
       - run: python -m playwright install --with-deps chromium
       - run: |
           python -m http.server 8765 --bind 127.0.0.1 > /tmp/ascend-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python equipment-browser-tests.py
+          python field-browser-tests.py
 
   pwa-update-offline:
     runs-on: ubuntu-latest
@@ -111,3 +112,7 @@ jobs:
         env:
           ASCEND_BASELINE: 081e72b3d3d350a2ca0982092bc1e09b32cda38f
           ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-preview-004
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: 2592191617d9bc869cf7342203cd87063cc6f43f
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-preview-005
