@@ -297,6 +297,25 @@ with sync_playwright() as p:
         assert page.evaluate('JSON.stringify(state.sessions)')==before
         assert page.evaluate('JSON.stringify(PLAN)')==master
         print('PASS: file import, explicit preview and confirmation, duplicate guard, frozen replacement prescription across reload, undo and original history')
+    if page.evaluate('typeof collectAchievements36==="function"'):
+        page.evaluate("""() => {state.active=null;state.timer=null;state.sessions=[];state.runs=[];state.checkins=[];state.skillLogs=[];state.skills={};state.seasonReflections36=[];delete state.achievements36;achievementContext36=null;save();state.runs.push({id:'synthetic-run',date:today(),updatedAt:iso(),km:3,minutes:25});save();navigate('milestones4')}""")
+        expect(page.locator('h1')).to_have_text('Achievements')
+        expect(page.locator('[data-id=achievementReveal36]')).to_contain_text('2 unseen achievements')
+        page.locator('[data-id=achievementReveal36]').click()
+        expect(page.locator('.achievement-hero36 h2')).to_have_text('First session logged')
+        page.reload()
+        expect(page.locator('.achievement-hero36 h2')).to_have_text('First session logged')
+        page.locator('[data-action=achievement-seen36]').click()
+        expect(page.locator('.achievement-hero36 h2')).to_have_text('Endurance foundation')
+        page.reload()
+        expect(page.locator('.achievement-hero36 h2')).to_have_text('Endurance foundation')
+        page.locator('[data-action=achievement-seen36]').click()
+        expect(page.locator('h1')).to_have_text('Achievement collection')
+        assert page.evaluate('achievementPending36().length')==0
+        page.evaluate('state.runs=[];save();navigate("milestones4")')
+        assert page.evaluate('achievementRecords36().length')==2
+        expect(page.locator('.signature-achievement.milestone-earned')).to_have_count(2)
+        print('PASS: achievement notification, explicit acknowledgement, reload persistence, no duplicate unlock and retained collection')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
