@@ -226,3 +226,24 @@ if(run('typeof validateRecommendation35==="function"')){
  assert(run('snapshot22().includes("masterExerciseKey")'));
  console.log('PASS: strict local coach protocol, stale/duplicate guards, preview, effective plan, frozen active prescription, undo and immutable masterplan/history.');
 }
+
+if(run('typeof collectAchievements36==="function"')){
+ run('state.active=null;state.timer=null;state.sessions=[];state.runs=[];state.checkins=[];state.skillLogs=[];state.skills={};state.seasonReflections36=[];delete state.achievements36;achievementContext36=null');
+ run('save()');assert.equal(run('achievementRecords36().length'),0);
+ assert.equal(run('ACHIEVEMENTS36.length'),13);
+ run('state.sessions.push({id:"synthetic-marked-test",date:today(),updatedAt:iso(),planId:"foundation",category:"Strength",test:true,logs:[{id:"fake",mode:"weight",weight:50,reps:5,warmup:false}]});save()');
+ assert.equal(run('achievementRecords36().length'),0);
+ run('state.sessions.push({id:"synthetic-eligible-session",date:today(),updatedAt:iso(),planId:"foundation",category:"Strength",logs:[{id:"set1",name:"Machine Hip Thrust",mode:"weight",weight:20,reps:5,warmup:false}]});save()');
+ assert.equal(run('achievementPending36().length'),2);
+ const before=run('JSON.stringify(state.sessions)');
+ run('markAchievementSeen36("first-session")');assert.equal(run('achievementPending36().length'),1);
+ run('save()');assert.equal(run('achievementRecords36().length'),2);
+ assert.equal(run('JSON.stringify(state.sessions)'),before);
+ run('state=JSON.parse(localStorage.getItem(KEY));achievementContext36=null;save()');assert.equal(run('achievementPending36().length'),1);
+ run('state.sessions=[];save()');assert.equal(run('achievementRecords36().length'),2);
+ assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ assert(!run('validAchievementState36({version:1,unlocked:[{id:"unknown"}]})'));
+ run('state.runs.push({date:today(),updatedAt:iso(),km:3,minutes:25});save()');assert(run('achievementRecords36().some(a=>a.id==="endurance-start")'));
+ assert(!run('achievementRecords36().some(a=>a.id==="hybrid-foundation")'));
+ console.log('PASS: durable achievements, existing unlocks retained, test exclusions, persistent unseen queue and duplicate guard.');
+}
