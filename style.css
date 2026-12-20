@@ -306,3 +306,13 @@ body:not(.entry-open) .line{border-color:color-mix(in srgb,var(--line) 45%,trans
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media(max-width:350px){.entry-hero{min-height:280px}.entry-pillar{min-height:64px}}
 @media(forced-colors:active){.entry-hero,.entry-pillar,body:not(.entry-open) .tile3,body:not(.entry-open) .panel{border:1px solid CanvasText}.entry-hero-hit37:focus-visible{outline:2px solid Highlight}}
+
+/* Signature material: original studio-light reflection raster. One cached local image, no runtime shader. */
+:root{--material-chrome:url("chrome-reflection-39.svg")}
+.entry-chrome{background:linear-gradient(180deg,#12141505 0%,#12141535 26%,#121415da 62%,#121415fa 100%),var(--material-chrome) center top/cover no-repeat}
+.signature-badge.earned::before{background-position:45% 45%;background-size:cover}
+.signature-reveal .signature-badge.earned::before{background-size:230% 100%,cover}
+.boot39{display:grid;place-items:center;align-content:center;gap:14px;min-height:54svh;text-align:center;padding:24px;color:var(--text)}
+.boot39 img{display:block;width:104px;height:104px;border-radius:20px;box-shadow:0 12px 30px #00000022}
+.boot39 p{max-width:28ch;margin:0;font-size:13px}
+@media(prefers-reduced-motion:reduce){.entry-chrome,.signature-reveal .signature-badge.earned::before{animation:none!important}}
