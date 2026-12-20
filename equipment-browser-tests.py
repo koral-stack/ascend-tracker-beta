@@ -260,6 +260,43 @@ with sync_playwright() as p:
         assert page.evaluate('JSON.stringify(state.skills)')==mastery
         assert page.evaluate('skillAttempts34().filter(a=>a.source==="workout"&&a.exerciseName==="L-Sit Hold"&&a.variant==="Tuck").length')>=1
         print('PASS: skill variation and seconds reserve, once-per-exercise feedback without losing unlogged fields, reload and linked history without mastery changes')
+    if page.evaluate('typeof validateRecommendation35==="function"'):
+        import json
+        page.evaluate("state.active=null;state.timer=null;state.coachHistory35=[];save();navigate('coach35')")
+        expect(page.locator('h1')).to_have_text('ASCEND AI Coach')
+        before=page.evaluate('JSON.stringify(state.sessions)')
+        master=page.evaluate('JSON.stringify(PLAN)')
+        rec=page.evaluate("""() => coachEnvelope35([{type:'exercise',planId:'foundation',slotId:'foundation-7',exerciseKey:exerciseKeyForName('Machine Hip Thrust'),effectiveFrom:today(),effectiveUntil:null,patch:{replacementKey:exerciseKeyForName('Cable Glute Kickback'),sets:2,target:'12–15/side',rir:3}}],'Synthetic coach replacement')""")
+        page.locator('#coach-import35').set_input_files({'name':'recommendation.json','mimeType':'application/json','buffer':json.dumps(rec).encode()})
+        expect(page.locator('#app')).to_contain_text('Review proposed changes')
+        assert page.evaluate('effectivePlan35("foundation").exercises[6].name')=='Machine Hip Thrust'
+        page.locator('[data-action=coach-apply35]').click()
+        expect(page.locator('#coach-status35')).to_contain_text('Plan updated')
+        assert page.evaluate('effectivePlan35("foundation").exercises[6].name')=='Cable Glute Kickback'
+        assert page.evaluate('JSON.stringify(state.sessions)')==before
+        assert page.evaluate('JSON.stringify(PLAN)')==master
+        page.locator('#coach-import35').set_input_files({'name':'duplicate.json','mimeType':'application/json','buffer':json.dumps(rec).encode()})
+        expect(page.locator('#coach-status35')).to_contain_text('already imported')
+        page.reload()
+        assert page.evaluate('effectivePlan35("foundation").exercises[6].name')=='Cable Glute Kickback'
+        page.evaluate("preview('foundation')")
+        expect(page.locator('#preview-queue')).to_contain_text('Cable Glute Kickback')
+        page.locator('form[data-form=start] [name=mode32]').select_option('full')
+        page.locator('form[data-form=start] button[type=submit]').click()
+        page.evaluate("goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-7'))")
+        expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
+        expect(form.locator('[name=weight]')).to_have_value('')
+        assert page.evaluate('state.active.queue.filter(q=>q.exerciseId==="foundation-7").length')==2
+        page.reload()
+        expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
+        page.evaluate("state.active=null;state.timer=null;save();navigate('coach35')")
+        page.once('dialog',lambda dialog:dialog.accept())
+        page.locator('[data-action=coach-undo35]').click()
+        expect(page.locator('#coach-status35')).to_contain_text('Revision undone')
+        assert page.evaluate('effectivePlan35("foundation").exercises[6].name')=='Machine Hip Thrust'
+        assert page.evaluate('JSON.stringify(state.sessions)')==before
+        assert page.evaluate('JSON.stringify(PLAN)')==master
+        print('PASS: file import, explicit preview and confirmation, duplicate guard, frozen replacement prescription across reload, undo and original history')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
