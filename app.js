@@ -634,7 +634,11 @@ function exerciseLibrary33(){
  '<div id="exercise-results33">'+exerciseRows33(exerciseFilter33(filters33))+'</div>';
 }
 function updateExerciseFilters33(f){
- const fd=new FormData(f);for(const k of Object.keys(filters33))filters33[k]=String(fd.get(k)||'');
+ const fd=new FormData(f),next=Object.fromEntries(Object.keys(filters33).map(k=>[k,String(fd.get(k)||'')]));
+ // A search field emits change on blur before the clicked result receives click.
+ // Do not replace result nodes unless the actual filter values have changed.
+ if(Object.keys(next).every(k=>next[k]===filters33[k]))return;
+ filters33=next;
  const results=document.querySelector('#exercise-results33');if(results)results.innerHTML=exerciseRows33(exerciseFilter33(filters33));
 }
 function customExerciseForm33(){
