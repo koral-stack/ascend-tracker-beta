@@ -53,7 +53,7 @@ const equipmentList31=()=>Array.isArray(state.settings.equipment31)?state.settin
 const equipmentFor31=e=>equipmentList31().filter(p=>p.exerciseKey===equipmentKey31(e)&&((e.mode==='assist')===(p.convention==='machine assistance')));
 function lastEquipment31(e){
  const logs=[...(state.active?.logs||[])].reverse().concat([...state.sessions].reverse().flatMap(s=>[...s.logs].reverse()));
- const last=logs.find(l=>l.name===e.name&&!l.warmup&&l.mode===e.mode);
+ const last=logs.find(l=>l.name===e.name&&l.mode===e.mode&&(!l.warmup||l.equipmentId));
  return equipmentFor31(e).find(p=>p.id===last?.equipmentId)||null;
 }
 function equipmentFields31(e){
