@@ -531,7 +531,7 @@ let entryRouteRC2=drawRouteBeta;drawRouteBeta=function(r){entryRouteRC2(r);if(r.
 function enterSignatureRC2(dest){entrySeenRC2=true;try{sessionStorage.setItem('ascend-entry-rc2','yes')}catch{}if(tab==='welcomeRC2'&&browserHistory()&&depthBeta===0){stampBeta({type:'page',tab:'today'},0,true);if(dest!=='today')navigate(dest);return;}navigate(dest);}
 document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2'){if(tab!=='welcomeRC2')navigate('welcomeRC2');}else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
 let entryInitRC2=initBeta;initBeta=function(){entryInitRC2();if(!entrySeenRC2&&!state.active){const h=browserHistory();if(h&&depthBeta===0&&routeBeta.tab==='today')stampBeta({type:'page',tab:'welcomeRC2'},0,true);else if(!h){tab='welcomeRC2';render();}}else if(state.active&&tab==='welcomeRC2'){if(browserHistory())stampBeta({type:'page',tab:'today'},0,true);else{tab='train';render();}}};
-const ASCEND_BUILD32='ascendbeta-3.1-beta3-preview-002';
+const ASCEND_BUILD32='ascendbeta-3.1-beta3-preview-003';
 let updateBusy32=false;
 function workerBuild32(worker){
  return new Promise(resolve=>{
@@ -559,7 +559,7 @@ async function checkUpdate32(manual=false){
  }catch{if(manual)toast('Update check unavailable. Check your internet connection.');}
  finally{updateBusy32=false;}
 }
-let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta3-preview-002</small>'+btn('ASCEND introduction','entry-open-rc2','quiet full');};
+let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta3-preview-003</small>'+btn('ASCEND introduction','entry-open-rc2','quiet full');};
 document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action=check-update32]'))checkUpdate32(true);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate32();});
 window.addEventListener('online',()=>checkUpdate32());
