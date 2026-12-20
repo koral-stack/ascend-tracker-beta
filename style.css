@@ -377,3 +377,12 @@ body:not(.entry-open) .session-card40{
  .entry-hero,.entry-pillar,body:not(.entry-open) .session-card40{background:Canvas;color:CanvasText;border:1px solid CanvasText}
  .entry-copy p,.entry-copy h1,.entry-copy small,.entry-caption,.entry-copy h1 span,.entry-pillar small,.entry-pillar>span{color:CanvasText}
 }
+
+/* Original guide visuals — scoped to exercise pages. */
+.visual-guide41 .guide-pictogram41{width:100%;height:auto;display:block;color:var(--text,#e8e9e9)}
+.visual-guide41 .person{fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.visual-guide41 .gear,.visual-guide41 .cable{fill:none;stroke:#929b98;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.visual-guide41 .cable{stroke-dasharray:4 3}
+.visual-guide41 .motion{fill:none;stroke:#a8bca7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.visual-guide41 .guide-floor41{stroke:#757c79;stroke-width:1;opacity:.5}
+.visual-guide41 figure{min-width:0;margin:0}.visual-guide41 figcaption{font-size:.82rem;line-height:1.35}.guide-note41{font-size:.88rem}

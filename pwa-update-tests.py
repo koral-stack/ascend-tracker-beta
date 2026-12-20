@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta5-preview-004'
-ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
+NEW_CACHE='ascendbeta-3.1-beta5-preview-005'
+ASSETS=['index.html','app.js','plan.js','guide-visuals.js','style.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
     directory.mkdir()
@@ -159,6 +159,9 @@ with TemporaryDirectory() as tmp:
             expect(page.locator('.exercise-illustration33 svg')).to_have_count(2)
             expect(page.locator('#app')).to_contain_text('Variations')
             assert page.evaluate('Object.keys(EXERCISE_GUIDES38).length')==119
+            assert page.evaluate('GUIDE_VISUALS41.ids.length')==119
+            assert page.evaluate('EXERCISE_CATALOG33.every(e=>GUIDE_VISUALS41.render(e.id,esc).includes("guide-pictogram41"))')
+            expect(page.locator('.guide-pictogram41')).to_have_count(2)
             # Explicit classification excludes completed test activities without deleting original data.
             previous_logs=page.evaluate('JSON.stringify(state.sessions.find(s=>s.id==="upgrade-history").logs)')
             assert page.evaluate('classifyActivity38("upgrade-history","session",true)')

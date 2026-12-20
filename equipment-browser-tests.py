@@ -420,6 +420,39 @@ with sync_playwright() as p:
         assert page.evaluate("""() => !getComputedStyle(document.querySelector('.session-card40')).backgroundImage.includes('chrome-studio')""")
         assert page.evaluate("""() => document.documentElement.scrollWidth<=window.innerWidth""")
         print('PASS: studio metal decoded, Home navigation intact, functional dashboard without decorative slashes or texture')
+    if page.evaluate('typeof GUIDE_VISUALS41!=="undefined"'):
+        page.evaluate("state.active=null;state.timer=null;save();navigate('personalWorkouts41')")
+        page.locator('[data-action=personal-new41]').click()
+        builder=page.locator('form[data-form=personalWorkout41]')
+        expect(builder).to_be_visible()
+        builder.locator('[name=title]').fill('Synthetic browser workout')
+        builder.locator('[name=key-0]').select_option(page.evaluate("exerciseByName33('Synthetic personal row').id"))
+        builder.locator('[name=sets-0]').fill('2')
+        builder.locator('[data-action=personal-row-add41]').click()
+        builder.locator('[name=key-1]').select_option(page.evaluate("exerciseKeyForName('Bird Dog')"))
+        for width in [320,360,393,430]:
+            page.set_viewport_size({'width':width,'height':852})
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        builder.locator('button[type=submit]').click()
+        expect(page.locator('#app')).to_contain_text('Synthetic browser workout')
+        personal_id=page.evaluate("personalWorkouts41().at(-1).id")
+        assert page.evaluate('PLAN.length')==11
+        page.locator('[data-action=preview][data-id="'+personal_id+'"]').click()
+        expect(page.locator('h1')).to_have_text('Synthetic browser workout')
+        page.locator('form[data-form=start] [name=mode32]').select_option('full')
+        page.locator('form[data-form=start] button[type=submit]').click()
+        expect(page.locator('#current-exercise')).to_have_text('Synthetic personal row')
+        assert page.evaluate('backupIntegrity41(JSON.parse(localStorage.getItem(KEY)))')
+        page.reload()
+        expect(page.locator('#current-exercise')).to_have_text('Synthetic personal row')
+        assert page.evaluate("state.active.planId")==personal_id
+        for key in page.evaluate('GUIDE_VISUALS41.ids'):
+            html=page.evaluate("(key)=>{const prev=routeBeta;routeBeta={...prev,id:key};const h=exerciseGuidePage33();routeBeta=prev;return h}",key)
+            assert html.count('class="guide-pictogram41"')==2 and 'Movement illustration pending' not in html,key
+        page.evaluate("openExerciseGuide33(exerciseKeyForName('Bird Dog'))")
+        expect(page.locator('.guide-pictogram41')).to_have_count(2)
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        print('PASS: all 119 rendered guides, personal workout with custom exercise, preview, active session/reload, backup validation and mobile widths')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
