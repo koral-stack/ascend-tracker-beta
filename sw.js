@@ -1,6 +1,31 @@
-// Versioned app shell; updates activate naturally after the old clients close.
-const CACHE='ascendbeta-3.1-beta2-001';
-const FILES=['./','./index.html','./style.css?v=3.1-beta2-001','./plan.js?v=3.1-beta2-001','./app.js?v=3.1-beta2-001','./manifest.webmanifest','./icon-signature-192.png','./icon-signature-512.png','./icon-signature-maskable-512.png','./apple-touch-icon-signature.png','./favicon-signature-48.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})))})));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ascendbeta-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(CACHE);if(e.request.mode==='navigate'){const shell=await c.match(new URL('./index.html',self.registration.scope));if(shell)return shell;return fetch(e.request)}return await c.match(e.request)||fetch(e.request)})())});
+// ASCEND: install a complete versioned shell before activating; never force-reload open workouts.
+const CACHE='ascendbeta-3.1-beta2-002';
+const PREVIOUS=['ascendbeta-3.1-beta2-001','ascendbeta-3.1-beta1-001','ascendbeta-3.0-rc2-signature-final-02-001'];
+const FILES=['./','./index.html','./style.css?v=3.1-beta2-002','./plan.js?v=3.1-beta2-002','./app.js?v=3.1-beta2-002','./manifest.webmanifest','./icon-signature-192.png','./icon-signature-512.png','./icon-signature-maskable-512.png','./apple-touch-icon-signature.png','./favicon-signature-48.png'];
+const scoped=p=>new URL(p,self.registration.scope).href;
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE);
+ await c.addAll(FILES.map(url=>new Request(scoped(url),{cache:'reload'})));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('message',e=>{
+ if(e.data?.type==='ASCEND_BUILD')e.ports[0]?.postMessage({build:CACHE});
+});
+self.addEventListener('fetch',e=>{
+ const r=e.request;
+ if(r.method!=='GET'||!r.url.startsWith(self.registration.scope))return;
+ e.respondWith((async()=>{
+  const c=await caches.open(CACHE);
+  if(r.mode==='navigate')return await c.match(scoped('./index.html'))||fetch(r);
+  const own=await c.match(r);if(own)return own;
+  // Old controlled documents may still request their exact versioned assets.
+  const u=new URL(r.url);
+  if(u.searchParams.has('v')&&/\/(app\.js|plan\.js|style\.css)$/.test(u.pathname)){
+   const keys=await caches.keys();
+   for(const name of PREVIOUS)if(keys.includes(name)){const hit=await (await caches.open(name)).match(r);if(hit)return hit;}
+   return Response.error();
+  }
+  return fetch(r);
+ })());
+});
