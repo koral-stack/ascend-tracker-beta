@@ -176,7 +176,7 @@ with sync_playwright() as p:
         page.locator('[name=muscles]').fill('Back')
         page.locator('[name=equipment]').fill('Band')
         page.locator('[name=pattern]').fill('Horizontal pull')
-        page.locator('[name=description]').fill('Synthetic personal instruction')
+        page.locator('form[data-form=customExercise33] textarea[name=description]').fill('Synthetic personal instruction')
         page.locator('form[data-form=customExercise33] button[type=submit]').click()
         expect(page.locator('h1')).to_have_text('Synthetic personal row')
         page.reload()
