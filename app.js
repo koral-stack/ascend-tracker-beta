@@ -746,7 +746,7 @@ function swapOptions33(name){
 }
 function swapTargetValid33(mode,target){
  if(!exerciseModes33.includes(mode)||typeof target!=='string')return false;
- const m=target.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?\s*(sec|m)?\s*(\/side)?$/i);
+ const m=target.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?\s*(sec|m)?\s*(\/(?:side|direction))?$/i);
  if(!m)return false;
  const lo=Number(m[1]),hi=Number(m[2]||m[1]),unit=(m[3]||'').toLowerCase(),side=!!m[4];
  return lo>=1&&hi>=lo&&hi<=(mode.startsWith('time')?3600:['distance','carry'].includes(mode)?10000:200)&&
