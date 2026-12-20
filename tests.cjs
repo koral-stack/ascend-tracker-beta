@@ -148,3 +148,43 @@ if(run('typeof swapOptions33==="function"')){
  assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
  console.log('PASS: curated swaps and target validation, only open sets modified, separate exercise key and history, restoring original, unchanged masterplan and backup.');
 }
+
+if(run('typeof linkedSkillAttempts34==="function"')){
+ assert(run('Object.values(SKILL_LINKS34).every(d=>skillKeyValid34(d.key))'));
+ const fixture={id:'synthetic-skill-session',date:'2026-01-03',updatedAt:'2026-01-03T10:00:00Z',logs:[
+  {id:'hold-one',exerciseId:'sculpt-4',name:'L-Sit Hold',mode:'time',seconds:15,skill34:{key:'CORE:L-Sit',metric:'seconds',variant:'Tuck',reserve:4},prescription31:{target:'10–15 sec',plannedSets:2},warmup:false},
+  {id:'hold-two',exerciseId:'sculpt-4',name:'L-Sit Hold',mode:'time',seconds:15,skill34:{key:'CORE:L-Sit',metric:'seconds',variant:'Tuck',reserve:3},prescription31:{target:'10–15 sec',plannedSets:2},warmup:false},
+  {id:'warmup',exerciseId:'sculpt-4',name:'L-Sit Hold',mode:'time',seconds:99,warmup:true},
+  {id:'one-side',exerciseId:'ascent-6',name:'Uneven Push-Up',mode:'side',reps:8,right:5,skill34:{key:'PUSH:Uneven Push-Up',metric:'reps',variant:'Same hand elevation and range',reserve:2},warmup:false},
+  {id:'missing-side',exerciseId:'ascent-6',name:'Uneven Push-Up',mode:'side',reps:8,warmup:false},
+  {id:'assisted',exerciseId:'ascent-5',name:'Assisted Pull-Ups',mode:'assist',reps:6,assistance:25,equipmentId:'synthetic-machine',convention:'machine assistance',skill34:{key:'PULL:Pull-Up',metric:'reps',variant:'Machine assistance: synthetic-machine',reserve:2},warmup:false},
+  {id:'strict',exerciseId:'ascent-4',name:'Strict Pull-Ups',mode:'reps',reps:2,skill34:{key:'PULL:Pull-Up',metric:'reps',variant:'Pronated grip',reserve:2},warmup:false}
+ ]};
+ run('globalThis.skillFixture34='+JSON.stringify(fixture));
+ assert.equal(run('linkedSkillAttempts34([skillFixture34,skillFixture34]).length'),5);
+ assert.equal(run('linkedSkillAttempts34([{...skillFixture34,test:true}]).length'),0);
+ assert.equal(run('linkedSkillAttempts34([skillFixture34]).find(a=>a.logId==="one-side").value'),5);
+ assert.equal(run('linkedSkillAttempts34([skillFixture34]).find(a=>a.logId==="hold-one").reserve'),4);
+ assert(run('skillComparableKey34(linkedSkillAttempts34([skillFixture34]).find(a=>a.logId==="assisted"))!==skillComparableKey34(linkedSkillAttempts34([skillFixture34]).find(a=>a.logId==="strict"))'));
+ assert.notEqual(run('skillRecommendation34(linkedSkillAttempts34([skillFixture34]).filter(a=>a.key==="CORE:L-Sit")).decision'),'consider');
+ const rec='skillRecommendation34(linkedSkillAttempts34([skillFixture34,{...skillFixture34,id:"second-session",date:"2026-01-04"}]).filter(a=>a.key==="CORE:L-Sit"))';
+ assert.equal(run(rec+'.decision'),'consider');assert(run(rec+'.message.includes("one-leg-extended")'));
+ assert.notEqual(run('skillRecommendation34(linkedSkillAttempts34([skillFixture34,{...skillFixture34,id:"second-session",date:"2026-01-04",logs:skillFixture34.logs.filter(l=>l.id!=="hold-two")}]).filter(a=>a.key==="CORE:L-Sit")).decision'),'consider');
+ assert.equal(run('skillRecommendation34([{variant:"",metric:"seconds",value:15}]).decision'),'manual');
+ assert.equal(run('skillRecommendation34([{variant:"Tuck",metric:"seconds",value:15,review:true}]).decision'),'review');
+ const oldSkills=run('JSON.stringify(state.skills)');
+ run('state.active=null;state.timer=null;startSession({get:k=>({id:"sculpt",minutes:"60",mode32:"full"})[k],has:k=>k==="impact"});goExercise4(state.active.queue.findIndex(q=>activePlan().exercises.find(e=>e.id===q.exerciseId).name==="L-Sit Hold"))');
+ const oldCount=run('state.skillLogs.length');
+ run('saveExerciseFeedback34({get:k=>({session:state.active.id,slot:current().id,exercise:feedbackIdentity34(current()),technique:"limited",targetMuscle:"clear",complaints:"yes",notes:"Synthetic test"})[k]})');
+ assert.equal(run('state.active.exerciseFeedback34.length'),1);
+ assert(run('reviewFeedback34(feedbackFor34(state.active,current()))'));
+ run('logSet({get:k=>({seconds:"12",secondsReserve34:"4",skillVariant34:"Tuck"})[k]??null,has:()=>false})');
+ assert.equal(run('state.active.logs.at(-1).skill34.reserve'),4);
+ assert.equal(run('state.active.logs.at(-1).rir'),null);
+ assert.equal(run('state.skillLogs.length'),oldCount);
+ assert(run('linkedSkillAttempts34([state.active]).at(-1).review'));
+ assert.equal(run('JSON.stringify(state.skills)'),oldSkills);
+ assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ assert(!run('validFeedback34([{slotId:"x"}])'));
+ console.log('PASS: linked skill projection and deduplication, bilateral minimum, distinct assistance, reserve, repeated-session recommendation, optional feedback and no automatic mastery.');
+}
