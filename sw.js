@@ -1,7 +1,7 @@
 // ASCEND: install a complete versioned shell before activating; never force-reload open workouts.
-const CACHE='ascendbeta-3.1-beta4-preview-001';
-const PREVIOUS=['ascendbeta-3.1-beta3-preview-003','ascendbeta-3.1-beta3-preview-002','ascendbeta-3.1-beta3-preview-001','ascendbeta-3.1-beta2-002','ascendbeta-3.1-beta2-001','ascendbeta-3.1-beta1-001','ascendbeta-3.0-rc2-signature-final-02-001'];
-const FILES=['./','./index.html','./style.css?v=3.1-beta4-preview-001','./plan.js?v=3.1-beta4-preview-001','./app.js?v=3.1-beta4-preview-001','./manifest.webmanifest','./icon-signature-192.png','./icon-signature-512.png','./icon-signature-maskable-512.png','./apple-touch-icon-signature.png','./favicon-signature-48.png'];
+const CACHE='ascendbeta-3.1-beta4-preview-002';
+const PREVIOUS=['ascendbeta-3.1-beta4-preview-001','ascendbeta-3.1-beta3-preview-003','ascendbeta-3.1-beta3-preview-002','ascendbeta-3.1-beta3-preview-001','ascendbeta-3.1-beta2-002','ascendbeta-3.1-beta2-001','ascendbeta-3.1-beta1-001','ascendbeta-3.0-rc2-signature-final-02-001'];
+const FILES=['./','./index.html','./style.css?v=3.1-beta4-preview-002','./plan.js?v=3.1-beta4-preview-002','./app.js?v=3.1-beta4-preview-002','./manifest.webmanifest','./icon-signature-192.png','./icon-signature-512.png','./icon-signature-maskable-512.png','./apple-touch-icon-signature.png','./favicon-signature-48.png'];
 const scoped=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
