@@ -165,15 +165,15 @@ function isTestSession31(s){
 }
 function progressionDecision31({mode,target,sets,rirMin,step,logs,feedback=false,sameContext=true}){
  const result=(decision,load,reps,reason)=>({decision,load,reps,reason});
- const range=/^(\d+)(?:\s*[–-]\s*(\d+))?(?:\/side)?$/.exec(String(target).trim());
+ const range=/^(\d+)(?:\s*[–-]\s*(\d+))?\s*(?:\/side)?$/.exec(String(target).trim());
  if(!['weight','weightSide','assist'].includes(mode)||!range||!Number.isInteger(sets)||sets<1||!Number.isFinite(rirMin)||!Number.isFinite(step)||step<=0||!logs.length)return result('unknown',null,null,'No verified working-load recommendation.');
  const lo=Number(range[1]),hi=Number(range[2]||range[1]),field=mode==='assist'?'assistance':'weight',last=logs.at(-1),load=last[field];
  const usable=logs.every(l=>Number.isFinite(l[field])&&l[field]>=0&&Number.isInteger(l.reps)&&l.reps>=0&&(mode!=='weightSide'||Number.isInteger(l.right)&&l.right>=0)&&!l.bandNames);
  if(!usable||hi<lo||lo<1||!Number.isFinite(load))return result('unknown',null,null,'Incomplete or incompatible performance data.');
  const minimum=l=>mode==='weightSide'?Math.min(l.reps,l.right):l.reps;
  const nextReps=Math.max(lo,Math.min(hi,minimum(last)+1));
- if(!sameContext)return result('unknown',null,null,'Different workout target; previous load is reference only.');
  if(feedback||logs.some(l=>l.progressionConcern===true||String(l.notes||'').trim()))return result('review',null,null,'Review technique, notes or discomfort before choosing a load.');
+ if(!sameContext)return result('unknown',null,null,'Different workout target or set count; latest load is reference only.');
  const uniform=logs.every(l=>l[field]===load),rirKnown=logs.every(l=>Number.isFinite(l.rir)&&l.rir>=0&&l.rir<=10);
  if(!uniform)return result('unknown',null,null,'Mixed working loads: choose the next load manually.');
  if(logs.length<sets||!rirKnown)return result('hold',load,Math.max(lo,Math.min(hi,minimum(last))),'Hold load: incomplete work sets or missing RIR.');
@@ -195,9 +195,9 @@ function suggestion(e,selectedProfile=undefined){
  if(!equipmentMode31(e)){
   const prior=[...state.sessions].filter(s=>s.date<=today()&&!isTestSession31(s)).sort((a,b)=>a.date.localeCompare(b.date)||String(a.updatedAt||'').localeCompare(String(b.updatedAt||''))).reverse().find(s=>s.logs.some(l=>l.name===e.name&&l.mode===e.mode&&!l.warmup)),prev=prior?.logs.filter(l=>l.name===e.name&&l.mode===e.mode&&!l.warmup)||[],p=prev.at(-1);return {p,weight:'',assist:'',decision:'unknown',load:null,reps:null,message:p?'Last session: '+prev.map(logText).join(' · '):'No comparable history yet.'};
  }
- const eligible=[...state.sessions].reverse().filter(s=>s.date<=today()&&!isTestSession31(s));
+ const eligible=state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)).slice().sort((a,b)=>a.date.localeCompare(b.date)||String(a.endedAt||a.updatedAt||'').localeCompare(String(b.endedAt||b.updatedAt||''))).reverse();
  const matching=l=>profile&&l.equipmentId===profile.id&&l.convention===profile.convention&&l.mode===e.mode&&l.name===e.name&&!l.warmup;
- const prior=eligible.find(s=>s.logs.some(l=>matching(l)&&l.exerciseId===e.id))||eligible.find(s=>s.logs.some(matching));
+ const prior=eligible.find(s=>s.logs.some(matching));
  const sameContext=!!prior&&prior.logs.some(l=>matching(l)&&l.exerciseId===e.id)&&prior.logs.filter(l=>matching(l)&&l.exerciseId===e.id).every(l=>!l.prescription31||l.prescription31.target===e.target);
  const prev=prior?.logs.filter(l=>matching(l)&&(!sameContext||l.exerciseId===e.id))||[],p=prev.at(-1);
  const baseline=state.baselines?.[e.name];
@@ -205,7 +205,9 @@ function suggestion(e,selectedProfile=undefined){
  if(e.mode==='carry')return {p,weight:p.weight??'',assist:'',decision:'unknown',load:null,reps:null,message:'Last matching device: '+prev.map(logText).join(' · ')+' · Carry progression is not automated.'};
  const active=state.active, planned=active?.planId&&activePlan()?.exercises.some(x=>x.id===e.id)?active.queue.filter(q=>q.exerciseId===e.id&&(q.alternative||activePlan()?.exercises.find(x=>x.id===e.id)?.name)===e.name).length:e.sets;
  const feedback=!!String(prior.complaints||'').trim()||prev.some(l=>reviewFeedback34(feedbackFor34(prior,l)));
- const decision=progressionDecision31({mode:e.mode,target:e.target,sets:planned||e.sets,rirMin:Number(rirFor35(e).charAt(0)),step:profile.step,logs:prev,feedback,sameContext});
+ const setTarget=planned||e.sets;
+ const prescriptionMatches=prev.every(l=>!l.prescription31||l.prescription31.plannedSets===setTarget);
+ const decision=progressionDecision31({mode:e.mode,target:e.target,sets:setTarget,rirMin:Number(rirFor35(e).charAt(0)),step:profile.step,logs:prev,feedback,sameContext:sameContext&&prescriptionMatches});
  const label={increase:'PROGRESS',hold:'MAINTAIN',reduce:'REDUCE',review:'REVIEW',unknown:'MANUAL'}[decision.decision];
  return {...decision,p,weight:e.mode!=='assist'?(decision.load??''):'',assist:e.mode==='assist'?(decision.load??''):'',message:'Last matching performance: '+prev.map(logText).join(' · ')+' · '+label+': '+(decision.load!=null?fmt(decision.load)+' kg'+(e.mode==='assist'?' assist':'')+' × '+decision.reps+' reps. ':'')+decision.reason};
 }
@@ -549,8 +551,8 @@ function signaturePRsRC2(session,history){
  const key=JSON.stringify([l.exerciseKey||l.name,l.equipmentId||null,l.convention,metric,fixed]),old=map.get(key);
  if(!old||value>old.value)map.set(key,{name:l.name,metric,fixed,value,convention:l.convention});
  }}
- for(const h of history)if(h.id!==session.id&&h.date<=session.date&&h.planId!=='community'&&!isTestSession31(h))for(const l of h.logs||[])collect(l,best);
- if(!isTestSession31(session))for(const l of session.logs||[])collect(l,candidates);
+ for(const h of history)if(h.id!==session.id&&h.date<=session.date&&actualRecord36(h)&&!isTestSession31(h))for(const l of h.logs||[])if(h.planId!=='community'||l.communitySet39?.confirmed===true)collect(l,best);
+ if(!isTestSession31(session)&&actualRecord36(session))for(const l of session.logs||[])if(session.planId!=='community'||l.communitySet39?.confirmed===true)collect(l,candidates);
  return [...candidates].filter(([k,v])=>best.has(k)&&v.value>best.get(k).value).map(([k,v])=>({...v,previous:best.get(k).value}));
 }
 let pendingPRRC2=[];
@@ -1411,6 +1413,53 @@ document.addEventListener('click',ev=>{
  const exclude=b.dataset.exclude==='yes';
  if(!confirm(exclude?'Exclude this test activity from performance and workload? The log will remain saved.':'Confirm that this was an actual training activity?'))return;
  if(classifyActivity38(b.dataset.id,b.dataset.kind,exclude)){render();toast('Activity classification saved');}
+});
+
+// Community station totals are never silently converted into working sets.
+// Link one actually performed, confirmed working set to its own equipment profile.
+function communityCandidates39(s){
+ if(!s||s.planId!=='community'||!actualRecord36(s)||isTestSession31(s))return [];
+ return (s.stations||[]).flatMap((x,i)=>{
+  const e=exerciseByName33(x.name);
+  if(!e||e.mode!=='weight'||!Number.isFinite(x.weight)||x.weight<=0||!Number.isInteger(x.reps)||x.reps<=0||x.reps>200||!x.convention)return [];
+  const fingerprint=JSON.stringify([x.name,x.weight,x.reps,x.convention,x.distance??null,x.seconds??null,x.notes||'']);
+  if(s.logs.some(l=>l.communitySet39?.fingerprint===fingerprint))return [];
+  const profiles=equipmentFor31({name:e.name,exerciseKey:e.id,mode:e.mode}).filter(p=>p.convention===x.convention);
+  return profiles.length?[{index:i,e,station:x,fingerprint,profiles}]:[];
+ });
+}
+function linkCommunitySet39(fd){
+ const s=state.sessions.find(s=>s.id===fd.get('sessionId'));
+ const c=communityCandidates39(s).find(c=>c.index===Number(fd.get('stationIndex'))&&c.fingerprint===fd.get('fingerprint'));
+ if(!c||!fd.has('confirmed'))return false;
+ const p=c.profiles.find(p=>p.id===fd.get('equipmentId')),rir=number(fd.get('rir'));
+ if(!p||rir!==null&&(!Number.isInteger(rir)||rir<0||rir>10))return false;
+ const l={id:uid(),exerciseId:'community:'+c.e.id,exerciseKey:c.e.id,name:c.e.name,mode:'weight',set:s.logs.filter(l=>l.exerciseKey===c.e.id).length+1,weight:c.station.weight,reps:c.station.reps,right:null,seconds:null,distance:null,assistance:null,bandNames:'',rir,notes:String(c.station.notes||''),convention:p.convention,equipmentId:p.id,equipmentSnapshot:{name:p.name,convention:p.convention,step:p.step},warmup:false,createdAt:iso(),communitySet39:{confirmed:true,fingerprint:c.fingerprint,stationIndex:c.index}};
+ const before=s.logs;s.logs=before.concat(l);
+ if(!save()){s.logs=before;return false;}return true;
+}
+function unlinkCommunitySet39(sessionId,logId){
+ const s=state.sessions.find(s=>s.id===sessionId&&s.planId==='community'),l=s?.logs.find(l=>l.id===logId&&l.communitySet39?.confirmed===true);
+ if(!l)return false;const before=s.logs;s.logs=before.filter(x=>x.id!==logId);
+ if(!save()){s.logs=before;return false;}pendingPRRC2=[];return true;
+}
+function communityLinkMarkup39(s){
+ if(s?.planId!=='community'||isTestSession31(s))return '';
+ const candidates=communityCandidates39(s),linked=s.logs.filter(l=>l.communitySet39?.confirmed===true);
+ return '<section class="panel"><h2>Comparable working sets</h2><p>Station totals remain separate. Only link a single actual working set with a matching saved equipment profile and weight convention. The session duration and workload are not counted again.</p>'+
+ linked.map(l=>'<div class="line"><b>'+esc(l.name)+'</b><p>'+esc(logText(l))+'</p><small>'+esc(l.equipmentSnapshot?.name||'')+' · Confirmed from community station</small>'+btn('Remove performance link','unlink-community39','quiet full','data-session="'+esc(s.id)+'" data-id="'+esc(l.id)+'"')+'</div>').join('')+
+ (candidates.length?candidates.map(c=>'<details><summary>'+esc(c.e.name+' · '+fmt(c.station.weight)+' kg × '+c.station.reps)+'</summary>'+form('communityLink39','<input type="hidden" name="sessionId" value="'+esc(s.id)+'"><input type="hidden" name="stationIndex" value="'+c.index+'"><input type="hidden" name="fingerprint" value="'+esc(c.fingerprint)+'">'+select22('Confirmed equipment','equipmentId',[['','Choose the matching setup'],...c.profiles.map(p=>[p.id,p.name])],'')+field('RIR (optional)','rir','number','','min="0" max="10" step="1"')+'<label><input type="checkbox" name="confirmed" required>These are the weight and repetitions of one actual working set, not combined rounds or total reps. The equipment and convention match.</label><button class="full" type="submit">LINK WORKING SET</button><small role="status" data-community-link-status39></small>')+'</details>').join(''):'<small>No unlinked station has an exact catalogue movement, positive load and reps, and a matching saved equipment profile.</small>')+'</section>';
+}
+const journalCommunity39=pages3.journal4;
+pages3.journal4=()=>journalCommunity39()+communityLinkMarkup39(state.sessions.find(s=>s.id===journalId4));
+document.addEventListener('submit',ev=>{
+ if(ev.target.dataset.form!=='communityLink39')return;ev.preventDefault();
+ if(linkCommunitySet39(new FormData(ev.target))){render();toast('Comparable set linked');}
+ else{const status=ev.target.querySelector('[data-community-link-status39]');if(status)status.textContent='Confirm one actual set and select its exact equipment profile.';}
+});
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest?.('[data-action="unlink-community39"]');if(!b)return;
+ if(confirm('Remove the performance link? The original community station stays saved.')&&unlinkCommunitySet39(b.dataset.session,b.dataset.id)){render();toast('Performance link removed');}
 });
 
 window.visualViewport?.addEventListener('resize',syncKeyboardRC2);document.addEventListener('focusin',syncKeyboardRC2);document.addEventListener('focusout',()=>document.body.classList.remove('keyboard-open-rc2'));
