@@ -72,6 +72,34 @@ with sync_playwright() as p:
     expect(form.locator('[name=weight]')).to_have_value('')
     assert page.evaluate('state.active.logs.at(-1).warmup')
     assert page.evaluate('suggestion(current()).p===undefined')
+    # Isolated fixture: emulate a completed comparable full workout.
+    page.evaluate("""pid => {
+      state.active=null; state.timer=null; state.seasonStart=today();
+      state.settings.calendarSeasonWeeks=false;
+      state.sessions.push({id:'synthetic-progression-fixture',date:today(),updatedAt:iso(),
+        title:'Synthetic comparison',planId:'foundation',category:'Strength',durationMinutes:60,
+        logs:Array.from({length:3},(_,i)=>({id:'prog-'+i,exerciseId:'foundation-7',
+          exerciseKey:exerciseKeyForName('Machine Hip Thrust'),equipmentId:pid,
+          name:'Machine Hip Thrust',mode:'weight',weight:42,reps:8,rir:3,
+          convention:'machine setting',set:i+1,warmup:false}))});
+      save();
+      startSession({get:k=>({id:'foundation',minutes:'60'})[k],has:()=>false});
+      goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-7'));
+    }""",profile['id'])
+    expect(form.locator('[name=equipment31]')).to_have_value(profile['id'])
+    expect(form.locator('[name=weight]')).to_have_value('44.5')
+    expect(form.locator('[name=reps]')).to_have_value('6')
+    expect(page.locator('.previous3')).to_contain_text('PROGRESS')
+    form.locator('[name=weight]').fill('43')
+    form.locator('[name=reps]').fill('7')
+    form.locator('[name=rir]').fill('3')
+    form.locator('button[type=submit]').click()
+    assert page.evaluate('state.active.logs[0].recommendation31.load')==44.5
+    assert page.evaluate('state.active.logs[0].recommendation31.override')
+    expect(form.locator('[name=weight]')).to_have_value('43')
+    expect(form.locator('[name=reps]')).to_have_value('7')
+    page.reload()
+    assert page.evaluate('state.active.logs[0].weight')==43
     assert not errors,errors
     browser.close()
-    print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs')
+    print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
