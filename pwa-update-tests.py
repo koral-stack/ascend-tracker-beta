@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta3-preview-002'
+NEW_CACHE='ascendbeta-3.1-beta3-preview-003'
 ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
@@ -53,25 +53,25 @@ with TemporaryDirectory() as tmp:
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
             page.wait_for_function('window.controllerChanges>=1',timeout=20000)
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
-            assert page.evaluate('typeof swapOptions33')=='undefined'
+            assert page.evaluate('typeof linkedSkillAttempts34')=='undefined'
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&keys.includes("'+OLD_CACHE+'"))')
             # Reload explicitly, while a second old client remains open.
             oldtab=context.new_page()
             # New navigation is now served by the new shell even while the old document stays alive.
             oldtab.goto(url)
-            oldtab.wait_for_function('typeof swapOptions33==="function"')
-            assert page.evaluate('typeof swapOptions33')=='undefined'
+            oldtab.wait_for_function('typeof linkedSkillAttempts34==="function"')
+            assert page.evaluate('typeof linkedSkillAttempts34')=='undefined'
             oldtab.close()
             page.reload()
-            page.wait_for_function('typeof swapOptions33==="function"')
+            page.wait_for_function('typeof linkedSkillAttempts34==="function"')
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof swapOptions33==="function"')
+            page.wait_for_function('typeof linkedSkillAttempts34==="function"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
@@ -93,7 +93,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.active.logs[0].weight')==35
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
             page.evaluate("navigate('exerciseLibrary33')")
-            expected_count=120 if OLD_CACHE=='ascendbeta-3.1-beta3-preview-001' else 119
+            expected_count=120 if OLD_CACHE.startswith('ascendbeta-3.1-beta3-preview-') else 119
             expect(page.locator('.catalog-count33')).to_have_text(str(expected_count)+' exercises')
             if expected_count==120:
                 assert page.evaluate('exerciseByName33("Synthetic upgrade exercise").id')=='custom-ex-upgrade-fixture'
@@ -115,6 +115,16 @@ with TemporaryDirectory() as tmp:
             page.reload()
             expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
             assert page.evaluate('current().exerciseKey')=='ex-cable-glute-kickback'
+            # Exercise feedback remains editable without losing the live workout while offline.
+            page.locator('.exercise-feedback34 summary').click()
+            feedback=page.locator('form[data-form=exerciseFeedback34]')
+            feedback.locator('[name=technique]').select_option('controlled')
+            feedback.locator('[name=targetMuscle]').select_option('clear')
+            feedback.locator('button[type=submit]').click()
+            assert page.evaluate('state.active.exerciseFeedback34[0].exerciseKey')=='ex-cable-glute-kickback'
+            page.reload()
+            expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
+            assert page.evaluate('state.active.exerciseFeedback34[0].technique')=='controlled'
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')
