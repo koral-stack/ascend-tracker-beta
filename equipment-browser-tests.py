@@ -95,7 +95,7 @@ with sync_playwright() as p:
     form.locator('[name=rir]').fill('3')
     form.locator('button[type=submit]').click()
     assert page.evaluate('state.active.logs[0].recommendation31.load')==44.5
-    assert page.evaluate('state.active.logs[0].recommendation31.override')
+    assert page.evaluate('state.active.logs[0].recommendation31.override && state.active.logs[0].recommendation31.loadOverride && state.active.logs[0].recommendation31.repOverride')
     expect(form.locator('[name=weight]')).to_have_value('43')
     expect(form.locator('[name=reps]')).to_have_value('7')
     page.reload()
