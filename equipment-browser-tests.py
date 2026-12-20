@@ -1,0 +1,59 @@
+"""Run against local HTTP, using only synthetic training data."""
+from playwright.sync_api import sync_playwright, expect
+import os
+with sync_playwright() as p:
+    browser=p.chromium.launch(args=['--no-sandbox'])
+    page=browser.new_page(viewport={'width':393,'height':852},is_mobile=True,has_touch=True)
+    errors=[]
+    page.on('pageerror',lambda error: errors.append(str(error)))
+    page.on('dialog',lambda dialog: dialog.accept())
+    page.goto('http://127.0.0.1:8765/')
+    expect(page.locator('h1')).to_be_visible()
+    page.evaluate("""() => {
+      state.sessions.push({id:'synthetic-legacy-equipment-test',date:today(),updatedAt:iso(),
+        title:'Synthetic legacy',planId:'foundation',category:'Strength',durationMinutes:10,
+        logs:[{id:'legacy-set',exerciseId:'foundation-7',name:'Machine Hip Thrust',mode:'weight',weight:37,reps:7,rir:2,convention:'total',warmup:false}]});
+      save();
+      startSession({get:k=>({id:'foundation',minutes:'60'})[k],has:()=>false});
+      goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-7'));
+    }""")
+    form=page.locator('form[data-form=set]')
+    expect(form.locator('[name=equipment31]')).to_have_value('new')
+    expect(form.locator('[name=weight]')).to_have_value('')
+    form.locator('[name=equipmentName31]').fill('Synthetic machine A')
+    form.locator('[name=equipmentConvention31]').select_option('machine setting')
+    form.locator('[name=equipmentStep31]').fill('2')
+    form.locator('[name=weight]').fill('42')
+    form.locator('[name=reps]').fill('7')
+    form.locator('[name=rir]').fill('3')
+    form.locator('button[type=submit]').click()
+    profile=page.evaluate('state.settings.equipment31[0]')
+    assert profile['step']==2 and profile['convention']=='machine setting'
+    expect(form.locator('[name=equipment31]')).to_have_value(profile['id'])
+    expect(form.locator('[name=weight]')).to_have_value('42')
+    assert page.evaluate('state.active.logs[0].equipmentId')==profile['id']
+    form.locator('[name=equipment31]').select_option('new')
+    expect(form.locator('[name=weight]')).to_have_value('')
+    form.locator('[name=equipmentName31]').fill('Synthetic machine B')
+    form.locator('[name=equipmentConvention31]').select_option('per side')
+    form.locator('[name=equipmentStep31]').fill('5')
+    form.locator('[name=weight]').fill('15')
+    form.locator('[name=reps]').fill('7')
+    form.locator('[name=rir]').fill('3')
+    form.locator('button[type=submit]').click()
+    assert page.evaluate('state.settings.equipment31.length')==2
+    assert page.evaluate('state.active.logs[0].equipmentId!==state.active.logs[1].equipmentId')
+    page.reload()
+    assert page.evaluate('state.active.logs.length')==2
+    assert page.evaluate('state.sessions.find(s=>s.id==="synthetic-legacy-equipment-test").logs[0].weight')==37
+    assert page.evaluate('state.sessions.find(s=>s.id==="synthetic-legacy-equipment-test").logs[0].equipmentId') is None
+    page.evaluate("navigate('equipment4')")
+    expect(page.locator('form[data-form=equipmentEdit31]')).to_have_count(2)
+    first=page.locator('form[data-form=equipmentEdit31]').first
+    first.locator('[name=step]').fill('2.5')
+    first.locator('button').click()
+    assert page.evaluate('state.settings.equipment31[0].step')==2.5
+    assert page.evaluate('state.active.logs[0].equipmentSnapshot.step')==2
+    assert not errors,errors
+    browser.close()
+    print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs')
