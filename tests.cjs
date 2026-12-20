@@ -247,3 +247,29 @@ if(run('typeof collectAchievements36==="function"')){
  assert(!run('achievementRecords36().some(a=>a.id==="hybrid-foundation")'));
  console.log('PASS: durable achievements, existing unlocks retained, test exclusions, persistent unseen queue and duplicate guard.');
 }
+
+if(run('typeof EXERCISE_GUIDES38==="object"')){
+ assert.equal(run('Object.keys(EXERCISE_GUIDES38).length'),119);
+ assert(run('EXERCISE_CATALOG33.every(e=>{const g=EXERCISE_GUIDES38[e.id];return !!g&&[g.description,g.cue,g.error,g.secondary,g.variants||GUIDE_VARIANTS38[e.name]].every(v=>typeof v==="string"&&v.trim().length>0)})'));
+ assert(run('Object.keys(GUIDE_DRAWINGS38).every(n=>exerciseByName33(n)&&exerciseIllustration33(GUIDE_DRAWINGS38[n]).includes("svg"))'));
+ assert(run('Object.keys(GUIDE_MEDIA38).every(n=>exerciseByName33(n)&&GUIDE_MEDIA38[n].url.startsWith("https://commons.wikimedia.org/wiki/File:")&&GUIDE_MEDIA38[n].licenseUrl.startsWith("https://creativecommons.org/licenses/"))'));
+ console.log('PASS: all 119 masterplan movements have authored written guides, variants and valid media references.');
+}
+if(run('typeof classifyActivity38==="function"')){
+ run('state.active=null;state.timer=null;state.sessions=[];state.runs=[];state.checkins=[];save()');
+ run('state.sessions.push({id:"synthetic-classification-fixture",title:"Synthetic test activity",date:today(),updatedAt:iso(),planId:"foundation",category:"Strength",durationMinutes:20,rpe:5,logs:[{id:"synthetic-set",exerciseId:"foundation-7",name:"Machine Hip Thrust",mode:"weight",weight:42,reps:7,warmup:false}]});save()');
+ const before=run('JSON.stringify(state.sessions[0].logs)');
+ assert.equal(run('weekly().counts.Strength'),1);assert.equal(run('weekLoadBeta().load'),100);
+ assert(run('classifyActivity38("synthetic-classification-fixture","session",true)'));
+ assert.equal(run('weekly().counts.Strength'),0);assert.equal(run('weekLoadBeta().load'),0);assert.equal(run('records().length'),0);
+ assert.equal(run('JSON.stringify(state.sessions[0].logs)'),before);
+ assert(run('snapshot22().includes("\\"performanceEligible\\": false")'));
+ assert.equal(run('state.sessions.length'),1);assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ assert(run('classifyActivity38("synthetic-classification-fixture","session",false)'));
+ assert.equal(run('weekly().counts.Strength'),1);assert.equal(run('weekLoadBeta().load'),100);
+ run('state.runs.push({id:"synthetic-run-classification",date:today(),updatedAt:iso(),km:3,minutes:20,rpe:5});save()');
+ assert(run('classifyActivity38("synthetic-run-classification","run",true)'));
+ assert.equal(run('weekly().counts.Running'),0);
+ assert.equal(run('weekLoadBeta().total'),1);
+ console.log('PASS: explicit local test classification excludes activity from analytics and coach eligibility without deleting logs.');
+}
