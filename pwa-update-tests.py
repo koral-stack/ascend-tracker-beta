@@ -66,6 +66,10 @@ with TemporaryDirectory() as tmp:
             page.reload()
             page.wait_for_function('typeof progressionDecision31==="function"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
+            # A fresh document opens Today; resume using the real user-facing action.
+            if page.locator('[data-action=resume]').count():
+                page.locator('[data-action=resume]').first.click()
+            expect(page.locator('#current-exercise')).to_have_text('Machine Hip Thrust')
             form=page.locator('form[data-form=set]')
             form.locator('[name=equipment31]').select_option('new')
             form.locator('[name=equipmentName31]').fill('Synthetic offline device')
