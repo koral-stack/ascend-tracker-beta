@@ -206,8 +206,10 @@ function suggestion(e,selectedProfile=undefined){
  const active=state.active, planned=active?.planId&&activePlan()?.exercises.some(x=>x.id===e.id)?active.queue.filter(q=>q.exerciseId===e.id&&(q.alternative||activePlan()?.exercises.find(x=>x.id===e.id)?.name)===e.name).length:e.sets;
  const feedback=!!String(prior.complaints||'').trim()||prev.some(l=>reviewFeedback34(feedbackFor34(prior,l)));
  const setTarget=planned||e.sets;
- const prescriptionMatches=prev.every(l=>!l.prescription31||l.prescription31.plannedSets===setTarget);
- const decision=progressionDecision31({mode:e.mode,target:e.target,sets:setTarget,rirMin:Number(rirFor35(e).charAt(0)),step:profile.step,logs:prev,feedback,sameContext:sameContext&&prescriptionMatches});
+ const previousTargets=prev.map(l=>l.prescription31?.plannedSets).filter(n=>Number.isInteger(n)&&n>0);
+ const requiredSets=Math.max(setTarget,...previousTargets);
+ let decision=progressionDecision31({mode:e.mode,target:e.target,sets:requiredSets,rirMin:Number(rirFor35(e).charAt(0)),step:profile.step,logs:prev,feedback,sameContext});
+ if(decision.decision==='increase'&&previousTargets.some(n=>n!==setTarget))decision={...decision,decision:'hold',load:e.mode==='assist'?p.assistance:p.weight,reason:'Hold the last working load: programmed set count changed. Confirm the new prescription before increasing.'};
  const label={increase:'PROGRESS',hold:'MAINTAIN',reduce:'REDUCE',review:'REVIEW',unknown:'MANUAL'}[decision.decision];
  return {...decision,p,weight:e.mode!=='assist'?(decision.load??''):'',assist:e.mode==='assist'?(decision.load??''):'',message:'Last matching performance: '+prev.map(logText).join(' · ')+' · '+label+': '+(decision.load!=null?fmt(decision.load)+' kg'+(e.mode==='assist'?' assist':'')+' × '+decision.reps+' reps. ':'')+decision.reason};
 }
