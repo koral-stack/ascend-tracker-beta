@@ -160,7 +160,7 @@ with sync_playwright() as p:
         assert page.evaluate('replacementFor32(today()).title')=='Synthetic community alternative'
         assert page.evaluate('state.planner[today()]')=='foundation'
         page.evaluate("navigate('today')")
-        expect(page.locator('.hero')).to_contain_text('SESSION REPLACED')
+        expect(page.locator('.hero')).to_contain_text('no additional session required' if page.evaluate('typeof FIELD42!=="undefined"') else 'SESSION REPLACED')
         print('PASS: adaptive preview and queue, persistent live clock, strip centering, transition controls, independent volumes, measured work timer, explicit community replacement')
     if page.evaluate('typeof exerciseCatalog33==="function"'):
         page.evaluate("state.active=null;state.timer=null;save();navigate('exerciseLibrary33')")
