@@ -225,6 +225,41 @@ with sync_playwright() as p:
         assert page.evaluate('state.active.logs.length')==2
         assert page.evaluate('JSON.stringify(PLAN)')==master
         print('PASS: curated temporary swap, target and mode, no weight transfer, reload, distinct logged identity and restore')
+    if page.evaluate('typeof linkedSkillAttempts34==="function"'):
+        page.evaluate("""() => {state.active=null;state.timer=null;startSession({get:k=>({id:'sculpt',minutes:'60',mode32:'full'})[k],has:k=>k==='impact'});goExercise4(state.active.queue.findIndex(q=>activePlan().exercises.find(e=>e.id===q.exerciseId).name==='L-Sit Hold'));}""")
+        expect(page.locator('#current-exercise')).to_have_text('L-Sit Hold')
+        expect(form.locator('[name=rir]')).to_have_count(0)
+        expect(form.locator('[name=secondsReserve34]')).to_be_visible()
+        form.locator('[name=skillVariant34]').select_option('Tuck')
+        form.locator('[name=seconds]').fill('14')
+        form.locator('[name=secondsReserve34]').fill('4')
+        page.locator('.exercise-feedback34 summary').click()
+        feedback=page.locator('form[data-form=exerciseFeedback34]')
+        feedback.locator('[name=technique]').select_option('limited')
+        feedback.locator('[name=targetMuscle]').select_option('clear')
+        feedback.locator('[name=complaints]').select_option('yes')
+        feedback.locator('[name=notes]').fill('Synthetic exercise note')
+        feedback.locator('button[type=submit]').click()
+        expect(feedback.locator('[data-feedback-status34]')).to_have_text('Saved for this exercise')
+        expect(form.locator('[name=seconds]')).to_have_value('14')
+        expect(form.locator('[name=secondsReserve34]')).to_have_value('4')
+        form.locator('button[type=submit]').click()
+        assert page.evaluate('state.active.logs.at(-1).skill34.reserve')==4
+        expect(form.locator('[name=skillVariant34]')).to_have_value('Tuck')
+        page.reload()
+        expect(page.locator('#current-exercise')).to_have_text('L-Sit Hold')
+        page.locator('.exercise-feedback34 summary').click()
+        expect(feedback.locator('[name=technique]')).to_have_value('limited')
+        expect(feedback.locator('[name=notes]')).to_have_value('Synthetic exercise note')
+        mastery=page.evaluate('JSON.stringify(state.skills)')
+        manual_count=page.evaluate('state.skillLogs.length')
+        page.evaluate("""() => {let s=state.active;state.sessions.push({...s,updatedAt:iso()});state.active=null;state.timer=null;save();navigate('skillattempt4');}""")
+        expect(page.locator('#app')).to_contain_text('Linked workout sets')
+        expect(page.locator('#app')).to_contain_text('Review technique or discomfort before progressing.')
+        assert page.evaluate('state.skillLogs.length')==manual_count
+        assert page.evaluate('JSON.stringify(state.skills)')==mastery
+        assert page.evaluate('skillAttempts34().filter(a=>a.source==="workout"&&a.exerciseName==="L-Sit Hold"&&a.variant==="Tuck").length')>=1
+        print('PASS: skill variation and seconds reserve, once-per-exercise feedback without losing unlogged fields, reload and linked history without mastery changes')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
