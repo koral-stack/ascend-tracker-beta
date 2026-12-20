@@ -63,3 +63,7 @@ jobs:
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python pwa-update-tests.py
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: 987650c99d0f491ceff8da4bc984d3100ac0384f
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta1-001
