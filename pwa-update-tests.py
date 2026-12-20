@@ -60,18 +60,18 @@ with TemporaryDirectory() as tmp:
             oldtab=context.new_page()
             # New navigation is now served by the new shell even while the old document stays alive.
             oldtab.goto(url)
-            oldtab.wait_for_function('typeof homeRoot37==="function"')
+            oldtab.wait_for_function('typeof homeRoot37==="boolean" && homeRoot37===true')
             assert page.evaluate('typeof homeRoot37')=='undefined'
             oldtab.close()
             page.reload()
-            page.wait_for_function('typeof homeRoot37==="function"')
+            page.wait_for_function('typeof homeRoot37==="boolean" && homeRoot37===true')
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof homeRoot37==="function"')
+            page.wait_for_function('typeof homeRoot37==="boolean" && homeRoot37===true')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
