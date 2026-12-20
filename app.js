@@ -531,7 +531,38 @@ let entryRouteRC2=drawRouteBeta;drawRouteBeta=function(r){entryRouteRC2(r);if(r.
 function enterSignatureRC2(dest){entrySeenRC2=true;try{sessionStorage.setItem('ascend-entry-rc2','yes')}catch{}if(tab==='welcomeRC2'&&browserHistory()&&depthBeta===0){stampBeta({type:'page',tab:'today'},0,true);if(dest!=='today')navigate(dest);return;}navigate(dest);}
 document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2'){if(tab!=='welcomeRC2')navigate('welcomeRC2');}else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
 let entryInitRC2=initBeta;initBeta=function(){entryInitRC2();if(!entrySeenRC2&&!state.active){const h=browserHistory();if(h&&depthBeta===0&&routeBeta.tab==='today')stampBeta({type:'page',tab:'welcomeRC2'},0,true);else if(!h){tab='welcomeRC2';render();}}else if(state.active&&tab==='welcomeRC2'){if(browserHistory())stampBeta({type:'page',tab:'today'},0,true);else{tab='train';render();}}};
-let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('ASCEND introduction','entry-open-rc2','quiet full');};
+const ASCEND_BUILD32='ascendbeta-3.1-beta2-002';
+let updateBusy32=false;
+function workerBuild32(worker){
+ return new Promise(resolve=>{
+  if(!worker||typeof MessageChannel==='undefined'){resolve(null);return;}
+  const ch=new MessageChannel(),timeout=setTimeout(()=>{ch.port1.close();resolve(null)},1500);
+  ch.port1.onmessage=e=>{clearTimeout(timeout);ch.port1.close();resolve(e.data?.build||null)};
+  try{worker.postMessage({type:'ASCEND_BUILD'},[ch.port2]);}catch{clearTimeout(timeout);ch.port1.close();resolve(null)}
+ });
+}
+async function checkUpdate32(manual=false){
+ if(updateBusy32||!navigator.onLine||!navigator.serviceWorker||startupFault)return;
+ updateBusy32=true;
+ try{
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!reg){if(manual)toast('Offline service is not available.');return;}
+  await reg.update();
+  const build=await workerBuild32(navigator.serviceWorker.controller);
+  if(manual){
+   if(build&&build!==ASCEND_BUILD32){
+    if(state.active){toast('Update ready. Finish or safely leave your session before reloading.');}
+    else if(confirm('Update ready. Reload ASCEND now?')){if(save())location.reload();}
+   }else if(reg.installing||reg.waiting){toast('Update installing. Recheck after installation.');}
+   else toast('No newer version detected.');
+  }
+ }catch{if(manual)toast('Update check unavailable. Check your internet connection.');}
+ finally{updateBusy32=false;}
+}
+let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta2-002</small>'+btn('ASCEND introduction','entry-open-rc2','quiet full');};
+document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action=check-update32]'))checkUpdate32(true);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate32();});
+window.addEventListener('online',()=>checkUpdate32());
 let mobileDashboardRC2=dashboard;dashboard=function(){let h=mobileDashboardRC2();h=h.replace('<div class="row"><b>This week</b>','<div class="row overview-heading"><b>This week</b>');return h.replace('Beta · copied or test data only.','Beta · copied or test data only.');};
 let mobileLibraryRC2=library;library=function(){return mobileLibraryRC2().replace('Strength modules','Lower & upper body · hypertrophy').replace('Athletic modules','Power, speed & conditioning').replace('Combat module','Boxing, kickboxing & Muay Thai');};
 let mobileTrainRC2=train;train=function(){let h=mobileTrainRC2();return state.active?h:h.replace('<h1>No active workout</h1>','<div class="train-empty-mark" aria-hidden="true">//</div><h1>Ready when you are.</h1>').replace('Choose your next session from the library.','No active workout. Choose a session or log a completed activity.');};
@@ -560,4 +591,4 @@ document.addEventListener('click',ev=>{
 });
 window.visualViewport?.addEventListener('resize',syncKeyboardRC2);document.addEventListener('focusin',syncKeyboardRC2);document.addEventListener('focusout',()=>document.body.classList.remove('keyboard-open-rc2'));
 
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#install').hidden=false});$('#install').addEventListener('click',async()=>{if(installEvent){await installEvent.prompt();installEvent=null;$('#install').hidden=true}});window.addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('ASCEND installed')});function network(){ $('#network').textContent=navigator.onLine?'LOCAL':'OFFLINE'}window.addEventListener('online',network);window.addEventListener('offline',network);network();const wrongBetaPath=location.hostname==='koral-stack.github.io'&&/^\/ascend-tracker(?:\/|$)/.test(location.pathname);if(!wrongBetaPath&&'serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline cache unavailable',e));if(wrongBetaPath){$('#app').textContent='This is the BETA build. Install in a separate test repository, not your live ASCEND path. No data was saved.'}else if(startupFault||!validBackup(state)){$('#app').textContent='Local test data could not be read. No changes were saved. Keep your backup and do not clear storage.'}else{save();initBeta();$('#brand-home-rc2').disabled=false;if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const mark=document.querySelector('.brand');if(mark){mark.classList.add('mirror-once');mark.addEventListener('animationend',()=>mark.classList.remove('mirror-once'),{once:true});}}}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#install').hidden=false});$('#install').addEventListener('click',async()=>{if(installEvent){await installEvent.prompt();installEvent=null;$('#install').hidden=true}});window.addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('ASCEND installed')});function network(){ $('#network').textContent=navigator.onLine?'LOCAL':'OFFLINE'}window.addEventListener('online',network);window.addEventListener('offline',network);network();const wrongBetaPath=location.hostname==='koral-stack.github.io'&&/^\/ascend-tracker(?:\/|$)/.test(location.pathname);if(!wrongBetaPath&&'serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>checkUpdate32()).catch(e=>console.warn('Offline cache unavailable',e));if(wrongBetaPath){$('#app').textContent='This is the BETA build. Install in a separate test repository, not your live ASCEND path. No data was saved.'}else if(startupFault||!validBackup(state)){$('#app').textContent='Local test data could not be read. No changes were saved. Keep your backup and do not clear storage.'}else{save();initBeta();$('#brand-home-rc2').disabled=false;if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const mark=document.querySelector('.brand');if(mark){mark.classList.add('mirror-once');mark.addEventListener('animationend',()=>mark.classList.remove('mirror-once'),{once:true});}}}
