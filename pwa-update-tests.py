@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta5-preview-002'
-ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
+NEW_CACHE='ascendbeta-3.1-beta5-preview-003'
+ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
     directory.mkdir()
@@ -53,25 +53,25 @@ with TemporaryDirectory() as tmp:
             page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
             page.wait_for_function('window.controllerChanges>=1',timeout=20000)
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
-            assert page.evaluate('typeof classifyActivity38')=='undefined'
+            assert page.evaluate('typeof linkCommunitySet39')=='undefined'
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&keys.includes("'+OLD_CACHE+'"))')
             # Reload explicitly, while a second old client remains open.
             oldtab=context.new_page()
             # New navigation is now served by the new shell even while the old document stays alive.
             oldtab.goto(url)
-            oldtab.wait_for_function('typeof classifyActivity38==="function"')
-            assert page.evaluate('typeof classifyActivity38')=='undefined'
+            oldtab.wait_for_function('typeof linkCommunitySet39==="function"')
+            assert page.evaluate('typeof linkCommunitySet39')=='undefined'
             oldtab.close()
             page.reload()
-            page.wait_for_function('typeof classifyActivity38==="function"')
+            page.wait_for_function('typeof linkCommunitySet39==="function"')
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
-            page.wait_for_function('typeof classifyActivity38==="function"')
+            page.wait_for_function('typeof linkCommunitySet39==="function"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
             if page.locator('[data-action=resume]').count():
@@ -165,6 +165,9 @@ with TemporaryDirectory() as tmp:
             page.reload()
             assert page.evaluate('isTestSession31(state.sessions.find(s=>s.id==="upgrade-history"))')
             assert page.evaluate('JSON.stringify(state.sessions.find(s=>s.id==="upgrade-history").logs)')==previous_logs
+            # The material must be a decoded, non-flat local image, available offline.
+            assert page.evaluate("""async () => {const image=new Image();image.src='chrome-reflection-39.svg';await image.decode();if(image.naturalWidth!==896||image.naturalHeight!==576)return false;const c=document.createElement('canvas');c.width=896;c.height=576;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,896,576).data;let lo=255,hi=0;for(let i=0;i<data.length;i+=4){lo=Math.min(lo,data[i]);hi=Math.max(hi,data[i])}return hi-lo>130;}""")
+            assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-chrome").includes("chrome-reflection-39.svg")')
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')
