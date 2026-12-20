@@ -75,6 +75,7 @@ with sync_playwright() as p:
     capture()
     page.locator('nav [data-tab=today]').click()
     expect(page.locator('h1')).to_have_text('Today')
+    expect(page.locator('#resume42')).to_be_hidden()
     page.evaluate("state.settings.appearance4='light';save();render()")
     assert page.evaluate('document.documentElement.dataset.appearance')=='light'
     capture()
@@ -100,6 +101,9 @@ with sync_playwright() as p:
         expect(preview.locator('.field-session42')).to_contain_text('FOUNDATION')
         assert preview.evaluate('KEY')=='ascend.field-review.v1'
         assert preview.evaluate('state.checkins[0].notes')=='Fictional review data'
+        preview.locator('.field-readiness42 [data-action=checkin]').click()
+        expect(preview.locator('form[data-form=checkin] [name=energy]')).to_have_value('8')
+        expect(preview.locator('form[data-form=checkin] [name=sleep]')).to_have_value('7.5')
         preview.locator('nav [data-tab=library]').click()
         expect(preview.locator('.field-workout42')).to_have_count(11)
     assert not errors,errors

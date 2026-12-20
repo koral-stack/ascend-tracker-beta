@@ -1689,13 +1689,25 @@ function decorateField42(){
   if(routeBeta.type==='preview'&&w?.id)main.dataset.tone42=tone42(w.id,w.category);
  }
  body.classList.toggle('field-focus42',tab==='train'&&!!state.active&&!!state.settings.focus42);
- const resume=$('#resume42'),a=state.active,show=!!a&&(tab!=='train'||routeBeta.type!=='page');
+ const resume=$('#resume42'),a=state.active,show=!!a&&(!['today','train'].includes(tab)||routeBeta.type!=='page');
  if(resume){
   resume.hidden=!show;body.classList.toggle('field-resume-open42',show);
   if(show){const n=a.queue.filter((q,i)=>a.logs.some(l=>!l.warmup&&l.queueIndex===i)||a.flow4?.skipped?.includes(i)).length;resume.innerHTML='<span><small>Active workout</small><b>'+esc(a.title)+'</b></span><span>'+n+'/'+a.queue.length+' ›</span>';}
  }
  if(typeof document.createElement!=='function')return;
  $('#settings42')?.setAttribute('aria-current',tab==='more'||parent3[tab]==='more'?'page':'false');
+ // An Edit link opens the saved same-day check-in, not empty fields.
+ const checkForm=main.querySelector('form[data-form=checkin]');
+ if(checkForm&&!checkForm.dataset.prefilled42){
+  checkForm.dataset.prefilled42='true';
+  const c=state.checkins.find(x=>x.date===today());
+  if(c){
+   const setField=(name,value)=>{const input=checkForm.elements.namedItem(name);if(input&&value!=null){input.value=value;if(value!==''&&input.closest('details'))input.closest('details').open=true;}};
+   ['sleep','energy','recovery','weight','soreness','backTension','fuel','notes','complaints'].forEach(k=>setField(k,c[k]));
+   (c.bodySymptoms||[]).slice(0,3).forEach((x,i)=>{setField('bodyRegion'+i,x.region);setField('bodySymptom'+i,x.symptom);setField('bodySide'+i,x.side);setField('bodyIntensity'+i,x.intensity);});
+  }
+ }
+
  // Color history by the real plan ID, not array order. Preserve existing journal logic.
  main.querySelectorAll('.journal4').forEach(el=>{const r=state.sessions.find(s=>s.id===el.dataset.id)||state.runs.find(s=>s.id===el.dataset.id);if(r)el.dataset.tone42=recordTone42(r);});
  main.querySelectorAll('[data-action=preview][data-id]').forEach(el=>{const w=getPlan(el.dataset.id);if(w)el.dataset.tone42=tone42(w.id,w.category);});

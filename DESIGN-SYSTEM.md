@@ -9,7 +9,7 @@ The working beta is unchanged; this branch is a review candidate.
 - Progress retains the existing actual-data analytics and records, with a consistent surface and chart treatment.
 - Recover groups check-in, recovery trends and Mobility/Core workouts. Never infer readiness from missing data.
 - Settings/account icon opens the prior More destinations, including coach exports, backup and preferences.
-- A persistent resume strip routes to an active session from another area; the timer remains available above it.
+- A persistent resume strip routes to an active session from another area; Today uses its single hero resume action instead of duplicating it. The timer remains available. The live form keeps its real submit button in reach, above the timer and navigation; it returns to normal flow when the virtual keyboard opens. Editing the current day’s check-in prepopulates only actual saved values.
 
 ## Tokens
 Dark: basalt #141716, panel #202521, raised #29312B, chalk #F3F1E8, secondary #BBC4B9, action #D1E787.
