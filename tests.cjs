@@ -91,3 +91,27 @@ if(run('typeof replacementFor32==="function"')){
  run('state.planner[today()]="ascent"');assert(!run('replacementFor32(today())'));
  console.log('PASS: explicit community replacement, unchanged underlying planner, duplicate guard and later explicit plan override.');
 }
+
+if(run('typeof exerciseCatalog33==="function"')){
+ assert.equal(run('EXERCISE_CATALOG33.length'),119);
+ assert.equal(run('new Set(EXERCISE_CATALOG33.map(e=>e.id)).size'),119);
+ assert(run('EXERCISE_CATALOG33.every(e=>e.slots.length&&e.pattern&&e.muscles&&e.equipment&&e.difficulty)'));
+ assert.equal(run('exerciseFilter33({q:"assisted pull-ups"}).length'),1);
+ assert.equal(run('exerciseByName33("Assisted Pull-Ups").slots.length'),2);
+ assert(run('exerciseFilter33({muscle:"Glutes",equipment:"Machine"}).some(e=>e.name==="Machine Hip Thrust")'));
+ assert(run('exerciseFilter33({discipline:"Combat",pattern:"Combat technique"}).every(e=>e.disciplines.includes("Combat"))'));
+ assert.equal(run('Object.keys(EXERCISE_GUIDES33).length'),21);
+ assert(run('exerciseIllustration33("bird-dog").includes("svg")'));
+ run('state.settings.customExercises33=[]');
+ const before=run('JSON.stringify(state.sessions)');
+ const form=JSON.stringify({name:"Synthetic band row",muscles:"Back",equipment:"Band",pattern:"Horizontal pull",difficulty:"Beginner",discipline:"Strength",mode:"reps",description:"Synthetic test"});
+ run('saveCustomExercise33({get:k=>('+form+')[k]})');
+ assert.equal(run('exerciseCatalog33().length'),120);
+ assert.equal(run('exerciseFilter33({q:"Synthetic band row"}).length'),1);
+ assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ assert.equal(run('JSON.stringify(state.sessions)'),before);
+ run('saveCustomExercise33({get:k=>('+form+')[k]})');
+ assert.equal(run('exerciseCatalog33().length'),120);
+ assert(!run('validCustomExercises33([{id:"bad",name:"bad"}])'));
+ console.log('PASS: exercise catalogue identity and coverage, combined filters, authored guides, local custom profiles, validation and unchanged history.');
+}
