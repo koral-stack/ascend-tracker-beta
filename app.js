@@ -531,7 +531,7 @@ let entryRouteRC2=drawRouteBeta;drawRouteBeta=function(r){entryRouteRC2(r);if(r.
 function enterSignatureRC2(dest){entrySeenRC2=true;try{sessionStorage.setItem('ascend-entry-rc2','yes')}catch{}if(tab==='welcomeRC2'&&browserHistory()&&depthBeta===0){stampBeta({type:'page',tab:'today'},0,true);if(dest!=='today')navigate(dest);return;}navigate(dest);}
 document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2'){if(tab!=='welcomeRC2')navigate('welcomeRC2');}else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
 let entryInitRC2=initBeta;initBeta=function(){entryInitRC2();if(!entrySeenRC2&&!state.active){const h=browserHistory();if(h&&depthBeta===0&&routeBeta.tab==='today')stampBeta({type:'page',tab:'welcomeRC2'},0,true);else if(!h){tab='welcomeRC2';render();}}else if(state.active&&tab==='welcomeRC2'){if(browserHistory())stampBeta({type:'page',tab:'today'},0,true);else{tab='train';render();}}};
-const ASCEND_BUILD32='ascendbeta-3.1-beta4-preview-001';
+const ASCEND_BUILD32='ascendbeta-3.1-beta4-preview-002';
 let updateBusy32=false;
 function workerBuild32(worker){
  return new Promise(resolve=>{
@@ -559,7 +559,7 @@ async function checkUpdate32(manual=false){
  }catch{if(manual)toast('Update check unavailable. Check your internet connection.');}
  finally{updateBusy32=false;}
 }
-let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta4-preview-001</small>'+btn('ASCEND introduction','entry-open-rc2','quiet full');};
+let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta4-preview-002</small>'+btn('ASCEND introduction','entry-open-rc2','quiet full');};
 document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action=check-update32]'))checkUpdate32(true);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate32();});
 window.addEventListener('online',()=>checkUpdate32());
@@ -1234,7 +1234,7 @@ const ACHIEVEMENTS36=Object.freeze([
  {id:'skill-control',category:'Calisthenics',name:'Controlled progression',detail:'Meet the upper target with reserve in two comparable, complete skill sessions.',icon:2},
  {id:'endurance-start',category:'Endurance',name:'Endurance foundation',detail:'Log a run with distance and elapsed time.',icon:3},
  {id:'recovery-reflection',category:'Recovery',name:'Recovery reflection',detail:'Record three check-ins on different dates, without a streak requirement.',icon:4},
- {id:'season-review',category:'Training Seasons',name:'Season reflection',detail:'Save a personal reflection after the twelve-week season.',icon:0},
+ {id:'season-review',category:'Training Seasons',name:'Season reflection',detail:'Save a personal reflection in or after the final week of the twelve-week season.',icon:0},
  {id:'hybrid-foundation',category:'Hybrid Performance',name:'Hybrid foundation',detail:'Record strength, endurance, and mobility practice. No deadline or extra sessions required.',icon:5}
 ]);
 const achievementIds36=new Set(ACHIEVEMENTS36.map(a=>a.id));
