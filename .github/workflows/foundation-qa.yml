@@ -21,11 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a8a3091b4c674e68a99c26253072c57e5b3f7926
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests.cjs
+      - run: |
+          git worktree add --detach /tmp/ascend-rc2 a8a3091b4c674e68a99c26253072c57e5b3f7926
+          ASCEND_SOURCE=/tmp/ascend-rc2 node tests.cjs
   branch-regression:
     runs-on: ubuntu-latest
     steps:
