@@ -7,15 +7,49 @@ let tab=state.active?'train':'today', selectedExercise='', installEvent=null, to
 function save(){if(startupFault)return false;state.updatedAt=iso();try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){alert('Storage failed. Export a backup now. Your latest changes are only in memory.');return false}}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastHandle);toastHandle=setTimeout(()=>t.style.display='none',2600)}
 // Navigation uses the actual browser History API, never the history() view function.
-const BETA_NAV='ascend-beta-nav-1', topTabs=new Set(['today','library','train','progress','restore','more']);
+const BETA_NAV='ascend-beta-nav-2', topTabs=new Set(['today','library','train','progress','restore','more']);
 let routeBeta={type:'page',tab:'today'}, depthBeta=0, pendingBeta=null;
 const browserHistory=()=>window.history && typeof window.history.pushState==='function'?window.history:null;
 function routeOK(r){return r&&['page','preview','edit','finish'].includes(r.type)&&['today','library','train','progress','restore','more','history','skills','run','checkin','community',...Object.keys(pages3)].includes(r.tab)}
 function drawRouteBeta(r){const changed=routeBeta.tab!==r.tab||routeBeta.type!==r.type||routeBeta.id!==r.id;routeBeta=r;tab=r.tab;render();if(r.type==='preview'&&getPlan(r.id))drawPreviewBeta(r.id);if(r.type==='edit'){communityStep4=0;let x=(r.kind==='run'?state.runs:state.sessions).find(s=>s.id===r.id);if(x)$('#app').innerHTML=x.planId==='community'?community22(x):edit22(x,r.kind)}if(r.type==='finish'&&state.active)$('#app').innerHTML=`<h1>Finish ${esc(state.active.title)}?</h1>${finishForm()}${sessionLog(state.active)}`;$('#back').hidden=depthBeta===0;showCommunityStep4();window.scrollTo(0,0);if(changed&&r.tab!=='train'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){$('#app').animate?.([{opacity:.78,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:170,easing:'cubic-bezier(.2,.7,.2,1)'})}}
 function stampBeta(r,depth,replace=false){const h=browserHistory();if(h)h[replace?'replaceState':'pushState']({ascend:BETA_NAV,route:r,depth},'');depthBeta=depth;drawRouteBeta(r)}
-function navigate(t){let r={type:'page',tab:t},h=browserHistory();if(!h){tab=t;render();return}if(pendingBeta)return;if(topTabs.has(t)){if(t==='today'){if(depthBeta){pendingBeta=r;h.go(-depthBeta)}else stampBeta(r,0,true);return}if(depthBeta===1&&routeBeta.type==='page'&&topTabs.has(routeBeta.tab)){stampBeta(r,1,true);return}if(depthBeta){pendingBeta=r;h.go(-depthBeta);return}stampBeta(r,1);return}if(routeBeta.type==='page'&&routeBeta.tab===t)return;if(t==='history'&&depthBeta>0&&(routeBeta.type==='edit'||['community','run'].includes(routeBeta.tab))){if(routeBeta.parentTab==='history'||routeBeta.type==='edit'&&routeBeta.tab==='history'){h.back();return}stampBeta(r,depthBeta,true);return}stampBeta({...r,parentTab:routeBeta.tab},depthBeta+1)}
+function navigate(t){
+ const r={type:'page',tab:t},h=browserHistory();
+ if(!routeOK(r)||pendingBeta)return;
+ if(!h){tab=t;routeBeta=r;render();return;}
+ if(t==='welcomeRC2'){
+  if(depthBeta>0){pendingBeta=r;h.go(-depthBeta);}else stampBeta(r,0,true);
+  return;
+ }
+ if(topTabs.has(t)){
+  if(depthBeta===1&&routeBeta.type==='page'&&topTabs.has(routeBeta.tab)){stampBeta(r,1,true);return;}
+  if(depthBeta>0){pendingBeta=r;h.go(-depthBeta);return;}
+  stampBeta(r,1);return;
+ }
+ if(routeBeta.type==='page'&&routeBeta.tab===t)return;
+ if(t==='history'&&depthBeta>0&&(routeBeta.type==='edit'||['community','run'].includes(routeBeta.tab))){
+  if(routeBeta.parentTab==='history'||routeBeta.type==='edit'&&routeBeta.tab==='history'){h.back();return;}
+  stampBeta(r,depthBeta,true);return;
+ }
+ stampBeta({...r,parentTab:routeBeta.tab},depthBeta+1);
+}
 function subRouteBeta(r){if(pendingBeta)return;if(browserHistory())stampBeta(r,depthBeta+1);else drawRouteBeta(r)}
-function initBeta(){const h=browserHistory();if(!h){render();return}let v=h.state;if(v?.ascend===BETA_NAV&&routeOK(v.route)&&Number.isInteger(v.depth)&&v.depth>=0){depthBeta=v.depth;drawRouteBeta(v.route)}else{stampBeta({type:'page',tab:'today'},0,true)}window.addEventListener('popstate',e=>{let v=e.state;let r=v?.ascend===BETA_NAV&&routeOK(v.route)?v.route:{type:'page',tab:'today'};depthBeta=v?.ascend===BETA_NAV&&Number.isInteger(v.depth)?Math.max(0,v.depth):0;let next=pendingBeta;pendingBeta=null;if(next){if(next.tab==='today')stampBeta(next,0,true);else stampBeta(next,1);return}drawRouteBeta(r)});$('#back').addEventListener('click',()=>{if(depthBeta&&!pendingBeta)h.back()})}
+function initBeta(){
+ const h=browserHistory(),root={type:'page',tab:'welcomeRC2'};
+ if(!h){tab=state.active?'train':'welcomeRC2';routeBeta={type:'page',tab};render();return;}
+ const v=h.state,valid=v?.ascend===BETA_NAV&&routeOK(v.route)&&Number.isInteger(v.depth)&&v.depth>=0&&(v.depth!==0||v.route.tab==='welcomeRC2');
+ if(valid){depthBeta=v.depth;drawRouteBeta(v.route);}
+ else{stampBeta(root,0,true);if(state.active)stampBeta({type:'page',tab:'train'},1);}
+ window.addEventListener('popstate',e=>{
+  const v=e.state,valid=v?.ascend===BETA_NAV&&routeOK(v.route)&&Number.isInteger(v.depth)&&v.depth>=0&&(v.depth!==0||v.route.tab==='welcomeRC2');
+  const next=pendingBeta;pendingBeta=null;
+  depthBeta=valid?v.depth:0;
+  if(!valid)stampBeta(root,0,true);
+  if(next){if(next.tab==='welcomeRC2')stampBeta(root,0,true);else stampBeta(next,1);return;}
+  if(valid)drawRouteBeta(v.route);
+ });
+ $('#back').addEventListener('click',()=>{if(depthBeta&&!pendingBeta)h.back()});
+}
 
 const getPlan=id=>PLAN.find(w=>w.id===id), activePlan=()=>state.active?.planSnapshot35||getPlan(state.active?.planId), records=()=>state.sessions.filter(s=>!isTestSession31(s)).flatMap(s=>s.logs.map(l=>({...l,date:s.date,sessionId:s.id}))), byName=n=>records().filter(l=>l.name===n&&!l.warmup), sameName=(a,b)=>a===b;
 function weekStart(d=new Date()){d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);return localDate(d)}
@@ -365,7 +399,7 @@ const go3=(label,id,sub='')=>btn(`${esc(label)}${sub?`<small>${esc(sub)}</small>
 const title3=(n,sub='')=>`<h1>${esc(n)}</h1>${sub?`<p class="eyebrow">${esc(sub)}</p>`:''}`;
 const metric3=(n,v)=>`<div class="metric" data-metric="${esc(n.toLowerCase().replace(/\s+/g,'-'))}" data-empty="${v==null||v==='—'}"><small>${esc(n)}</small><b>${esc(v??'—')}</b></div>`;
 const grid3=(items)=>`<div class="grid compact3">${items.join('')}</div>`;
-function dashboard(){let c=[...state.checkins].filter(x=>x.date<=today()&&[x.energy,x.recovery,x.sleep,x.soreness].some(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1),d=planned22(today()),w=getPlan(d),replacement=replacementFor32(today()),done=!!replacement||state.sessions.some(x=>x.date===today())||state.runs.some(x=>x.date===today());return title3('Ready to ascend?',`WEEK ${weekNumber()} · ${phase(weekNumber())} · BETA`)+`<div class="grid three">${metric3('Energy',c?.energy==null?'—':c.energy+'/10')}${metric3('Recovery',c?.recovery==null?'—':c.recovery+'/10')}${metric3('Sleep',c?.sleep==null?'—':c.sleep+' h')}</div><section class="panel hero"><small>TODAY · ${esc(today())}</small><h2>${done?(replacement?'SESSION REPLACED':'SESSION LOGGED'):esc(w?.title||({run:'ENDURANCE',rest:'REST',community:'COMMUNITY'}[d]||'NO PLAN'))}</h2><p>${done?(replacement?esc(replacementLabel32(replacement.replacement32)+' replaced by '+replacement.title+'. No additional session required.'):'Rest is a valid choice.'):w?esc(w.category+' · '+w.minutes+' min'):'Choose according to recovery.'}</p>${state.active?btn('Resume workout','resume','primary full'):w&&!done?btn('View & start','preview','primary full',`data-id="${w.id}"`):btn('Open library','library','primary full')}</section><div class="row"><b>This week</b>${go3('Planner','planner')}</div><div class="week3">${dates22(0).map(d=>`<span class="${d===today()?'current3':''}">${parseDate(d).toLocaleDateString('en-GB',{weekday:'narrow'})}<b>${parseDate(d).getDate()}</b><small>${replacementFor32(d)||state.sessions.some(s=>s.date===d)||state.runs.some(s=>s.date===d)?'✓':'·'}</small></span>`).join('')}</div>${grid3([btn('Community log','community'),btn('Log run','run'),btn('Daily check-in','checkin'),btn('History','history')])}${go3('Weekly summary','weeksummary')}<small>Beta · copied or test data only. Replace rather than add optional sessions. ${c?'Check-in: '+esc(c.date):''}</small>`}
+function dashboard(){let c=[...state.checkins].filter(x=>x.date<=today()&&[x.energy,x.recovery,x.sleep,x.soreness].some(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1),d=planned22(today()),w=getPlan(d),replacement=replacementFor32(today()),done=!!replacement||state.sessions.some(x=>x.date===today())||state.runs.some(x=>x.date===today());return title3('Ready to ascend?',`WEEK ${weekNumber()} · ${phase(weekNumber())} · BETA`)+`<div class="grid three">${metric3('Energy',c?.energy==null?'—':c.energy+'/10')}${metric3('Recovery',c?.recovery==null?'—':c.recovery+'/10')}${metric3('Sleep',c?.sleep==null?'—':c.sleep+' h')}</div><section class="panel hero"><small>TODAY · ${esc(today())}</small><h2>${done?(replacement?'SESSION REPLACED':'SESSION LOGGED'):esc(w?.title||({run:'ENDURANCE',rest:'REST',community:'COMMUNITY'}[d]||'NO PLAN'))}</h2><p>${done?(replacement?esc(replacementLabel32(replacement.replacement32)+' replaced by '+replacement.title+'. No additional session required.'):'Rest is a valid choice.'):w?esc(w.category+' · '+w.minutes+' min'):'Choose according to recovery.'}</p>${state.active?btn('Resume workout','resume','primary full'):w&&!done?btn('View & start','preview','primary full',`data-id="${w.id}"`):btn('Open library','library','primary full')}</section><div class="row"><b>This week</b>${go3('Planner','planner')}</div><div class="week3">${dates22(0).map(d=>`<span class="${d===today()?'current3':''}">${parseDate(d).toLocaleDateString('en-GB',{weekday:'narrow'})}<b>${parseDate(d).getDate()}</b><small>${replacementFor32(d)||state.sessions.some(s=>s.date===d)||state.runs.some(s=>s.date===d)?'✓':'·'}</small></span>`).join('')}</div>${grid3([btn('Community log','community'),btn('Log run','run'),btn('Daily check-in','checkin'),btn('History','history')])}${go3('Weekly summary','weeksummary')}<small>Local records · Replace rather than add optional sessions. ${c?'Check-in: '+esc(c.date):''}</small>`}
 function library(){return title3('Choose your session','WORKOUT LIBRARY')+grid3([go3('Strength','libstrength','Strength modules'),go3('Athletic','libathletic','Athletic modules'),go3('Combat','libcombat','Combat module'),go3('Mobility & Core','librestore','Recovery routines')])+`<p>Choose according to recovery. Replace rather than add optional sessions.</p>`}
 function restore(){let c=[...state.checkins].filter(x=>[x.energy,x.recovery,x.sleep,x.soreness].some(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);return title3('Restore & Recover')+grid3([metric3('Recovery',c?.recovery==null?'—':c.recovery+'/10'),metric3('Energy',c?.energy==null?'—':c.energy+'/10'),metric3('Soreness',c?.soreness==null?'—':c.soreness+'/10'),metric3('Back tension',c?.backTension==null?'—':c.backTension+'/10')])+btn('Daily check-in','checkin','primary full')+go3('Recovery trends','recovery3')+go3('Mobility & Core','restorelib3')}
 function sections3(){return old_progress().split(/(?=<section class="panel">)/).slice(1)}
@@ -524,13 +558,13 @@ document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action="dis
 
 
 /* Signature entry and mobile overview refinement */
-let entrySeenRC2=false;try{entrySeenRC2=sessionStorage.getItem('ascend-entry-rc2')==='yes'}catch{}
-pages3.welcomeRC2=()=>`<section class="entry-hero"><div class="entry-chrome" aria-hidden="true"></div><div class="entry-copy"><small>HYBRID ATHLETE SYSTEM / 01</small><h1>Built to<br>ascend<span>.</span></h1><p>Train with structure. Recover with intent. Ascend with proof.</p><span class="entry-caption">YOUR TRAINING. YOUR DATA. YOUR JOURNEY.</span></div></section><div class="entry-pillars">${[['train','Train','Structured sessions & live tracking'],['progress','Progress','Strength, skills & personal bests'],['restore','Recover','Check in, move & restore']].map(([id,n,d])=>`<button data-action="entry-route-rc2" data-id="${id}" class="entry-pillar"><span aria-hidden="true">${NAV.find(x=>x[0]===id)[1]}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="entry-actions">${btn('Enter ASCEND  ↗','entry-route-rc2','primary full','data-id="today"')}<small>Local-first · Offline capable · No account required</small></div>`;
+// ASCEND home is the permanent history root, not an onboarding screen.
+pages3.welcomeRC2=()=>`<section class="entry-hero" aria-labelledby="ascend-home-title"><div class="entry-chrome" aria-hidden="true"></div><div class="entry-copy"><small>HYBRID ATHLETE SYSTEM / 01</small><h1 id="ascend-home-title">Built to<br>ascend<span>.</span></h1><p>Train with structure. Recover with intent. Ascend with proof.</p><span class="entry-caption">TODAY / ATHLETE DASHBOARD <span aria-hidden="true">↗</span></span></div><button class="entry-hero-hit37" type="button" data-action="entry-route-rc2" data-id="today" aria-label="Built to ascend — open Today dashboard"></button></section>${state.active?btn('Resume '+esc(state.active.title),'entry-route-rc2','primary full entry-resume37','data-id="train"'):''}<div class="entry-pillars">${[['train','Train','Workouts & live tracking'],['progress','Progress','Strength, skills & records'],['restore','Recover','Check in, move & restore']].map(([id,n,d])=>`<button data-action="entry-route-rc2" data-id="${id}" class="entry-pillar"><span aria-hidden="true">${NAV.find(x=>x[0]===id)[1]}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="entry-actions"><small>Local-first · Offline capable</small></div>`;
 let entryRenderRC2=render;render=function(){entryRenderRC2();let welcome=tab==='welcomeRC2';document.body.classList.toggle('entry-open',welcome);$('#nav').hidden=welcome;if(welcome)$('#back').hidden=depthBeta===0;};
 let entryRouteRC2=drawRouteBeta;drawRouteBeta=function(r){entryRouteRC2(r);if(r.tab==='welcomeRC2')$('#back').hidden=depthBeta===0;};
-function enterSignatureRC2(dest){entrySeenRC2=true;try{sessionStorage.setItem('ascend-entry-rc2','yes')}catch{}if(tab==='welcomeRC2'&&browserHistory()&&depthBeta===0){stampBeta({type:'page',tab:'today'},0,true);if(dest!=='today')navigate(dest);return;}navigate(dest);}
-document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2'){if(tab!=='welcomeRC2')navigate('welcomeRC2');}else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
-let entryInitRC2=initBeta;initBeta=function(){entryInitRC2();if(!entrySeenRC2&&!state.active){const h=browserHistory();if(h&&depthBeta===0&&routeBeta.tab==='today')stampBeta({type:'page',tab:'welcomeRC2'},0,true);else if(!h){tab='welcomeRC2';render();}}else if(state.active&&tab==='welcomeRC2'){if(browserHistory())stampBeta({type:'page',tab:'today'},0,true);else{tab='train';render();}}};
+function enterSignatureRC2(dest){navigate(dest==='train'&&!state.active?'library':dest);}
+document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2')navigate('welcomeRC2');else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
+
 const ASCEND_BUILD32='ascendbeta-3.1-beta4-preview-002';
 let updateBusy32=false;
 function workerBuild32(worker){
@@ -559,7 +593,7 @@ async function checkUpdate32(manual=false){
  }catch{if(manual)toast('Update check unavailable. Check your internet connection.');}
  finally{updateBusy32=false;}
 }
-let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta4-preview-002</small>'+btn('ASCEND introduction','entry-open-rc2','quiet full');};
+let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta4-preview-002</small>'+btn('ASCEND Home','entry-open-rc2','quiet full');};
 document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action=check-update32]'))checkUpdate32(true);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate32();});
 window.addEventListener('online',()=>checkUpdate32());
