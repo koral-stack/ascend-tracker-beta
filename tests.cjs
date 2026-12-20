@@ -12,7 +12,7 @@ assert(run('previewRows221(getPlan("foundation"),true,false).includes("2 × 6–
 assert(run('dashboard().includes("Community log")'));assert(run('train().includes("Log community / past activity")'));assert(run('more().includes("backup3")'));
 assert(run('dates22(1)[0]>dates22(0)[6]'));assert(run('planner22().includes("TEST COMMUNITY")'));assert(run('planner22().includes("week-next")'));
 for(const [section,heading] of [['strength','Exercise performance'],['skills','Skill tree'],['running','<h2>Running</h2>'],['workload','Detailed statistics']]){run(`progressSection=${JSON.stringify(section)}`);assert(run(({strength:'pages3.strength3()',skills:'pages3.skills3()',running:'pages3.running3()',workload:'pages3.workload3()'})[section]).includes(heading))}
-assert(run('snapshot22()').includes(run('typeof progressionDecision31==="function"')?'App: 3.1-beta.1':'App: 3.0-rc.2'));assert(run('snapshot22().includes("Season week mode")'));assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+assert(run('snapshot22()').includes(run('typeof adaptivePlan32==="function"')?'App: 3.1-beta.2':run('typeof progressionDecision31==="function"')?'App: 3.1-beta.1':'App: 3.0-rc.2'));assert(run('snapshot22().includes("Season week mode")'));assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
 console.log('PASS: 2.2.1 baseline deduplication, reference split, deletion persistence, calendar season weeks, queue preview, community links, weekly navigation, progress sections and snapshot. Mocked DOM only.');
 // Beta workload: current and prior week are distinct, missing RPE is not scored.
 run(`state.sessions=[{id:'current',planId:'community',title:'Synthetic circuit',category:'Athletic',date:dates22(0)[0],durationMinutes:60,rpe:7,logs:[],updatedAt:iso()},{id:'missing',planId:'community',title:'Synthetic unrated',category:'Athletic',date:dates22(0)[0],durationMinutes:20,rpe:null,logs:[],updatedAt:iso()},{id:'past',planId:'community',title:'Synthetic past',category:'Athletic',date:dates22(-1)[0],durationMinutes:30,rpe:5,logs:[],updatedAt:iso()}];state.runs=[]`);
@@ -45,4 +45,35 @@ if(run('typeof progressionDecision31==="function"')){
  check({mode:'weightSide',target:'6–8/side',logs:base.logs},'unknown',null,null);
  assert(run('isTestSession31({date:"2026-12-13",planId:"foundation",logs:Array.from({length:3},()=>({name:"Machine Hip Thrust",weight:100,reps:8,rir:3,warmup:false}))})'));
  console.log('PASS: load increase/hold/reduce, rep targets, missing RIR, partial sets, mixed loads, feedback, assisted direction, unilateral results, test data guard.');
+}
+
+if(run('typeof adaptivePlan32==="function"')){
+ const plan=(id,mode,minutes,impact=true)=>JSON.parse(run('JSON.stringify(adaptivePlan32(getPlan('+JSON.stringify(id)+'),'+JSON.stringify(mode)+','+minutes+','+impact+'))'));
+ for(const id of ['foundation','ascent','ignition','sculpt','elevate','momentum','strike','restore-a','restore-b','restore-c','home-core']){
+  const full=plan(id,'full',60),short=plan(id,'adaptive',25),reduced=plan(id,'reduced',60);
+  assert(full.queue.length>=short.queue.length&&full.queue.length>=reduced.queue.length);
+  assert.equal(full.buffer,15);assert.equal(short.buffer,0);
+  assert.equal(full.trimmed,0);assert(short.seconds<=full.seconds);
+  const protectedIds=JSON.parse(run('JSON.stringify(getPlan('+JSON.stringify(id)+').exercises.filter(e=>exercisePriority32(e,getPlan('+JSON.stringify(id)+'))===3).map(e=>e.id))'));
+  for(const key of protectedIds)assert.equal(short.queue.filter(q=>q.exerciseId===key).length,full.queue.filter(q=>q.exerciseId===key).length);
+  assert.equal(short.overBudget,short.seconds>25*60);
+  const grouped=JSON.parse(run('JSON.stringify(getPlan('+JSON.stringify(id)+').exercises.filter(e=>e.group).map(e=>[e.id,e.block,e.group]))'));
+  for(const [key,block,group] of grouped){
+   const peers=grouped.filter(e=>e[1]===block&&e[2]===group).map(e=>e[0]);
+   for(const peer of peers)assert.equal(short.queue.filter(q=>q.exerciseId===key).length,short.queue.filter(q=>q.exerciseId===peer).length);
+  }
+ }
+ assert(plan('foundation','adaptive',20).trimmed>0);
+ assert(plan('foundation','full',20).overBudget);
+ assert(plan('momentum','full',60,false).queue.some(q=>run('getPlan("momentum").exercises.find(e=>e.id==='+JSON.stringify(q.exerciseId)+').name')==='Weighted Bear Crawl'));
+ assert(!plan('foundation','full',60,false).queue.some(q=>q.exerciseId==='foundation-4'));
+ assert.equal(run('sessionClock32("2026-01-01T00:00:00Z",Date.parse("2026-01-01T01:02:03Z"))'),'01:02:03');
+ assert(run('clockStatus32({startedAt:"2026-01-01T00:00:00Z",minutes:60},Date.parse("2026-01-01T01:05:00Z")).includes("buffer")'));
+ assert(run('clockStatus32({startedAt:"2026-01-01T00:00:00Z",minutes:60},Date.parse("2026-01-01T01:16:00Z")).includes("Beyond")'));
+ run('state.settings.workout2={volume:63}');assert.equal(run('prefs2().voiceVolume'),63);assert.equal(run('prefs2().soundVolume'),63);
+ assert.equal(run('timerCue2({label:"WORK TIMER",duration:40,last:21},19,prefs2())'),'Halfway done');
+ assert.equal(run('timerCue2({label:"WORK TIMER",duration:40,last:12},9,prefs2())'),'Ten seconds left');
+ assert.equal(run('timerCue2({label:"WORK TIMER",duration:40,last:12,cues32:["ten"]},9,prefs2())'),'');
+ assert.equal(run('timerCue2({label:"WORK TIMER",duration:40,last:40},2,prefs2())'),'2');
+ console.log('PASS: protected training, adaptive budgets, flows, full mode, impact choice, clock, flexible buffer, legacy audio volume and crossed cues.');
 }
