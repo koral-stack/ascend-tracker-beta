@@ -387,6 +387,28 @@ with sync_playwright() as p:
         page.locator('[data-action=classify-activity38]').click()
         assert page.evaluate('records().some(l=>l.sessionId==="synthetic-classification-browser")')
         print('PASS: new offline written guide, movement illustration, attribution, local test classification and reload')
+    if page.evaluate('typeof linkCommunitySet39==="function"'):
+        page.evaluate("""() => {state.active=null;state.timer=null;state.settings.equipment31=[{id:'synthetic-profile39',name:'Synthetic rack',exerciseKey:exerciseKeyForName('Barbell Back Squat'),exerciseName:'Barbell Back Squat',step:2.5,convention:'total'}];state.sessions.push({id:'synthetic-community39',title:'Synthetic comparison',date:today(),updatedAt:iso(),planId:'community',category:'Strength',durationMinutes:25,rpe:6,logs:[],stations:[{name:'Barbell Back Squat',weight:42,reps:8,convention:'total',distance:null,seconds:null,notes:''}]});save();navigate('history');}""")
+        load=page.evaluate('weekLoadBeta().load')
+        page.locator('.journal4[data-id=synthetic-community39]').click()
+        linkform=page.locator('form[data-form=communityLink39]')
+        linkform.locator('xpath=..').locator('summary').click()
+        linkform.locator('[name=equipmentId]').select_option('synthetic-profile39')
+        linkform.locator('[name=rir]').fill('3')
+        linkform.locator('[name=confirmed]').check()
+        linkform.locator('button[type=submit]').click()
+        expect(page.locator('#app')).to_contain_text('Confirmed from community station')
+        assert page.evaluate('records().some(l=>l.sessionId==="synthetic-community39"&&l.weight===42)')
+        assert page.evaluate('weekLoadBeta().load')==load
+        page.reload()
+        page.evaluate("navigate('history')")
+        page.locator('.journal4[data-id=synthetic-community39]').click()
+        expect(page.locator('[data-action=unlink-community39]')).to_be_visible()
+        page.locator('[data-action=unlink-community39]').click()
+        assert page.evaluate('state.sessions.find(s=>s.id==="synthetic-community39").stations.length')==1
+        assert page.evaluate('records().every(l=>l.sessionId!=="synthetic-community39")')
+        assert page.evaluate('weekLoadBeta().load')==load
+        print('PASS: confirmed community single-set link, reload, safe unlink and unchanged workload')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
