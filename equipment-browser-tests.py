@@ -100,6 +100,56 @@ with sync_playwright() as p:
     expect(form.locator('[name=reps]')).to_have_value('7')
     page.reload()
     assert page.evaluate('state.active.logs[0].weight')==43
+    # Beta 2: real preview controls, protected queue, clock, navigation and settings.
+    if page.evaluate('typeof adaptivePlan32==="function"'):
+        page.evaluate("state.active=null;state.timer=null;save();preview('foundation')")
+        expect(page.locator('[name=mode32]')).to_have_value('adaptive')
+        expect(page.locator('[name=impact]')).to_be_checked()
+        page.locator('[name=minutes]').fill('25')
+        page.locator('[name=minutes]').press('Tab')
+        expect(page.locator('#preview-queue')).to_contain_text('Estimated duration')
+        expect(page.locator('#preview-queue')).to_contain_text('lower-priority sets omitted')
+        page.locator('form[data-form=start] button[type=submit]').click()
+        assert page.evaluate('state.active.minutes')==25
+        assert page.evaluate('state.active.queue.filter(q=>q.exerciseId==="foundation-7").length')==3
+        assert page.evaluate('state.active.omittedSets32')>0
+        expect(page.locator('#session-clock32')).to_be_visible()
+        page.evaluate('state.active.startedAt=new Date(Date.now()-65000).toISOString();save();updateSessionClock32()')
+        expect(page.locator('#session-clock32')).to_have_text('00:01:05')
+        page.reload()
+        if page.locator('[data-action=resume]').count() and not page.locator('#session-clock32').count():
+            page.locator('[data-action=resume]').first.click()
+        expect(page.locator('#session-clock32')).to_be_visible()
+        assert page.evaluate('Date.now()-Date.parse(state.active.startedAt)')>=65000
+        page.evaluate('goExercise4(state.active.queue.length-1)')
+        assert page.locator('.dots4 .selected4').evaluate('(a)=>{const b=a.parentElement.getBoundingClientRect(),r=a.getBoundingClientRect();return r.left>=b.left-2&&r.right<=b.right+2}')
+        page.locator('[data-action=transition32]').click()
+        assert page.evaluate('state.timer.label')=='TRANSITION TIMER'
+        page.locator('#timer [data-action=extend]').click()
+        assert page.evaluate('state.timer.deadline-Date.now()')>39000
+        page.locator('#timer [data-action=stop-timer]').click()
+        assert page.evaluate('state.timer') is None
+        page.evaluate("navigate('audio3')")
+        expect(page.locator('[name=voiceVolume]')).to_be_visible()
+        page.locator('[name=voiceVolume]').fill('25')
+        page.locator('[name=soundVolume]').fill('85')
+        page.locator('form[data-form=prefs2] button[type=submit]').click()
+        assert page.evaluate('prefs2().voiceVolume')==25
+        assert page.evaluate('prefs2().soundVolume')==85
+        page.evaluate("navigate('workoutprefs3')")
+        page.locator('[name=transitionSeconds]').fill('45')
+        page.locator('form[data-form=prefs2] button[type=submit]').click()
+        assert page.evaluate('prefs2().transitionSeconds')==45
+        assert page.evaluate('prefs2().voiceVolume')==25
+        # Work timer completion must still populate measured duration, with no auto-log.
+        page.evaluate("""() => {state.active=null;state.timer=null;startSession({get:k=>({id:'restore-b',minutes:'15',mode32:'full'})[k],has:k=>k==='impact'});goExercise4(state.active.queue.findIndex(q=>activePlan().exercises.find(e=>e.id===q.exerciseId).name==='Dead Hang'));}""")
+        expect(page.locator('#workclock3')).to_be_visible()
+        page.locator('.workactions3 [data-action=work-timer]').click()
+        assert page.evaluate('state.timer.label')=='WORK TIMER'
+        page.evaluate('state.timer.startsAt=Date.now()-20000;state.timer.deadline=Date.now()-1;updateTimer()')
+        expect(page.locator('[name=seconds]')).to_have_value('20')
+        assert page.evaluate('state.active.logs.length')==0
+        print('PASS: adaptive preview and queue, persistent live clock, strip centering, transition controls, independent volumes, measured work timer')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
