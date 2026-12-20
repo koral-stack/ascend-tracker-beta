@@ -235,3 +235,74 @@ Ab Wheel Rollout|2|6–10|60
 L-Sit|2|10–20 sec|45|time
 Dead Bug|2|6/side|30|side`]])];
 const SKILLS={PULL:['Dead Hang','Active Hang','Scapular Pull-Up','Australian Row','Chin-Up','Neutral Grip Pull-Up','Pull-Up','Wide Pull-Up','Commando Pull-Up','Chest-to-Bar Pull-Up','Explosive Pull-Up','High Pull-Up','Archer Pull-Up','Typewriter Pull-Up','Towel Pull-Up','Weighted Pull-Up','L-Sit Pull-Up','Muscle-Up Transition','Bar Muscle-Up','Ring Muscle-Up','One Arm Pull-Up Progression','One Arm Pull-Up'],PUSH:['Incline Push-Up','Knee Push-Up','Push-Up','Close Grip Push-Up','Diamond Push-Up','Wide Push-Up','Decline Push-Up','Uneven Push-Up','Archer Push-Up','Typewriter Push-Up','Ring Push-Up','Planche Lean','Pseudo Planche Push-Up','Pike Push-Up','Ring Dips','Handstand Push-Up Progression','Handstand Push-Up','One Arm Push-Up Progression','One Arm Push-Up','Planche Push-Up'],HANDSTAND:['Wall Handstand','Wall Line Hold','Weight Shifts','Shoulder Taps','Toe Pulls','Kick-Ups','Freestanding Handstand','Walking Handstand','Press to Handstand','Handstand Push-Up','Deficit Handstand Push-Up'],CORE:['Hollow Hold','Hanging Knee Raise','Hanging Leg Raise','Toes-to-Bar','L-Sit','V-Sit','Compression Hold','Dragon Flag Negative','Dragon Flag','Manna'],'FRONT LEVER':['Tuck Front Lever','Advanced Tuck Front Lever','One Leg Front Lever','Straddle Front Lever','Full Front Lever','Front Lever Pull-Up'],'BACK LEVER':['German Hang','Skin The Cat','Tuck Back Lever','Advanced Tuck Back Lever','One Leg Back Lever','Straddle Back Lever','Full Back Lever'],PLANCHE:['Frog Stand','Crow Pose','Planche Lean','Tuck Planche','Advanced Tuck Planche','One Leg Planche','Straddle Planche','Full Planche','Planche Push-Up'],LOWER:['Assisted Pistol Squat','Box Pistol Squat','Counterweight Pistol Squat','Full Pistol Squat','Shrimp Squat','Nordic Curl'],'HUMAN FLAG':['Vertical Flag Hold','Tuck Human Flag','Straddle Human Flag','Human Flag']};
+
+// ASCEND 3.1 exercise catalogue. Explicit classifications, distinct exercise identities.
+// pattern | primary muscle group | equipment | difficulty
+const EXERCISE_CLASSES33=[
+['Squat','Quadriceps / glutes','Bodyweight','Intermediate','Cossack Squat;Assisted Pistol Squat'],
+['Squat','Quadriceps / glutes','Barbell','Intermediate','Barbell Back Squat'],
+['Squat','Quadriceps / glutes','Machine','Beginner','45° Leg Press'],
+['Lunge / step','Quadriceps / glutes','Dumbbells','Intermediate','Bulgarian Split Squat;DB Lateral Step-Up'],
+['Lunge / step','Quadriceps / glutes','Kettlebell','Intermediate','KB Reverse Lunge'],
+['Lunge / step','Quadriceps / glutes','Bodyweight','Beginner','Dynamic Reverse Lunge'],
+['Hip hinge','Hamstrings / glutes','Barbell','Intermediate','Romanian Deadlift'],
+['Hip hinge','Hamstrings / glutes','Landmine','Intermediate','Landmine Single-Leg RDL'],
+['Hip hinge','Hamstrings / glutes','Bodyweight','Beginner','Hip Hinge Drill'],
+['Hip hinge / power','Glutes / hamstrings','Kettlebell','Intermediate','KB Swing;Kettlebell Swing'],
+['Hip extension','Glutes','Machine','Beginner','Machine Hip Thrust'],
+['Hip extension','Glutes','Cable','Beginner','Cable Glute Kickback'],
+['Hip abduction','Glutes','Machine','Beginner','Hip Abductor;Hip Abductor Machine'],
+['Knee flexion','Hamstrings','Machine','Beginner','Lying Hamstring Curl'],
+['Ankle plantarflexion','Calves','Machine','Beginner','Machine Calf Raise'],
+['Horizontal push','Chest / triceps','Dumbbells','Intermediate','Incline DB Bench Press'],
+['Horizontal push','Chest / triceps','Bodyweight','Advanced','Uneven Push-Up;Explosive Push-Up;Planche Lean'],
+['Vertical push','Shoulders / triceps','Dumbbells','Intermediate','Seated DB Shoulder Press'],
+['Vertical push','Shoulders / triceps','Landmine','Intermediate','Half-Kneeling Landmine Press'],
+['Vertical push','Chest / triceps','Machine','Intermediate','Assisted Dips'],
+['Vertical pull','Back / biceps','Pull-up bar','Advanced','Strict Pull-Ups'],
+['Vertical pull','Back / biceps','Machine','Intermediate','Assisted Pull-Ups'],
+['Scapular control','Back / shoulders','Pull-up bar','Intermediate','Scapular Pull-Ups;Dead Hang'],
+['Scapular control','Shoulders / serratus','Bodyweight','Beginner','Scapular Push-Up;Wall Slides'],
+['Horizontal pull','Back / biceps','Machine','Intermediate','Chest Supported T-Bar Row'],
+['Horizontal pull','Back / biceps','Cable','Intermediate','Cable Rotational Row'],
+['Horizontal pull','Back / biceps','Kettlebell','Intermediate','Gorilla Row'],
+['Shoulder extension','Back','Cable','Beginner','Cable Straight Arm Pulldown'],
+['Shoulder abduction','Shoulders','Cable','Beginner','Cable Lateral Raise'],
+['Shoulder horizontal abduction','Rear deltoids / back','Machine','Beginner','Lever Seated Reverse Fly'],
+['Elbow extension','Triceps','Cable','Beginner','Rope Triceps Pushdown;Overhead Cable Triceps Extension'],
+['Elbow flexion','Biceps','Dumbbells','Beginner','Incline DB Curl'],
+['Shoulder control','Shoulders / core','Kettlebell','Intermediate','KB Halo'],
+['Handstand','Shoulders / core','Wall','Advanced','Chest-to-Wall Handstand;Wall Weight Shifts;Toe Pulls or Controlled Kick-Ups'],
+['Core compression','Core / hip flexors','Bodyweight','Advanced','L-Sit;L-Sit Hold'],
+['Core compression','Core / hip flexors','Bodyweight','Intermediate','Seated Compression Lift;Seated Pike Compression Lift;Seated Straddle Compression Lift'],
+['Core compression','Core / hip flexors','Pull-up bar','Advanced','Hanging Leg Raise'],
+['Core anti-extension','Core','Ab wheel','Intermediate','Ab Wheel Rollout'],
+['Core anti-extension','Core','Bodyweight','Beginner','Dead Bug;Bird Dog'],
+['Core anti-rotation','Core','Cable / band','Beginner','Pallof Press;Standing Pallof Press'],
+['Core lateral stability','Core / adductors','Bodyweight','Intermediate','Short-Lever Copenhagen Plank;Side Plank Hip Adduction'],
+['Core lateral stability','Core','Bodyweight','Beginner','Side Plank'],
+['Core flexion','Core','Cable','Beginner','Kneeling Cable Crunch'],
+['Carry / crawl','Core / grip','Free weights','Intermediate','Weighted Bear Crawl;Suitcase / Farmer / Front Rack Carry'],
+['Jump / landing','Calves / quadriceps / glutes','Bodyweight','Intermediate','Pogo Jumps;Pogo → Lateral Stick;Split Stance Pogo;Lateral Hop & Stick;Single-Leg Forward Hop & Stick;Single-Leg Vertical Jump & Stick;Broad Jump;Lateral Bound → Single-Leg Hop'],
+['Jump / landing','Calves / quadriceps / glutes','Box','Intermediate','Box Jumps;Low Box Drop Landing'],
+['Footwork / agility','Lower body','Bodyweight','Intermediate','A-March → A-Skip;Short Accelerations;Lateral Speed Step → Stick;Lateral In-Out;Forward-Backward Quick Feet;Forward-Backward Step;Lateral Step;Step & Pivot;Stance Control & Direction Change'],
+['Footwork / agility','Lower body','Plate','Beginner','Alternating Plate Taps'],
+['Footwork / agility','Lower body','Band','Intermediate','Band-Resisted Single-Leg Drive'],
+['Footwork / agility','Lower body','Jump rope / bodyweight','Beginner','Jump Rope or Easy Footwork'],
+['Power','Whole body','Medicine ball','Intermediate','Overhead Med Ball Slam'],
+['Combat technique','Whole body','Bodyweight / bag','Intermediate','Boxing Fundamentals;Boxing Technique;Kickboxing Integration;Kickboxing Technique;Muay Thai Movement;Muay Thai Technique;Controlled Freestyle;Movement & Technique'],
+['Combat technique','Whole body','Bodyweight','Beginner','Easy Shadowboxing'],
+['Ankle mobility','Calves / ankles','Bodyweight','Beginner','Ankle Bounces;Ankle Rocks;Knee-to-Wall Ankle Mobilization'],
+['Hip mobility','Hips / adductors','Bodyweight','Beginner','90/90 Hip Flow;90/90 Hip Switch;Hip CARs;Adductor Rockback;Hip Flexor Stretch;Couch Stretch;Deep Squat Hold'],
+['Posterior-chain mobility','Hamstrings / hips','Bodyweight','Beginner','Active Straight Leg Raise;Half-Kneeling Hamstring Stretch;Half-Split Stretch;Supported Pancake Stretch'],
+['Spinal mobility','Back / trunk','Bodyweight','Beginner','Cat-Cow;Thread the Needle;Open Book Rotation;Thoracic Rotation'],
+['Shoulder mobility','Shoulders / back','Bodyweight','Beginner','Shoulder CARs;Puppy Pose'],
+['Wrist mobility','Forearms / wrists','Bodyweight','Beginner','Wrist Conditioning;Wrist Flexion & Extension Rocks'],
+['Whole-body mobility','Hips / trunk','Bodyweight','Beginner','World’s Greatest Stretch'],
+['Breathing','Trunk / breathing','Bodyweight','Beginner','90/90 Breathing;Relaxed Breathing']
+];
+const EXERCISE_META33=Object.freeze(Object.fromEntries(EXERCISE_CLASSES33.flatMap(([pattern,muscles,equipment,difficulty,names])=>names.split(';').map(name=>[name,Object.freeze({pattern,muscles,equipment,difficulty})]))));
+const EXERCISE_CATALOG33=Object.freeze(Object.entries(EXERCISE_KEYS).map(([name,id])=>{
+ const slots=PLAN.flatMap(w=>w.exercises.filter(e=>e.exerciseKey===id).map(e=>({planId:w.id,slotId:e.id,discipline:w.category,block:e.block,mode:e.mode,target:e.target,sets:e.sets,rest:e.rest})));
+ return Object.freeze({id,name,...(EXERCISE_META33[name]||{}),disciplines:[...new Set(slots.map(s=>s.discipline))],slots,mode:slots[0]?.mode});
+}));
