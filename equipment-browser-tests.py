@@ -149,7 +149,19 @@ with sync_playwright() as p:
         page.evaluate('state.timer.startsAt=Date.now()-20000;state.timer.deadline=Date.now()-1;updateTimer()')
         expect(page.locator('[name=seconds]')).to_have_value('20')
         assert page.evaluate('state.active.logs.length')==0
-        print('PASS: adaptive preview and queue, persistent live clock, strip centering, transition controls, independent volumes, measured work timer')
+        page.evaluate("state.active=null;state.timer=null;state.planner[today()]='foundation';save();navigate('community')")
+        page.locator('[name=title]').fill('Synthetic community alternative')
+        page.locator('[name=duration]').fill('35')
+        page.locator('[name=replacesPlan32]').select_option('foundation')
+        page.locator('[data-action=community-next4]').click()
+        page.locator('[data-action=community-next4]').click()
+        expect(page.locator('#community-review4')).to_contain_text('Replaces FOUNDATION')
+        page.locator('form[data-form=community22] [data-community-stage="2"] button.primary').click()
+        assert page.evaluate('replacementFor32(today()).title')=='Synthetic community alternative'
+        assert page.evaluate('state.planner[today()]')=='foundation'
+        page.evaluate("navigate('today')")
+        expect(page.locator('.hero')).to_contain_text('SESSION REPLACED')
+        print('PASS: adaptive preview and queue, persistent live clock, strip centering, transition controls, independent volumes, measured work timer, explicit community replacement')
     assert not errors,errors
     browser.close()
     print('PASS: equipment creation, reuse, isolation, reload, settings edit and immutable legacy/active logs, calculated load/reps, override and reload')
