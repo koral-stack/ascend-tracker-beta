@@ -1,0 +1,88 @@
+"""Isolated RC2 -> 3.1 service-worker upgrade and offline persistence test."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+import subprocess, tarfile, shutil, time
+from playwright.sync_api import sync_playwright, expect
+ROOT=Path(__file__).resolve().parent
+BASELINE='a8a3091b4c674e68a99c26253072c57e5b3f7926'
+OLD_CACHE='ascendbeta-3.0-rc2-signature-final-02-001'
+NEW_CACHE='ascendbeta-3.1-beta1-001'
+ASSETS=['index.html','app.js','plan.js','style.css','sw.js','manifest.webmanifest']
+with TemporaryDirectory() as tmp:
+    directory=Path(tmp)/'www'
+    directory.mkdir()
+    archive=Path(tmp)/'baseline.tar'
+    subprocess.run(['git','archive','--format=tar','--output='+str(archive),BASELINE],cwd=ROOT,check=True)
+    with tarfile.open(archive) as tar:
+        tar.extractall(directory,filter='data')
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(directory)))
+    Thread(target=server.serve_forever,daemon=True).start()
+    url='http://127.0.0.1:'+str(server.server_port)+'/'
+    try:
+        with sync_playwright() as p:
+            browser=p.chromium.launch(args=['--no-sandbox'])
+            context=browser.new_context(viewport={'width':393,'height':852},is_mobile=True,has_touch=True)
+            page=context.new_page()
+            errors=[]
+            page.on('pageerror',lambda error: errors.append(str(error)))
+            page.goto(url)
+            page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
+            assert page.evaluate('caches.keys().then(keys=>keys.includes("'+OLD_CACHE+'"))')
+            page.evaluate("""() => {
+              localStorage.setItem('ascend.v1','production-sentinel');
+              state.sessions.push({id:'upgrade-history',title:'Synthetic previous session',date:today(),
+                updatedAt:iso(),planId:'foundation',category:'Strength',durationMinutes:20,
+                logs:[{id:'history-set',name:'Machine Hip Thrust',exerciseId:'foundation-7',
+                  mode:'weight',weight:30,reps:6,rir:3,convention:'total',warmup:false}]});
+              state.settings.appearance4='light';
+              startSession({get:k=>({id:'foundation',minutes:'60'})[k],has:()=>false});
+              goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-7'));
+              logSet({get:k=>({weight:'35',reps:'7',rir:'3',convention:'total'})[k]??null,has:()=>false});
+              save();
+            }""")
+            before=page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')
+            for name in ASSETS:
+                shutil.copyfile(ROOT/name,directory/name)
+            page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
+            page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)',timeout=20000)
+            assert page.evaluate('typeof progressionDecision31')=='undefined'
+            assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
+            page.close()
+            # Allow the old controlled document to close before opening the new shell.
+            time.sleep(1)
+            page=context.new_page()
+            page.on('pageerror',lambda error: errors.append(str(error)))
+            page.goto(url)
+            page.wait_for_function('typeof progressionDecision31 === "function"')
+            page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!r.waiting && !!r.active && r.active.state==="activated")',timeout=20000)
+            page.wait_for_function('caches.keys().then(keys=>keys.includes("'+NEW_CACHE+'")&&!keys.includes("'+OLD_CACHE+'"))',timeout=20000)
+            assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
+            assert page.evaluate('state.settings.appearance4')=='light'
+            assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
+            context.set_offline(True)
+            page.reload()
+            page.wait_for_function('typeof progressionDecision31==="function"')
+            assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
+            form=page.locator('form[data-form=set]')
+            form.locator('[name=equipment31]').select_option('new')
+            form.locator('[name=equipmentName31]').fill('Synthetic offline device')
+            form.locator('[name=equipmentConvention31]').select_option('machine setting')
+            form.locator('[name=equipmentStep31]').fill('2.5')
+            form.locator('[name=weight]').fill('35')
+            form.locator('[name=reps]').fill('7')
+            form.locator('[name=rir]').fill('3')
+            form.locator('button[type=submit]').click()
+            assert page.evaluate('state.active.logs.length')==2
+            assert page.evaluate('state.active.logs[1].equipmentId')
+            page.reload()
+            assert page.evaluate('state.active.logs.length')==2
+            assert page.evaluate('state.active.logs[0].weight')==35
+            assert page.evaluate('state.sessions[0].id')=='upgrade-history'
+            assert not errors,errors
+            browser.close()
+            print('PASS: RC2 active workout and history survive waiting worker, new shell activation, offline reload and offline logging.')
+    finally:
+        server.shutdown()
