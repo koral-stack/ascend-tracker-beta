@@ -115,3 +115,36 @@ if(run('typeof exerciseCatalog33==="function"')){
  assert(!run('validCustomExercises33([{id:"bad",name:"bad"}])'));
  console.log('PASS: exercise catalogue identity and coverage, combined filters, authored guides, local custom profiles, validation and unchanged history.');
 }
+
+if(run('typeof swapOptions33==="function"')){
+ assert(run('Object.keys(EXERCISE_SWAPS33).every(n=>exerciseByName33(n)&&swapOptions33(n).length===EXERCISE_SWAPS33[n].length&&swapOptions33(n).every(o=>swapTargetValid33(exerciseProfile33(o.id).mode,o.target)))'));
+ assert(run('swapTargetValid33("side","5/direction")'));
+ assert(!run('swapTargetValid33("time","8")'));
+ assert(!run('swapTargetValid33("weightSide","8")'));
+ assert(!run('swapTargetValid33("reps","12–6")'));
+ run('state.active=null;state.timer=null;startSession({get:k=>({id:"foundation",minutes:"60",mode32:"full"})[k],has:k=>k==="impact"})');
+ run('goExercise4(state.active.queue.findIndex(q=>q.exerciseId==="foundation-7"));logSet({get:k=>({weight:"40",reps:"8",rir:"3"})[k]??null,has:()=>false})');
+ const before=run('JSON.stringify(state.active.logs)');
+ const master=run('JSON.stringify(PLAN)');
+ run('openSwap33()');
+ assert(run('swapRouteCurrent33()!==null'));
+ run('applySwap33({get:k=>({session:state.active.id,slot:"foundation-7",replacement:exerciseKeyForName("Cable Glute Kickback"),target:"12–15/side"})[k]})');
+ assert.equal(run('current().name'),'Cable Glute Kickback');
+ assert.equal(run('current().mode'),'weightSide');
+ assert.equal(run('current().exerciseKey'),run('exerciseKeyForName("Cable Glute Kickback")'));
+ assert.equal(run('state.active.queue.filter(q=>q.alternative==="Cable Glute Kickback").length'),2);
+ assert.equal(run('JSON.stringify(state.active.logs)'),before);
+ assert.equal(run('JSON.stringify(PLAN)'),master);
+ assert.equal(run('suggestion(current()).weight'),'');
+ run('logSet({get:k=>({weight:"7.5",reps:"12",right:"12",rir:"3"})[k]??null,has:()=>false})');
+ assert.equal(run('state.active.logs.at(-1).exerciseKey'),run('exerciseKeyForName("Cable Glute Kickback")'));
+ assert.equal(run('state.active.logs.at(-1).replacement33.originalSlotId'),'foundation-7');
+ run('openSwap33()');
+ run('applySwap33({get:k=>({session:state.active.id,slot:"foundation-7",replacement:"original",target:"6–8"})[k]})');
+ assert.equal(run('current().name'),'Machine Hip Thrust');
+ assert.equal(run('state.active.logs.length'),2);
+ assert.equal(run('state.active.queue.filter(q=>q.alternative==="Cable Glute Kickback").length'),1);
+ assert.equal(run('JSON.stringify(PLAN)'),master);
+ assert(run('validBackup(JSON.parse(localStorage.getItem(KEY)))'));
+ console.log('PASS: curated swaps and target validation, only open sets modified, separate exercise key and history, restoring original, unchanged masterplan and backup.');
+}
