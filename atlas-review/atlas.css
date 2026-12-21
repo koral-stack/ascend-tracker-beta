@@ -137,3 +137,6 @@ body[data-page=journeyRC2] #app,body[data-page=journeyRC2] #app>*{min-width:0;ma
 .atlas-season-track44 span{min-width:0;max-width:100%;padding:0}
 .atlas-journey-stats44 .metric{min-width:0;padding:8px 6px}
 .atlas-medal-tray44>div{min-width:0}
+/* A route tile inside a section heading is a compact secondary action. */
+#app .field-section42>.tile3{width:auto;min-width:0;max-width:120px;flex:0 0 auto;padding:7px 25px 7px 12px;min-height:44px;font-size:13px;margin:0}
+#app .field-section42>h2{min-width:0;flex:1}

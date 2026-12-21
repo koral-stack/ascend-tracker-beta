@@ -17,6 +17,18 @@ with sync_playwright() as pw:
  assert page.locator('h1').count(),page.locator('#app').inner_text()
  print('INVENTORY',page.evaluate('JSON.stringify(Object.keys(pages3))'),flush=True)
  if group=='1':
+  # Verify embedded, isolated live preview can navigate via the same message used by the board.
+  host=b.new_page(viewport={'width':1024,'height':1000})
+  host.set_content('<iframe sandbox="allow-scripts allow-forms allow-popups" width="393" height="852"></iframe>')
+  host.locator('iframe').evaluate('(e,v)=>e.srcdoc=v',(p/'prototype.html').read_text())
+  frame=host.frame_locator('iframe')
+  expect(frame.locator('h1')).to_contain_text('Built to')
+  host.locator('iframe').evaluate("e=>e.contentWindow.postMessage({type:'atlas-screen',key:'progress',light:true},'*')")
+  expect(frame.locator('h1')).to_have_text('Progress')
+  expect(frame.locator('html')).to_have_attribute('data-appearance','light')
+  host.close()
+
+ if group=='1':
   assert page.locator('h1').inner_text().startswith('Built to')
   page.locator('[data-action=entry-route-rc2][data-id=today]').click()
   expect(page.locator('h1')).to_have_text('Today')
