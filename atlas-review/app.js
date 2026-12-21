@@ -1799,7 +1799,25 @@ progress=function(){
  btn('Training journal','history','full');
 };
 function achievementTone44(cat){return ({Strength:'strength',Calisthenics:'athletic',Recovery:'mobility',Endurance:'running'})[cat]||'neutral'}
-function medal44(x,large=false){return '<div class="atlas-medal44 '+(x.earned?'is-earned44':'is-locked44')+(large?' is-large44':'')+'" aria-hidden="true"><div class="atlas-medal-core44">'+signatureBadgeRC2(ACHIEVEMENTS36.findIndex(a=>a.id===x.id),x.earned)+'</div></div>'}
+const medalPaths44=Object.freeze({
+'first-session':'M18 45V16m2 2c10-8 16 6 26-2v20c-10 8-16-6-26 2M14 48h36',
+'strength-foundation':'M12 24v16m7-21v26m26-26v26m7-21v16M19 32h26',
+'skill-discovery':'M32 12 49 32 32 52 15 32zM32 24l7 8-7 8-7-8z',
+'skill-practice':'M16 43c0-16 32-16 32 0M18 22l8-6 7 11 8-6 5 5M24 46h16',
+'recovery-awareness':'M11 33h11l5-12 8 22 5-10h13M19 14a24 24 0 0 1 26 0M19 50a24 24 0 0 0 26 0',
+'mobility-practice':'M18 44c8-17 20-23 32-23M15 27c6-11 13-15 17-15m-4 36c12 2 22-4 26-14M22 39l-6 6 4 7',
+'return-to-practice':'M17 25a17 17 0 1 1-1 16M17 14v12h12M31 22v11l9 5',
+'comparable-best':'M14 48h37M18 41l12-12 8 5 13-17m-11 0h11v11',
+'skill-control':'M32 13a19 19 0 1 1 0 38 19 19 0 0 1 0-38zm0 9a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 10 13-13',
+'endurance-start':'M19 42c8 2 20 2 31-4 1 7-5 12-13 12H14m4-8 6-10 10 3 6-10 5 11 5 2M12 26h8M9 33h10',
+'recovery-reflection':'M18 18h23l6 7v24H18zM41 18v8h6M23 32h17m-17 7h12M12 24v20',
+'season-review':'M16 18h32v31H16zM16 26h32M24 14v8m16-8v8M24 35l5 5 11-11',
+'hybrid-foundation':'M32 13 49 42 15 42zM32 23a12 12 0 1 1 0 24 12 12 0 0 1 0-24zm-17 8h34'
+});
+function medal44(x,large=false){
+ const path=medalPaths44[x.id]||medalPaths44['first-session'];
+ return '<div class="atlas-medal44 '+(x.earned?'is-earned44':'is-locked44')+(large?' is-large44':'')+'" aria-hidden="true"><div class="atlas-medal-core44"><svg class="atlas-medal-glyph44" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div></div>';
+}
 function achievementDate44(x){let r=achievementRecords36().find(r=>r.id===x.id);return r?(r.origin==='existing'?'From existing records':'Recorded '+r.earnedAt.slice(0,10)):'Not yet logged'}
 pages3.milestones4=()=>{
  const m=milestoneData4(),earned=m.filter(x=>x.earned),pending=achievementPending36().length,latest=[...earned].sort((a,b)=>String(achievementRecords36().find(r=>r.id===b.id)?.earnedAt).localeCompare(String(achievementRecords36().find(r=>r.id===a.id)?.earnedAt)))[0];
@@ -1812,11 +1830,13 @@ const atlasRevealBase44=pages3.achievementReveal36;
 pages3.achievementReveal36=()=>{const r=achievementPending36()[0],a=ACHIEVEMENTS36.find(x=>x.id===r?.id);if(!a)return atlasRevealBase44();return fieldHeading42('Achievement unlocked',achievementPending36().length+' to view')+'<section class="atlas-reveal44" data-tone42="'+achievementTone44(a.category)+'">'+medal44({...a,earned:true},true)+'<small>'+esc(a.category)+'</small><h2>'+esc(a.name)+'</h2><p>'+esc(a.detail)+'</p><small>'+esc(achievementDate44(a))+'</small></section>'+btn(achievementPending36().length>1?'View next achievement':'Finish viewing','achievement-seen36','primary full','data-id="'+esc(a.id)+'"')+btn('View later','route3','quiet full','data-id="milestones4"');};
 pages3.journeyRC2=()=>{
  const m=milestoneData4(),earned=m.filter(x=>x.earned),cats=Object.entries(SKILLS),total=cats.reduce((a,[k,v])=>a+v.length,0),ach=cats.reduce((a,[k,v])=>a+v.filter(n=>state.skills[k+':'+n]==='achieved').length,0),week=weekNumber();
- const activities=state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.date>=state.seasonStart&&s.date<=today()).length+state.runs.filter(s=>actualRecord36(s)&&s.date>=state.seasonStart&&s.date<=today()).length;
+ const all=[...state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.date>=state.seasonStart&&s.date<=today()),...state.runs.filter(s=>actualRecord36(s)&&s.date>=state.seasonStart&&s.date<=today())],activities=all.length;
+ const count=Object.fromEntries(['strength','athletic','combat','running','mobility','core','neutral'].map(t=>[t,all.filter(x=>recordTone42(x)===t).length]));
+ const mix='<section class="panel atlas-mix44"><h2>Season mix</h2>'+(activities?'<div class="atlas-mix-bar44" aria-label="Actual recorded activity by category">'+Object.entries(count).filter(([,n])=>n).map(([t,n])=>'<span data-tone42="'+t+'" style="flex:'+n+'"></span>').join('')+'</div><div class="atlas-mix-labels44">'+Object.entries(count).filter(([,n])=>n).map(([t,n])=>'<span data-tone42="'+t+'"><i aria-hidden="true"></i>'+esc(t==='neutral'?'Unassigned':t[0].toUpperCase()+t.slice(1))+' '+n+'</span>').join('')+'</div>':'<p class="muted">No actual activities recorded in this season.</p>')+'</section>';
  return fieldHeading42('Athlete journey','Your season · '+esc(state.seasonStart))+'<section class="atlas-season44" data-tone42="running"><small>CURRENT PHASE</small><h2>'+esc(phase(week))+'</h2><div class="atlas-week44">Week <strong>'+week+'</strong><span> / 12</span></div><div class="atlas-season-track44" aria-label="Calendar week '+week+' of 12">'+Array.from({length:12},(_,i)=>'<span class="'+(i+1===week?'now44':i+1<week?'past44':'')+'">'+(i+1)+'</span>').join('')+'</div><small>Calendar progress, not workout completion.</small></section>'+
  '<div class="grid three atlas-journey-stats44">'+metric3('Activities',activities)+metric3('Skills',ach+'/'+total)+metric3('Milestones',earned.length+'/'+m.length)+'</div>'+
  fieldSection42('Your collection',go3('All','milestones4'))+'<div class="atlas-medal-tray44">'+(earned.length?earned.slice(-3).map(x=>'<div data-tone42="'+achievementTone44(x.category)+'">'+medal44(x)+'<small>'+esc(x.name)+'</small></div>').join(''):'<p>No recognised achievement yet.</p>')+'</div>'+
- fieldSection42('Skill pathways')+'<div class="atlas-skill-paths44">'+cats.map(([c,n])=>{let count=n.filter(x=>state.skills[c+':'+x]==='achieved').length;return '<button data-action="route3" data-id="branch4_'+esc(c)+'" data-tone42="athletic"><span><b>'+esc(c)+'</b><small>'+count+'/'+n.length+' achieved</small></span><div class="bar"><span style="width:'+100*count/n.length+'%"></span></div><span>›</span></button>'}).join('')+'</div>'+atlasTile44('Performance reviews','reviews3','Week & season','neutral','review')+btn('Training journal','history','full');
+ mix+fieldSection42('Skill pathways')+'<div class="atlas-skill-paths44">'+cats.map(([c,n])=>{let count=n.filter(x=>state.skills[c+':'+x]==='achieved').length;return '<button data-action="route3" data-id="branch4_'+esc(c)+'" data-tone42="athletic"><span><b>'+esc(c)+'</b><small>'+count+'/'+n.length+' achieved</small></span><div class="bar"><span style="width:'+100*count/n.length+'%"></span></div><span>›</span></button>'}).join('')+'</div>'+atlasTile44('Performance reviews','reviews3','Week & season','neutral','review')+btn('Training journal','history','full');
 };
 const journalAtlasBase44=historyView;
 historyView=function(){return journalAtlasBase44().replace('Training journal</h1>','Training journal</h1><p class="atlas-journal-sub44">Recorded training · search and filter</p>')};
