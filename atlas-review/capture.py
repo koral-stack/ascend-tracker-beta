@@ -39,8 +39,11 @@ with sync_playwright() as pw:
    page.wait_for_timeout(80)
    heading=page.locator('h1').first.inner_text() if page.locator('h1').count() else page.locator('#app').inner_text()[:70]
    assert 'could not be read' not in heading and heading.strip(),heading
+   if k=='swap33': assert heading=='Swap exercise',heading
+   if k=='finish': assert heading.startswith('Finish'),heading
+   if k=='achievementReveal36': assert heading=='Achievement unlocked',heading
    width=page.evaluate('document.documentElement.scrollWidth')
-   assert width<=394,(k,width)
+   assert width<=394,(k,width,page.evaluate('''() => [...document.querySelectorAll('body *')].map(e=>[e.className?.baseVal||String(e.className),e.getBoundingClientRect().right]).filter(a=>a[1]>394).slice(0,25)'''))
    shot=Image.open(io.BytesIO(page.screenshot(type='jpeg',quality=78))).convert('RGB')
    shot=shot.resize((218,473),Image.Resampling.LANCZOS)
    out=io.BytesIO();shot.save(out,'JPEG',quality=62,optimize=True)

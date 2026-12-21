@@ -129,3 +129,11 @@ body.entry-open #settings42{display:inline-grid}
 .atlas-skill-paths44 .bar span{background:var(--tone42)}
 @media(max-width:350px){.atlas-home44{padding:17px 14px;min-height:340px}.atlas-home-copy44 h1{font-size:51px}.atlas-home-action44 .primary{min-width:92px;padding:8px}.atlas-home-pills44{gap:5px}.atlas-home-tile44 b{font-size:14px}.atlas-home-tile44 small{font-size:10px}.atlas-collection-hero44{grid-template-columns:minmax(0,1fr) 84px;padding:13px}.atlas-collection-hero44 .atlas-medal44{width:84px;height:84px}.atlas-season44{padding:14px}.atlas-season-track44{gap:2px}.atlas-season-track44 span{font-size:9px}.atlas-medal-tray44{padding:9px}}
 @media(forced-colors:active){.atlas-home-glow44{display:none}.atlas-home44,.atlas-tile44,.atlas-award44,.atlas-season44,.atlas-collection-hero44,.atlas-reveal44,.atlas-medal44{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important}.atlas-home-copy44 h1,.atlas-home-copy44 p,.atlas-home-copy44 small,.atlas-home-action44 small,.atlas-home-action44 b{color:CanvasText!important}}
+/* Journey: preserve 320px widths and prevent old min-width defaults expanding grids. */
+body[data-page=journeyRC2] #app,body[data-page=journeyRC2] #app>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.atlas-season44,.atlas-season-track44,.atlas-journey-stats44,.atlas-medal-tray44,.atlas-skill-paths44{min-width:0;max-width:100%}
+.atlas-skill-paths44 button{width:100%;min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,70px) 12px}
+.atlas-skill-paths44 button>*{min-width:0;max-width:100%}
+.atlas-season-track44 span{min-width:0;max-width:100%;padding:0}
+.atlas-journey-stats44 .metric{min-width:0;padding:8px 6px}
+.atlas-medal-tray44>div{min-width:0}
