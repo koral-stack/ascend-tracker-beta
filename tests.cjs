@@ -324,7 +324,21 @@ if(run('typeof GUIDE_VISUALS41!=="undefined"')){
  console.log('PASS: 119 two-phase original diagrams, personal templates, isolated masterplan, cross-device backup, duplicate guards, active-session protection, slot-specific progression and newer feedback.');
 }
 if(run('typeof FIELD42!=="undefined"')){
- assert.equal(run('new Set(PLAN.map(w=>tone42(w.id,w.category))).size'),9);
+ assert.equal(run('new Set(PLAN.map(w=>tone42(w.id,w.category))).size'),5);
+ assert(run('["foundation","ascent","sculpt","elevate"].every(id=>tone42(id)==="strength")'));
+ assert(run('["ignition","momentum"].every(id=>tone42(id)==="athletic")'));
+ assert.equal(run('tone42("strike")'),'combat');
+ assert.equal(run('tone42("run")'),'running');
+ assert.equal(run('tone42("home-core")'),'core');
+ assert.equal(run('tone42("restore-b")'),'mobility');
+ assert.equal(run('recordTone42({planId:"community",category:"Strength"})'),'strength');
+ assert.equal(run('recordTone42({planId:"community",category:"Athletic"})'),'athletic');
+ assert.equal(run('recordTone42({planId:"community",category:"Mixed"})'),'neutral');
+ assert.equal(run('tone42("custom-w-example","Combat")'),'combat');
+ assert.equal(run('recordTone42({km:5})'),'running');
+ assert.equal(run('dayTone43({id:"community",sessions:[{planId:"community",category:"Mobility"}],runs:[],logged:1})'),'mobility');
+ assert.equal(run('dayTone43({id:"community",sessions:[{planId:"community",category:"Strength"},{planId:"community",category:"Athletic"}],runs:[],logged:2})'),'neutral');
+ assert.equal(run('dayTone43({id:"foundation",replacement:{planId:"community",category:"Combat"},sessions:[],runs:[],logged:1})'),'combat');
  run('state.active=null;state.timer=null;state.planner[today()]="foundation"');
  assert(run('dashboard().includes("Today")'));
  assert(run('library().includes("Workout library")'));

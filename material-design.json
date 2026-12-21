@@ -1,7 +1,7 @@
 {
-  "design": "ASCEND Material Lab",
-  "version": 1,
-  "palette": "custom",
+  "design": "ASCEND Matcha & Pink",
+  "version": 2,
+  "palette": "matcha-pink",
   "material": "satin",
   "depth": 10,
   "texture": 10,
@@ -9,17 +9,18 @@
   "glass": 80,
   "base": "carbon",
   "appearance": "dark",
-  "sessionColors": {
-    "Foundation": "#791a3e",
-    "Ascent": "#b92d5d",
-    "Ignition": "#c4bc00",
-    "Sculpt": "#ed719e",
-    "Elevate": "#f4a4c0",
-    "Momentum": "#8d8600",
-    "Strike": "#b18cfe",
-    "Running": "#cce8b5",
-    "Restore A/B/C": "#4f7a28",
-    "Home Core": "#96d35f",
-    "Community": "#831100"
+  "brandColors": {
+    "Carbon": "#141618",
+    "Graphite": "#26292b",
+    "Chalk": "#f5f2ef",
+    "Matcha Cream": "#cbdfa3"
+  },
+  "categoryColors": {
+    "Strength": "#d5729d",
+    "Athletic": "#e7a5c3",
+    "Combat": "#b74f84",
+    "Running": "#a5c879",
+    "Mobility": "#d1e2b0",
+    "Core": "#b7d18a"
   }
 }

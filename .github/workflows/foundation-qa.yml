@@ -1,7 +1,7 @@
 name: ASCEND 3.1 Foundation QA
 on:
   push:
-    branches: [adaptive-performance-3.1, field-system-2027, material-system-2027]
+    branches: [adaptive-performance-3.1, field-system-2027, material-system-2027, matcha-pink-2027]
   workflow_dispatch:
 permissions:
   contents: read
@@ -135,3 +135,7 @@ jobs:
         env:
           ASCEND_BASELINE: 08cfe5a26a123f86144c37c46d4df8bbdc4d90d1
           ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-field-006
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: 12e2829f5d86ce2ed7d371542c148e0b3767e6fb
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-material-007

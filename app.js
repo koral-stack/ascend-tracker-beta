@@ -449,7 +449,7 @@ const updateTimerBase3=updateTimer;updateTimer=function(){let before=state.timer
 
 // Beta 4: additive presentation and data changes; storage key unchanged.
 let checkinBase4=checkin;checkin=function(){return checkinBase4().replace(/(<button class="primary full">SAVE CHECK-IN)/,'<label>Other symptoms / complaints (optional)<textarea name="complaints" placeholder="Body area, intensity, symptoms"></textarea></label>$1')};
-function applyTheme4(){if(!document.documentElement?.dataset)return;let mode=state.settings.appearance4||'dark';document.documentElement.dataset.appearance=mode==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=document.documentElement.dataset.appearance==='dark'?'#121416':'#F3F2EF';}
+function applyTheme4(){if(!document.documentElement?.dataset)return;let mode=state.settings.appearance4||'dark';document.documentElement.dataset.appearance=mode==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=document.documentElement.dataset.appearance==='dark'?'#141618':'#F3F2EF';}
 let renderBase4=render;render=function(){applyTheme4();renderBase4();};
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',applyTheme4);
 parent3.appearance4='more';pages3.appearance4=()=>title3('Appearance','LIQUID TITANIUM')+panel(form('appearance4',`<label>Theme<select name="theme">${['system','dark','light'].map(k=>`<option value="${k}" ${k===(state.settings.appearance4||'dark')?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></label><div class="palette4">${['#ACC048','#9EAC54','#796E54','#340007','#AE2A41','#E5B2C5','#DDC8B3'].map(c=>`<span style="background:${c}"></span>`).join('')}</div><button class="primary full">Save appearance</button>`));
@@ -575,7 +575,7 @@ let entryRouteRC2=drawRouteBeta;drawRouteBeta=function(r){entryRouteRC2(r);if(r.
 function enterSignatureRC2(dest){navigate(dest==='train'&&!state.active?'library':dest);}
 document.addEventListener('click',ev=>{let b=ev.target.closest?.('[data-action="entry-route-rc2"],[data-action="entry-open-rc2"]');if(!b)return;if(b.dataset.action==='entry-open-rc2')navigate('welcomeRC2');else if(['today','train','progress','restore'].includes(b.dataset.id))enterSignatureRC2(b.dataset.id);});
 
-const ASCEND_BUILD32='ascendbeta-3.1-beta5-material-007';
+const ASCEND_BUILD32='ascendbeta-3.1-beta5-matcha-008';
 let updateBusy32=false;
 function workerBuild32(worker){
  return new Promise(resolve=>{
@@ -603,7 +603,7 @@ async function checkUpdate32(manual=false){
  }catch{if(manual)toast('Update check unavailable. Check your internet connection.');}
  finally{updateBusy32=false;}
 }
-let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta5-material-007</small>'+btn('ASCEND Home','entry-open-rc2','quiet full');};
+let entryMoreRC2=more;more=function(){return entryMoreRC2()+btn('Check for updates','check-update32','quiet full')+'<small>Build 3.1-beta5-matcha-008</small>'+btn('ASCEND Home','entry-open-rc2','quiet full');};
 document.addEventListener('click',ev=>{if(ev.target.closest?.('[data-action=check-update32]'))checkUpdate32(true);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate32();});
 window.addEventListener('online',()=>checkUpdate32());
@@ -1589,9 +1589,21 @@ function restoreBackup41(o){
 
 /* ASCEND Field System 006 — presentation only. Stable masterplan and training engine retained. */
 const FIELD42=true;
-const toneMap42=Object.freeze({foundation:'sand',ascent:'amethyst',ignition:'ember',sculpt:'rose',elevate:'periwinkle',momentum:'jade',strike:'cinnabar',run:'glacier','restore-a':'sage','restore-b':'sage','restore-c':'sage','home-core':'limestone',rest:'sage',community:'community',unplanned:'neutral'});
-function tone42(id,category){return toneMap42[id]||({Strength:'sand',Athletic:'jade',Combat:'cinnabar',Mobility:'sage',Core:'limestone',Running:'glacier'}[category])||'neutral';}
+// Presentation only: canonical workout categories are the semantic color source. Community/personal inherit their actual category.
+const categoryTones43=Object.freeze({strength:'strength',athletic:'athletic',combat:'combat',running:'running',mobility:'mobility',core:'core'});
+const toneMap42=Object.freeze({foundation:'strength',ascent:'strength',sculpt:'strength',elevate:'strength',ignition:'athletic',momentum:'athletic',strike:'combat',run:'running','restore-a':'mobility','restore-b':'mobility','restore-c':'mobility','home-core':'core',rest:'mobility'});
+function categoryTone43(category){const key=String(category||'').trim().toLowerCase();return Object.hasOwn(categoryTones43,key)?categoryTones43[key]:'neutral';}
+function tone42(id,category){return Object.hasOwn(toneMap42,id)?toneMap42[id]:categoryTone43(category||getPlan(id)?.category);}
 function recordTone42(s){return tone42(s?.planId||(s?.km!=null?'run':null),s?.category);}
+function dayTone43(d){
+ if(d.replacement)return recordTone42(d.replacement);
+ if(d.id==='community'||d.id==='unplanned'&&d.logged){
+  const sessions=d.id==='community'?d.sessions.filter(s=>s.planId==='community'):d.sessions;
+  const list=[...sessions.map(recordTone42),...(d.id==='unplanned'?d.runs.map(()=> 'running'):[])];
+  const tones=new Set(list);return tones.size===1?[...tones][0]:'neutral';
+ }
+ return tone42(d.id,getPlan(d.id)?.category);
+}
 function toneAttr42(id,category){return 'data-tone42="'+tone42(id,category)+'"';}
 function actualDay42(date){
  const sessions=state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.date===date);
@@ -1603,7 +1615,7 @@ function actualDay42(date){
 function dayTitle42(id){return getPlan(id)?.title||({run:'Run',rest:'Rest',community:'Community',unplanned:'Unplanned'}[id]||'Unplanned');}
 function weekCalendar42(){
  return '<div class="week3 field-week42" role="list" aria-label="Current week">'+dates22(0).map(date=>{
-  let d=actualDay42(date),first=d.sessions[0],tone=d.replacement?'community':d.id==='unplanned'&&d.logged?(first?recordTone42(first):'glacier'):tone42(d.id),stateText=d.replacement?'Replaced':d.matched?'Completed':d.logged?'Other activity logged':d.id==='rest'?'Rest':d.id==='unplanned'?'Unplanned':'Planned';
+  let d=actualDay42(date),tone=dayTone43(d),stateText=d.replacement?'Replaced':d.matched?'Completed':d.logged?'Other activity logged':d.id==='rest'?'Rest':d.id==='unplanned'?'Unplanned':'Planned';
   return '<span role="listitem" class="'+(date===today()?'current3':'')+'" data-tone42="'+tone+'" aria-label="'+esc(parseDate(date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+', '+dayTitle42(d.id)+', '+stateText)+'"><span class="field-day-label42">'+esc(parseDate(date).toLocaleDateString('en-GB',{weekday:'short'}))+'</span><b>'+parseDate(date).getDate()+'</b><i class="field-day-state42" aria-hidden="true">'+(d.matched?'✓':d.logged?'•':d.id==='rest'?'–':d.id==='unplanned'?'·':'●')+'</i></span>';
  }).join('')+'</div>';
 }
@@ -1616,9 +1628,9 @@ function fieldSection42(n,action=''){return '<div class="field-section42"><h2>'+
 dashboard=function(){
  const date=today(),d=actualDay42(date),w=getPlan(d.id),a=state.active;
  let title=w?.title||({run:'Running',rest:'Rest day',community:'Community workout',unplanned:'Choose a session'}[d.id]||'Choose a session'),meta=w?w.category+' · '+w.minutes+' min · '+w.exercises.length+' movements':d.id==='run'?'Manual running log':d.id==='rest'?'Rest is part of the plan.':d.id==='community'?'Log a completed activity or link a replacement.':'Choose based on your plan and recovery.';
- let id=d.id,tone=tone42(id,w?.category),status=d.replacement?'Replaced':d.matched?'Completed':d.id==='rest'?'Recovery':d.id==='unplanned'?'Unplanned':'Planned',primary;
+ let id=d.id,tone=dayTone43(d),status=d.replacement?'Replaced':d.matched?'Completed':d.id==='rest'?'Recovery':d.id==='unplanned'?'Unplanned':'Planned',primary;
  if(a){title=a.title;meta=a.category+' · Workout in progress';tone=recordTone42(a);status='In progress';primary=btn('Resume workout','resume','primary full');}
- else if(d.matched){title=d.replacement?.title||(w?.title|| (d.id==='run'?'Running':'Community workout'));meta=d.replacement?dayTitle42(d.id)+' replaced · no additional session required':'Session logged · rest is a valid choice.';tone=d.replacement?'community':tone;primary=btn('View training history','history','primary full');}
+ else if(d.matched){title=d.replacement?.title||(w?.title|| (d.id==='run'?'Running':'Community workout'));meta=d.replacement?dayTitle42(d.id)+' replaced · no additional session required':'Session logged · rest is a valid choice.';tone=d.replacement?recordTone42(d.replacement):tone;primary=btn('View training history','history','primary full');}
  else if(w){primary=btn('View & start','preview','primary full','data-id="'+esc(w.id)+'"');}
  else if(d.id==='run'){primary=btn('Log run','run','primary full');}
  else if(d.id==='rest'){primary=btn('Open recovery','restore','primary full');}
@@ -1627,7 +1639,7 @@ dashboard=function(){
  const other=d.logged&&!d.matched&&!a?'<div class="field-note42" role="status">'+d.logged+' other '+(d.logged===1?'activity':'activities')+' logged today. Review your plan before adding training. '+btn('History','history','quiet')+'</div>':'';
  let wload=weekLoadBeta(0);
  return fieldHeading42('Today',parseDate(date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+' · Week '+weekNumber()+' · '+phase(weekNumber()))+
- '<section class="panel hero session-card40 field-session42" data-tone42="'+tone+'"><div class="field-session-top42"><span class="field-category42">'+esc(a?.category||w?.category||dayTitle42(d.id))+'</span><span class="field-status42">'+esc(status)+'</span></div><h2>'+esc(title)+'</h2><p>'+esc(meta)+'</p>'+primary+
+ '<section class="panel hero session-card40 field-session42" data-tone42="'+tone+'"><div class="field-session-top42"><span class="field-category42">'+esc(a?.category||d.replacement?.category||w?.category||dayTitle42(d.id))+'</span><span class="field-status42">'+esc(status)+'</span></div><h2>'+esc(title)+'</h2><p>'+esc(meta)+'</p>'+primary+
  (a?'': '<div class="field-actions42">'+btn('Change plan','field-planner42','quiet full')+btn('Log activity','field-activity42','quiet full')+'</div>')+'</section>'+other+
  fieldSection42('This week',btn('Planner ›','field-planner42','quiet'))+'<section class="panel field-week-panel42">'+weekCalendar42()+'</section>'+
  fieldSection42('Your readiness')+readiness42()+fieldSection42('Training overview',btn('History ›','history','quiet'))+
@@ -1661,9 +1673,9 @@ restore=function(){
  return fieldHeading42('Recover','Readiness and recovery')+readiness42()+fieldSection42('Recovery details')+panel(grid3([metric3('Soreness',c?.soreness==null?'—':c.soreness+'/10'),metric3('Back tension',c?.backTension==null?'—':c.backTension+'/10')])+go3('Recovery trends','recovery3'))+fieldSection42('Mobility & Core')+ '<div class="field-workouts42">'+PLAN.filter(w=>['Mobility','Core'].includes(w.category)).map(workoutCard42).join('')+'</div>';
 };
 const oldMore42=more;
-more=function(){return oldMore42().replace('Your ASCEND</h1>','Settings</h1>').replace('3.1 BETA 5 PREVIEW · LOCAL DATA','MATERIAL SYSTEM · LOCAL BETA').replace(/<button[^>]*data-action="entry-open-rc2"[^>]*>ASCEND Home<\/button>/,'');};
+more=function(){return oldMore42().replace('Your ASCEND</h1>','Settings</h1>').replace('3.1 BETA 5 PREVIEW · LOCAL DATA','MATCHA & PINK · LOCAL BETA').replace(/<button[^>]*data-action="entry-open-rc2"[^>]*>ASCEND Home<\/button>/,'');};
 const oldAppearance42=pages3.appearance4;
-pages3.appearance4=()=>oldAppearance42().replace('LIQUID TITANIUM','MATERIAL SYSTEM').replace(/<div class="palette4">[\s\S]*?<\/div>/,'<div class="material-palette43" aria-label="Session colors">'+[['Foundation','sand'],['Ascent','amethyst'],['Ignition','ember'],['Sculpt','rose'],['Elevate','periwinkle'],['Momentum','jade'],['Strike','cinnabar'],['Running','glacier'],['Restore A/B/C','sage'],['Home Core','limestone'],['Community','community']].map(([label,tone])=>'<span data-tone42="'+tone+'"><i aria-hidden="true"></i>'+esc(label)+'</span>').join('')+'</div>');
+pages3.appearance4=()=>oldAppearance42().replace('LIQUID TITANIUM','MATCHA & PINK').replace(/<div class="palette4">[\s\S]*?<\/div>/,'<div class="material-palette43" aria-label="Training category colors">'+[['Strength','strength'],['Athletic','athletic'],['Combat','combat'],['Running','running'],['Mobility','mobility'],['Core','core']].map(([label,tone])=>'<span data-tone42="'+tone+'"><i aria-hidden="true"></i>'+esc(label)+'</span>').join('')+'</div><small>Community & personal workouts inherit their training category.</small>');
 const oldTrain42=train;
 train=function(){
  let h=oldTrain42(),a=state.active,e=current();
@@ -1685,7 +1697,7 @@ function decorateField42(){
  if(main.dataset){
   main.dataset.view42=routeBeta.type||'page';
   const w=routeBeta.type==='preview'?getPlan(routeBeta.id):tab==='train'&&state.active?state.active:null;
-  main.dataset.tone42=w?recordTone42(w):tab==='restore'||parent3[tab]==='restore'?'sage':'neutral';
+  main.dataset.tone42=w?recordTone42(w):tab==='restore'||parent3[tab]==='restore'?'mobility':tab==='run'||tab==='running3'?'running':'neutral';
   if(routeBeta.type==='preview'&&w?.id)main.dataset.tone42=tone42(w.id,w.category);
  }
  body.classList.toggle('field-focus42',tab==='train'&&!!state.active&&!!state.settings.focus42);
@@ -1710,7 +1722,8 @@ function decorateField42(){
 
  // Color history by the real plan ID, not array order. Preserve existing journal logic.
  main.querySelectorAll('.journal4').forEach(el=>{const r=state.sessions.find(s=>s.id===el.dataset.id)||state.runs.find(s=>s.id===el.dataset.id);if(r)el.dataset.tone42=recordTone42(r);});
- main.querySelectorAll('[data-action=preview][data-id]').forEach(el=>{const w=getPlan(el.dataset.id);if(w)el.dataset.tone42=tone42(w.id,w.category);});
+ main.querySelectorAll('[data-action=preview][data-id]').forEach(el=>{const w=getPlan(el.dataset.id);if(w){el.dataset.tone42=tone42(w.id,w.category);if(tab==='personalWorkouts41'){const card=el.closest('.panel');if(card){card.dataset.tone42=el.dataset.tone42;card.classList.add('category-card43');}}}});
+ main.querySelectorAll('form[data-form=community22] select[name=category]').forEach(el=>{el.dataset.tone42=categoryTone43(el.value);});
  main.querySelectorAll('form[data-form=planner22] select').forEach(el=>{el.dataset.tone42=tone42(el.value,getPlan(el.value)?.category);});
  main.querySelectorAll('.dots4 button').forEach(el=>{if(el.classList.contains('selected4'))el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
 }
@@ -1745,7 +1758,7 @@ document.addEventListener('click',ev=>{
  }
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='workout-search42'){libraryQuery42=ev.target.value;const list=$('#field-workouts42');if(list)list.innerHTML=filterWorkouts42();}});
-document.addEventListener('change',ev=>{if(ev.target.closest?.('form[data-form=planner22]')&&ev.target.tagName==='SELECT')ev.target.dataset.tone42=tone42(ev.target.value,getPlan(ev.target.value)?.category);});
+document.addEventListener('change',ev=>{if(ev.target.closest?.('form[data-form=planner22]')&&ev.target.tagName==='SELECT')ev.target.dataset.tone42=tone42(ev.target.value,getPlan(ev.target.value)?.category);if(ev.target.matches?.('form[data-form=community22] select[name=category]'))ev.target.dataset.tone42=categoryTone43(ev.target.value);});
 
 window.visualViewport?.addEventListener('resize',syncKeyboardRC2);document.addEventListener('focusin',syncKeyboardRC2);document.addEventListener('focusout',()=>document.body.classList.remove('keyboard-open-rc2'));
 

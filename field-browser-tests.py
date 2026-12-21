@@ -4,7 +4,7 @@ from PIL import Image
 import io, base64, json
 from pathlib import Path
 DESIGN=json.loads(Path(__file__).with_name("material-design.json").read_text())
-TOKENS=["sand","amethyst","ember","rose42","periwinkle","jade","cinnabar","glacier","sage","limestone","community"]
+TOKENS=["strength","athletic","combat","running","mobility","core"]
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--no-sandbox'])
     context=browser.new_context(viewport={'width':393,'height':852},is_mobile=True,has_touch=True,reduced_motion='reduce')
@@ -17,10 +17,10 @@ with sync_playwright() as p:
     expect(page.locator('nav button')).to_have_count(5)
     assert page.evaluate('Array.from(document.querySelectorAll("nav button")).map(x=>x.innerText.trim())')==['Today','Plan','Train','Progress','Recover']
     page.evaluate("state.planner[today()]='foundation';state.settings.appearance4='dark';save();render()")
-    expect(page.locator('.field-session42')).to_have_attribute('data-tone42','sand')
-    assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()')=='#121416'
-    assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-version").trim()')=='007'
-    for token,value in zip(TOKENS,DESIGN['sessionColors'].values()):
+    expect(page.locator('.field-session42')).to_have_attribute('data-tone42','strength')
+    assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()')=='#141618'
+    assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-version").trim()')=='008'
+    for token,value in zip(TOKENS,DESIGN['categoryColors'].values()):
         assert page.evaluate('(t)=>getComputedStyle(document.documentElement).getPropertyValue("--material-identity-"+t).trim()',token)==value
     assert page.evaluate('getComputedStyle(document.querySelector(".field-session42")).backgroundImage.includes("radial-gradient")')
     assert page.evaluate('getComputedStyle(document.querySelector(".field-session42"),"::before").opacity')=='0.062'
@@ -28,7 +28,10 @@ with sync_playwright() as p:
     page.locator('nav [data-tab=library]').click()
     expect(page.locator('h1')).to_have_text('Plan')
     expect(page.locator('.field-workout42')).to_have_count(11)
-    assert page.evaluate('new Set([...document.querySelectorAll(".field-workout42")].map(e=>e.dataset.tone42)).size')>=8
+    assert page.evaluate('new Set([...document.querySelectorAll(".field-workout42")].filter(e=>["foundation","ascent","sculpt","elevate"].includes(e.dataset.id)).map(e=>e.dataset.tone42)).size')==1
+    assert page.evaluate('["ignition","momentum"].every(id=>document.querySelector(".field-workout42[data-id="+id+"]").dataset.tone42==="athletic")')
+    assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--lime").trim()')=='#cbdfa3'
+    assert page.evaluate('new Set([...document.querySelectorAll(".field-workout42")].map(e=>e.dataset.tone42)).size')==5
     page.locator('#workout-search42').fill('foundation')
     expect(page.locator('.field-workout42')).to_have_count(1)
     page.locator('#workout-search42').fill('')
@@ -49,6 +52,8 @@ with sync_playwright() as p:
     capture()
     page.locator('#settings42').click()
     expect(page.locator('h1')).to_have_text('Settings')
+    page.evaluate("navigate('appearance4')")
+    expect(page.locator('.material-palette43>span')).to_have_count(6)
     page.locator('#brand-home-rc2').click()
     expect(page.locator('h1')).to_have_text('Today')
     assert page.evaluate('history.state.depth')==0
@@ -89,7 +94,7 @@ with sync_playwright() as p:
     page.evaluate("state.settings.appearance4='light';save();render()")
     assert page.evaluate('document.documentElement.dataset.appearance')=='light'
     assert page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()')=='#f3f2ef'
-    for token,value in zip(TOKENS,DESIGN['sessionColors'].values()):
+    for token,value in zip(TOKENS,DESIGN['categoryColors'].values()):
         assert page.evaluate('(t)=>getComputedStyle(document.documentElement).getPropertyValue("--material-identity-"+t).trim()',token)==value
     capture()
     # Compact contact sheet for design inspection, no athlete data.
@@ -112,8 +117,8 @@ with sync_playwright() as p:
         expect(preview.locator('h1')).to_have_text('Today')
         expect(preview.locator('#review-banner42')).to_contain_text('SAMPLE DATA ONLY')
         expect(preview.locator('.field-session42')).to_contain_text('FOUNDATION')
-        assert preview.evaluate('KEY')=='ascend.material-final-review.v1'
-        assert preview.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-version").trim()')=='007'
+        assert preview.evaluate('KEY')=='ascend.matcha-final-review.v1'
+        assert preview.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--material-version").trim()')=='008'
         assert preview.evaluate('state.checkins[0].notes')=='Fictional review data'
         preview.locator('.field-readiness42 [data-action=checkin]').click()
         expect(preview.locator('form[data-form=checkin] [name=energy]')).to_have_value('8')
