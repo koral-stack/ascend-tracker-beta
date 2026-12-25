@@ -1916,7 +1916,7 @@ function muscleMap45(back){
  return '<div class="r2-muscle-body"><small>'+(back?'BACK':'FRONT')+'</small><svg viewBox="0 0 120 246" role="group" aria-label="'+(back?'Back':'Front')+' muscle regions"><path class="r2-body-outline" d="M47 29Q42 18 48 9Q60 0 72 9Q78 18 73 29L68 38Q98 35 103 58L112 122 115 140 107 144 95 131 83 100 89 128 83 175 82 221 87 238 67 238 61 218 60 173 59 218 53 238 33 238 38 221 37 175 31 128 37 100 25 131 13 144 5 140 8 122 17 58Q22 35 52 38Z"/>'+paths.map(([name,d])=>'<path tabindex="0" role="button" aria-label="'+esc(name)+'" aria-pressed="false" class="r2-muscle-zone" data-muscle="'+esc(name)+'" d="'+d+'"/>').join('')+'</svg></div>';
 }
 function chooseMuscles45(initial,done){
- let selected=new Set(initial.map(canonMuscle45));const d=r2Dialog('Primary muscle groups','<div class="r2-muscle-maps">'+muscleMap45(false)+muscleMap45(true)+'</div><small>Tap regions or choose groups below · multiple selections</small><div class="r2-muscle-chips">'+muscleNames45.map(n=>'<button type="button" data-muscle="'+esc(n)+'" class="r2-muscle-chip" aria-pressed="false">'+esc(n)+'</button>').join('')+'</div><div class="row"><button type="button" class="quiet" data-r2-clear>Clear</button><button type="button" class="primary" data-r2-apply>Apply</button></div>');
+ let selected=new Set(initial.map(canonMuscle45));const d=r2Dialog('Primary muscle groups','<div class="r2-muscle-maps">'+muscleMap45(false)+muscleMap45(true)+'</div><small>Tap regions or choose groups below · multiple selections</small><div class="r2-muscle-chips">'+muscleNames45.map(n=>'<button type="button" data-muscle="'+esc(n)+'" class="r2-muscle-chip" aria-pressed="false">'+esc(n)+'</button>').join('')+'</div><div class="row r2-muscle-actions"><button type="button" class="quiet" data-r2-clear>Clear</button><button type="button" class="primary" data-r2-apply>Apply</button></div>');
  function refresh(){d.querySelectorAll('[data-muscle]').forEach(x=>x.setAttribute('aria-pressed',String(selected.has(canonMuscle45(x.dataset.muscle)))));d.querySelector('[data-r2-apply]').textContent='Apply · '+selected.size;}
  function toggle(el){let name=canonMuscle45(el.dataset.muscle);selected.has(name)?selected.delete(name):selected.add(name);refresh();}
  d.addEventListener('click',e=>{const el=e.target.closest('[data-muscle]');if(el)toggle(el);if(e.target.closest('[data-r2-clear]')){selected.clear();refresh();}if(e.target.closest('[data-r2-apply]')){done(muscleNames45.filter(m=>selected.has(canonMuscle45(m))));d.close();}});
@@ -1937,7 +1937,7 @@ function r2Video(e,compact=false){
  const v=videos45[e?.id],m=GUIDE_MEDIA38[e?.name];
  if(!v&&!m)return compact?btn('Technique guide','exercise-guide33','quiet full','data-id="'+esc(e?.id||'')+'"'):'<div class="r2-video r2-video-empty"><span class="r2-play">▷</span><strong>Video not yet available</strong><small>Written instructions below.</small></div>';
  const link=v?.url||m.url,name=v?.name||m.label;
- return '<section class="r2-video '+(compact?'r2-video-compact':'')+'"><div class="r2-video-top">'+(v?btn('<span class="r2-play">▶</span><span><b>Watch technique</b><small>'+esc(name)+'</small></span>','r2-play-video','r2-video-play','data-video="'+esc(v.embed)+'"'):'<a class="r2-video-play" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer"><span class="r2-play">▶</span><span><b>Watch technique</b><small>'+esc(name)+'</small></span></a>')+'</div><div class="r2-video-foot"><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open original ↗</a><small>Online · source reference'+(m&&!v?' · '+esc(m.author)+' · '+esc(m.license):'')+'</small></div></section>';
+ return '<section class="r2-video '+(compact?'r2-video-compact':'')+'"><div class="r2-video-top">'+(v?btn('<span class="r2-play">▶</span><span><b>Watch technique</b><small>'+esc(name)+'</small></span>','r2-play-video','r2-video-play','data-video="'+esc(v.embed)+'"'):'<a class="r2-video-play" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer"><span class="r2-play">▶</span><span><b>Watch technique</b><small>'+esc(name)+'</small></span></a>')+'</div><div class="r2-video-foot"><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open original ↗</a><small>Online · source reference'+(m&&!v?' · '+esc(m.author)+' · <a href="'+esc(m.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(m.license)+'</a>':'')+'</small></div></section>';
 }
 guideAtlas44=function(e,g,drawing){
  const ref=atlasRefs44[e.id],steps=ref?.steps?'<ol class="guide-steps44">'+ref.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<p>'+esc(g.description)+'</p>';
@@ -1956,8 +1956,9 @@ const trainR2Base45=train;
 train=function(){
  let h=trainR2Base45().replace('<p class="field-confirm42">Confirm actual values before saving.</p>',''),e=current(),profile=e&&exerciseProfile33(e.exerciseKey||e.exerciseId)||e&&exerciseByName33(e.name);
  if(profile&&state.active&&!state.settings.focus42){
- const marker='<div class="workcontrols3">';
- h=h.replace(marker,'<details class="r2-live-technique"><summary>Exercise video & technique</summary>'+r2Video(profile,true)+btn('Full exercise guide','exercise-guide33','quiet full','data-id="'+esc(profile.id)+'"')+'</details>'+marker);
+ const has=!!(videos45[profile.id]||GUIDE_MEDIA38[profile.name]);
+ const quick=btn('<span class="r2-mini-play">'+(has?'▶':'▷')+'</span><span>'+(has?'Video & technique':'Technique guide')+'</span>'+(has?'':'<small>Video pending</small>'),'r2-live-video','r2-live-quick','data-id="'+esc(profile.id)+'"');
+ h=h.replace(/(<h1[^>]*>[^<]+<\/h1>)/,'$1'+quick);
  }
  return h;
 };
@@ -1979,9 +1980,13 @@ document.addEventListener('click',ev=>{
  if(b.dataset.action==='r2-picker'){const f=b.closest('form');r2MovementPicker(Number(b.dataset.index),f)}
  if(b.dataset.action==='r2-muscle-filter'){const f=b.closest('form');chooseMuscles45(filters33.muscle.split('|').filter(Boolean),names=>{f.elements.namedItem('muscle').value=names.join('|');updateExerciseFilters33(f);b.textContent=names.join(', ')||'Select muscle groups';})}
  if(b.dataset.action==='r2-muscle-custom'){const f=b.closest('form'),el=f.elements.namedItem('muscles');chooseMuscles45(el.value.split(' / ').filter(Boolean),names=>{el.value=names.join(' / ');el.setCustomValidity(names.length?'':'Choose at least one muscle group.');})}
+ if(b.dataset.action==='r2-live-video'){
+  const e=exerciseProfile33(b.dataset.id);if(!e)return;const d=r2Dialog(e.name,r2Video(e,true)+btn('Full exercise guide','exercise-guide33','full','data-id="'+esc(e.id)+'"'));
+  d.addEventListener('click',ev=>{if(ev.target.closest('[data-action=exercise-guide33]'))d.close();});
+ }
  if(b.dataset.action==='r2-play-video'){
   const id=b.dataset.video;if(!Object.values(videos45).some(x=>x.embed===id))return;
-  const d=r2Dialog('Technique video','<p>Loading this video contacts YouTube. Internet required.</p><button type="button" class="primary full" data-r2-load>Load video</button><a href="https://www.youtube.com/watch?v='+esc(id)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>');
+  b.closest('dialog')?.close();const d=r2Dialog('Technique video','<p>Loading this video contacts YouTube. Internet required.</p><button type="button" class="primary full" data-r2-load>Load video</button><a href="https://www.youtube.com/watch?v='+esc(id)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>');
   d.addEventListener('click',e=>{const load=e.target.closest('[data-r2-load]');if(load){const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';frame.title='Exercise technique reference';frame.allow='fullscreen; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.className='r2-video-frame';load.replaceWith(frame);}});
  }
  if(b.dataset.action==='r2-connect')r2Dialog('Connect Strava','<p>This review does not connect to your account. The production integration requires a registered Strava application, OAuth consent and a secure token service.</p><p>NRC can share runs with Strava through Nike’s partner settings.</p><a href="https://www.nike.com/help/a/connect-nrc-partner-apps-devices/app" target="_blank" rel="noopener noreferrer">NRC partner setup ↗</a><a href="https://developers.strava.com/docs/authentication/" target="_blank" rel="noopener noreferrer">Strava authorization documentation ↗</a><button type="button" data-r2-close class="full">Back</button>');
@@ -2014,7 +2019,12 @@ function habitTracker45(){
 pages3.recovery3=()=>fieldHeading42('Recovery tracker','Daily check-ins & trends')+habitTracker45()+recovery22()+'<section class="panel"><h2>Recorded check-ins</h2>'+[...state.checkins].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(c=>'<div class="line"><b>'+esc(c.date)+'</b><small>Sleep '+fmt(c.sleep)+' h · Energy '+fmt(c.energy)+' · Recovery '+fmt(c.recovery)+'</small></div>').join('')+'</section>'+btn('Daily check-in','checkin','primary full');
 document.addEventListener('click',e=>{const a=e.target.closest?.('[data-action]')?.dataset.action;if(a==='r2-habit-prev'){habitOffset45--;render()}if(a==='r2-habit-next'&&habitOffset45<0){habitOffset45++;render()}});
 const strengthBase45=pages3.strength3;
-pages3.strength3=()=>strengthBase45().replace(/<small>([^<]*(?:Uses entered load|Not a|No estimated|Comparable only|not inferred)[^<]*)<\/small>/gi,'<details><summary>Method</summary><small>$1</small></details>');
+pages3.strength3=()=>{
+ const names=[...new Set(state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.category==='Strength').flatMap(s=>s.logs.filter(l=>!l.warmup).map(l=>l.name)))].sort();
+ if(names.length&&!names.includes(selectedExercise))selectedExercise=names.includes('Machine Hip Thrust')?'Machine Hip Thrust':names[0];
+ let html=strengthBase45().replace(/<small>([^<]*(?:Uses entered load|Peak values|Not a|No estimated|Comparable only|not inferred|ASCENT: clean singles)[^<]*)<\/small>/gi,'<details><summary>Method</summary><small>$1</small></details>');
+ return html;
+};
 let runningRange45=4;
 pages3.running3=()=>{
  const start=parseDate(weekStart());start.setDate(start.getDate()-(runningRange45-1)*7);const rs=state.runs.filter(r=>actualRecord36(r)&&r.date>=localDate(start)&&r.date<=today()).sort((a,b)=>a.date.localeCompare(b.date));
@@ -2049,7 +2059,7 @@ Object.entries(SKILLS).forEach(([cat,arr])=>{pages3['branch4_'+cat]=()=>fieldHea
 const moreBase45=more;
 more=()=>moreBase45().replace(/<button[^>]+data-id="guide3"[\s\S]*?<\/button>/,'');
 const aboutBase45=pages3.about3;
-pages3.about3=()=>aboutBase45().replace(/(<button[^>]+data-id="install3"[\s\S]*?<\/button>)/,'<details><summary>Help & installation</summary>$1'+go3('Training guide','guide3')+'</details>').replace(/(<button[^>]+data-id="credits3"[\s\S]*?<\/button>)/,'<details><summary>Version history & licences</summary>$1</details>');
+pages3.about3=()=>aboutBase45().replace('3.0 RC1 · TEST BUILD','ATLAS R2 · DESIGN REVIEW').replace(/(<button[^>]+data-id="install3"[\s\S]*?<\/button>)/,'<details><summary>Help & installation</summary>$1'+go3('Training guide','guide3')+'</details>').replace(/(<button[^>]+data-id="credits3"[\s\S]*?<\/button>)/,'<details><summary>Version history & licences</summary>$1</details>');
 
 window.visualViewport?.addEventListener('resize',syncKeyboardRC2);document.addEventListener('focusin',syncKeyboardRC2);document.addEventListener('focusout',()=>document.body.classList.remove('keyboard-open-rc2'));
 

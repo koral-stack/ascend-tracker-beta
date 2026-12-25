@@ -127,3 +127,5 @@ R2_NOTES={
 }
 for g,items in GROUPS.items():
  GROUPS[g]=[(k,n,R2_NOTES.get(k,'Bewegungsspezifische vorhandene Miniaturen, sonst gekennzeichnetes Pfad-Symbol. Status bleibt manuell.' if k.startswith('branch4_') else d)) for k,n,d in items]
+
+GROUPS['05 · Performance'] += [('skills:seed','Skill garden · Seedling','Startzustand ohne bestätigte Skills; kleine Pflanze ohne Streak.'),('skills:canopy','Skill garden · Canopy','Grosser Baum bei vielen bestätigten Skills; exemplarischer, fiktiver Zustand.')]

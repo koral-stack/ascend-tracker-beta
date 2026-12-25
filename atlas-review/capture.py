@@ -45,6 +45,28 @@ with sync_playwright() as pw:
   assert page.locator('.atlas-award44').count()==13
   page.evaluate("atlasShow44('journeyRC2')")
   assert page.locator('.atlas-season-track44 span').count()==12
+ if group=='1':
+  page.evaluate("atlasShow44('workoutBuilder41:picker')")
+  page.locator('dialog [data-r2-search]').fill('bird dog')
+  page.locator('dialog [data-r2-pick=ex-bird-dog]').click()
+  assert page.locator('form[data-form=personalWorkout41] select[name=key-0]').input_value()=='ex-bird-dog'
+ if group=='2':
+  page.evaluate("atlasShow44('exerciseLibrary33:muscles')")
+  assert page.locator('dialog button[data-muscle=Core][aria-pressed=true]').count()==1
+  assert page.locator('dialog button[data-muscle=Glutes][aria-pressed=true]').count()==1
+  page.locator('dialog [data-r2-apply]').click()
+  assert page.locator('input[name=muscle]').input_value()=='Core|Glutes'
+  assert page.locator('#exercise-results33 .exercise-result33').count()<119
+ if group=='4':
+  page.evaluate("atlasShow44('run')")
+  page.locator('input[name=km]').fill('5')
+  page.locator('input[name=minutes]').fill('27.5')
+  assert page.locator('[data-r2-pace]').inner_text()=='5:30'
+ if group=='5':
+  page.evaluate("atlasShow44('skills:seed')")
+  assert page.locator('.r2-garden h2').inner_text()=='Seedling'
+  page.evaluate("atlasShow44('skills:canopy')")
+  assert page.locator('.r2-garden h2').inner_text() in ['Canopy','Mature tree']
  for k,n,desc in GROUPS[key]:
   try:
    page.evaluate('(k)=>atlasShow44(k)',k)
@@ -52,6 +74,7 @@ with sync_playwright() as pw:
    heading=page.locator('h1').first.inner_text() if page.locator('h1').count() else page.locator('#app').inner_text()[:70]
    assert 'could not be read' not in heading and heading.strip(),heading
    if k=='exerciseLibrary33:muscles': assert page.locator('dialog[open] [data-muscle]').count()>20
+   if k=='live:video': assert heading=='Kettlebell Swing' and page.locator('dialog[open] [data-video]').count()==1
    if k=='workoutBuilder41:picker': assert page.locator('dialog[open] [data-r2-pick]').count()==119
    if k=='swap33': assert heading=='Swap exercise',heading
    if k=='finish': assert heading.startswith('Finish'),heading

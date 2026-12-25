@@ -22,6 +22,8 @@ state.seasonStart=dateAgo44(31);state.settings.appearance4='dark';state.planner[
  const w=getPlan(id),e=w.exercises[0];
  state.sessions.push({id:'atlas-session-'+i,title:w.title,date:dateAgo44(i+1),updatedAt:iso(),planId:w.id,category:w.category,durationMinutes:w.minutes,rpe:5+i%3,logs:[{id:'sample-set-'+i,name:e.name,mode:e.mode,exerciseKey:e.exerciseKey,exerciseId:e.id,seconds:20,reps:5,warmup:false}],notes:'Fictional review data'});
 });
+state.sessions.push({id:'atlas-strength-demo',title:'FOUNDATION',date:dateAgo44(10),updatedAt:iso(),planId:'foundation',category:'Strength',durationMinutes:52,rpe:6,logs:[{id:'sample-hip-1',name:'Machine Hip Thrust',mode:'weight',exerciseKey:'ex-machine-hip-thrust',exerciseId:'foundation-7',weight:50,reps:8,rir:3,convention:'total',equipmentId:'atlas-fixture-machine',warmup:false}],notes:'Fictional review data'});
+state.sessions.push({id:'atlas-strength-demo-2',title:'FOUNDATION',date:dateAgo44(3),updatedAt:iso(),planId:'foundation',category:'Strength',durationMinutes:53,rpe:6,logs:[{id:'sample-hip-2',name:'Machine Hip Thrust',mode:'weight',exerciseKey:'ex-machine-hip-thrust',exerciseId:'foundation-7',weight:55,reps:8,rir:3,convention:'total',equipmentId:'atlas-fixture-machine',warmup:false}],notes:'Fictional review data'});
 state.sessions.push({id:'atlas-community',title:'HYBRID DUO',date:dateAgo44(3),updatedAt:iso(),planId:'community',category:'Athletic',durationMinutes:65,rpe:7,logs:[],stations:[],notes:'Fictional review data'});
 state.runs.push({id:'atlas-run',type:'Easy',date:dateAgo44(2),km:5.2,minutes:32,rpe:5,updatedAt:iso(),notes:'Fictional review data'});
 [0,3,7,12,15].forEach((n,i)=>state.checkins.push({id:'atlas-check-'+i,date:dateAgo44(n),sleep:7.5-i*.1,energy:8-i%2,recovery:7+i%2,soreness:2,weight:62+i*.15,fuel:'Adequate',notes:'Fictional review data',updatedAt:iso()}));
@@ -35,7 +37,9 @@ function atlasShow44(key,light=false){
  const r={type:'page',tab:key};
  if(key.startsWith('preview:')){r.type='preview';r.tab='library';r.id=key.split(':')[1];}
  if(key==='exerciseLibrary33:muscles')r.tab='exerciseLibrary33';
+ if(key==='strength3')selectedExercise='Machine Hip Thrust';
  if(key==='workoutBuilder41:picker')r.tab='workoutBuilder41';
+ if(['skills:seed','skills:canopy'].includes(key)){r.tab='skills';state.skills={};if(key==='skills:canopy')Object.entries(SKILLS).forEach(([cat,arr])=>arr.forEach((name,i)=>{if(i<Math.ceil(arr.length*.74))state.skills[cat+':'+name]='achieved'}));}
  if(key==='live:video')r.tab='train';
  if(key==='exerciseGuide33'){r.id='ex-bird-dog'}
  if(key==='exerciseGuide33:swing'){r.tab='exerciseGuide33';r.id='ex-kb-swing';}
@@ -49,7 +53,7 @@ function atlasShow44(key,light=false){
  if(key==='community:review'){r.tab='community';communityStep4=2}
  if(['live','live:timer','live:focus','live:video','finish','swap33'].includes(key)){
   startSession({get:k=>({id:key==='live:video'?'ignition':'foundation',minutes:'60',mode32:'full'})[k],has:()=>false});
-  goExercise4(state.active.queue.findIndex(q=>key==='live:video'?q.exerciseKey==='ex-kb-swing'||q.exerciseKey==='ex-kettlebell-swing':q.exerciseId==='foundation-7'));
+  goExercise4(state.active.queue.findIndex(q=>key==='live:video'?q.exerciseId==='ignition-9':q.exerciseId==='foundation-7'));
   r.tab=key==='swap33'?'swap33':'train';if(key==='finish')r.type='finish';if(key==='swap33'){r.id=state.active.id;r.slotId=current().id;r.queueIndex=state.active.index;r.parentTab='train';}
   if(key==='live:focus')state.settings.focus42=true;if(key==='live:timer')startTimer(60,'REST TIMER');
  }
@@ -57,9 +61,9 @@ function atlasShow44(key,light=false){
  if(!routeOK(r))throw Error('Unknown screen '+key);
  if(key==='welcomeRC2')stampBeta(r,0,true);else stampBeta(r,1,depthBeta===1);
  if(key.startsWith('community:'))showCommunityStep4();
- if(key==='exerciseLibrary33:muscles')document.querySelector('[data-action=r2-muscle-filter]')?.click();
+ if(key==='exerciseLibrary33:muscles'){document.querySelector('[data-action=r2-muscle-filter]')?.click();document.querySelector('dialog[open] [data-muscle=Core]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}));document.querySelector('dialog[open] [data-muscle=Glutes]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
  if(key==='workoutBuilder41:picker')document.querySelector('[data-action=r2-picker]')?.click();
- if(key==='live:video')document.querySelector('.r2-live-technique')?.setAttribute('open','');
+ if(key==='live:video')document.querySelector('[data-action=r2-live-video]')?.click();
 }
 window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='atlas-screen'&&typeof e.data.key==='string')atlasShow44(e.data.key,!!e.data.light)});
 document.addEventListener('click',ev=>{const b=ev.target.closest?.('button');if(b&&(['snapshot','check-update32','export','import'].includes(b.dataset.action)||['coach35','backup3','install3'].includes(b.dataset.id))&&window.parent===window){/* sample-only forms remain local */}},true);
