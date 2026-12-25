@@ -1,0 +1,22 @@
+name: FLUID 010 Material 007 independent upgrade gate
+on:
+  push:
+    branches: [fluid-material-qa-2027]
+permissions:
+  contents: read
+jobs:
+  material-upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install chromium
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: 12e2829f5d86ce2ed7d371542c148e0b3767e6fb
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-material-007
