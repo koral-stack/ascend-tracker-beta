@@ -1,7 +1,7 @@
-name: ASCEND Atlas 009 Release QA
+name: ASCEND Fluid 010 Release QA
 on:
   push:
-    branches: [atlas-release-2027]
+    branches: [atlas-release-2027, fluid-brand-release-2027]
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,6 +42,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - baseline: 4e1eef7ef66c80d45be2a153d1db7b91ef509a7b
+            cache: ascendbeta-3.1-beta5-atlas-009
           - baseline: 4bffa1ed52c4d5376158003905ae48a9c554c4ee
             cache: ascendbeta-3.1-beta5-matcha-008
           - baseline: a8a3091b4c674e68a99c26253072c57e5b3f7926
@@ -61,3 +63,4 @@ jobs:
         env:
           ASCEND_BASELINE: ${{ matrix.baseline }}
           ASCEND_OLD_CACHE: ${{ matrix.cache }}
+

@@ -1,10 +1,10 @@
-ASCEND 3.1 BETA — 3.1-beta5-atlas-009
+ASCEND 3.1 BETA — 3.1-beta5-fluid-010
 Test repository only: ascend-tracker-beta. Never deploy this package to ascend-tracker (production).
 
 UPDATE
 1. Keep the existing beta installed. Export a private JSON backup from More / Data & Backup.
 2. Connect to the network. More > Check for updates. Apply the update when prompted, preferably after finishing an active workout.
-3. Confirm ATLAS · BETA BUILD 009 under Settings > About. Existing storage key ascend.beta.v1 and schema version 1 remain unchanged. Do not clear storage or uninstall.
+3. Confirm FLUID · BETA BUILD 010 under Settings > About. Existing storage key ascend.beta.v1 and schema version 1 remain unchanged. Do not clear storage or uninstall.
 
 FUNCTIONAL COMPLETION
 - All 119 masterplan movements: authored written technique guides and original offline two-phase schematic pictograms. Selected linked public videos retain their original attribution. No video download is required for pictograms. Personal exercises use their own entered instructions; diagrams are not automatically invented for them.
@@ -14,6 +14,11 @@ FUNCTIONAL COMPLETION
 - Backup restore validates duplicate IDs, valid dates and active queue structure before confirmation; does not replace a currently active local workout or silently deduplicate. A storage failure restores in-memory state. Active session in a valid incoming backup resumes.
 - Masterplan, existing colors, personal records, legacy data key, known simulated Foundation exclusion, and previous offline update compatibility are preserved.
 - No automatic Cloud or ChatGPT synchronization. Export/share a snapshot yourself; preview/approve imported coach changes locally.
+
+FLUID 010 — USER-APPROVED BRAND
+- CONTOUR FLUID inline header mark and wordmark replace old double-slash logo.
+- Launcher, maskable, boot, favicon and Apple Touch icons are updated with new filenames. Manifest identity and storage unchanged.
+- Primary launcher uses Dark FLUID; system/launcher behavior and installed icon refresh must be checked on the actual device.
 
 ATLAS 009 — USER-APPROVED DESIGN
 - All 100 reviewed screens approved across R1–R3. No fictional review seed data in the runtime.

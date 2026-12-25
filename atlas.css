@@ -240,3 +240,15 @@ html[data-appearance=light] .r3-anatomy-zone[aria-pressed=true]{fill:#c779a2;str
 .r3-tech-orient small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:4px}
 .r3-tech-orient b{font-size:13px}
 .r3-tech-dialog .r3-watch{min-height:78px}
+
+
+/* CONTOUR FLUID — approved Brand R3. Scope: wordmark only; Atlas layouts and category tokens unchanged. */
+header #brand-home-rc2 .fluid-lockup{display:flex;align-items:center;gap:7px;line-height:1;color:#f3f2ef;max-width:100%}
+header #brand-home-rc2 .fluid-signet{display:block;width:29px;height:29px;flex-shrink:0;fill:currentColor;color:#cbdfa3}
+header #brand-home-rc2 .fluid-wordmark{display:block;width:105px;height:auto;fill:currentColor;min-width:0}
+html[data-appearance=light] header #brand-home-rc2 .fluid-lockup{color:#202723}
+html[data-appearance=light] header #brand-home-rc2 .fluid-signet{color:#405333}
+.live-active4 header #brand-home-rc2 .fluid-signet{width:23px;height:23px}
+.live-active4 header #brand-home-rc2 .fluid-wordmark{width:85px}
+@media(max-width:350px){header #brand-home-rc2 .fluid-signet{width:25px;height:25px}header #brand-home-rc2 .fluid-wordmark{width:89px}header #brand-home-rc2 .fluid-lockup{gap:5px}}
+@media(forced-colors:active){header #brand-home-rc2 .fluid-lockup,header #brand-home-rc2 .fluid-signet{color:CanvasText!important}}

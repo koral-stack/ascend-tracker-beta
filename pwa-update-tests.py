@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta5-atlas-009'
-ASSETS=['index.html','app.js','plan.js','guide-visuals.js','style.css','field.css','material.css','atlas.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
+NEW_CACHE='ascendbeta-3.1-beta5-fluid-010'
+ASSETS=['index.html','app.js','plan.js','guide-visuals.js','style.css','field.css','material.css','atlas.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp','icon-fluid-192.png','icon-fluid-512.png','icon-fluid-maskable-512.png','apple-touch-icon-fluid-180.png','favicon-fluid-48.png']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
     directory.mkdir()
@@ -69,9 +69,15 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('ASCEND_BUILD32')==NEW_CACHE
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             assert page.evaluate('state.settings.appearance4')=='light'
+            expect(page.locator('#brand-home-rc2 .fluid-signet')).to_be_visible()
+            assert page.evaluate("getComputedStyle(document.querySelector('.fluid-signet')).color")=='rgb(64, 83, 51)'
             assert page.evaluate('localStorage.getItem("ascend.v1")')=='production-sentinel'
             context.set_offline(True)
             page.reload()
+            assert page.evaluate("Promise.all(['icon-fluid-192.png','icon-fluid-512.png','icon-fluid-maskable-512.png','apple-touch-icon-fluid-180.png','favicon-fluid-48.png'].map(x=>fetch('./'+x).then(r=>r.ok))).then(xs=>xs.every(Boolean))")
+            if OLD_CACHE=='ascendbeta-3.1-beta5-atlas-009':
+                assert page.evaluate("fetch('./icon-signature-512.png').then(r=>r.ok)")
+                assert page.evaluate("fetch('./atlas.css?v=3.1-beta5-atlas-009').then(r=>r.text()).then(s=>s.includes('atlas-home44')&&!s.includes('fluid-lockup'))")
             page.wait_for_function(f'typeof ASCEND_BUILD32!=="undefined" && ASCEND_BUILD32==="{NEW_CACHE}"')
             assert page.evaluate('JSON.stringify({id:state.active.id,queue:state.active.queue,index:state.active.index,logs:state.active.logs,sessions:state.sessions})')==before
             # A fresh document opens Today; resume using the real user-facing action.
@@ -94,7 +100,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.active.logs[0].weight')==35
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
             page.evaluate("navigate('exerciseLibrary33')")
-            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-','ascendbeta-3.1-beta5-preview-','ascendbeta-3.1-beta5-field-','ascendbeta-3.1-beta5-material-','ascendbeta-3.1-beta5-matcha-')) else 119
+            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-','ascendbeta-3.1-beta5-preview-','ascendbeta-3.1-beta5-field-','ascendbeta-3.1-beta5-material-','ascendbeta-3.1-beta5-matcha-','ascendbeta-3.1-beta5-atlas-')) else 119
             expect(page.locator('.catalog-count33')).to_have_text(str(expected_count)+' exercises')
             if expected_count==120:
                 assert page.evaluate('exerciseByName33("Synthetic upgrade exercise").id')=='custom-ex-upgrade-fixture'
@@ -180,7 +186,7 @@ with TemporaryDirectory() as tmp:
                 assert page.evaluate("fetch('./material.css?v=3.1-beta5-material-007').then(r=>r.text()).then(s=>s.includes('--material-version:007'))"),'Old controlled client must still get its own versioned material CSS while offline'
 
             assert page.evaluate('getComputedStyle(document.querySelector("nav")).display==="flex"')
-            assert page.evaluate("caches.open('ascendbeta-3.1-beta5-atlas-009').then(c=>c.match('./atlas.css?v=3.1-beta5-atlas-009')).then(Boolean)")
+            assert page.evaluate("caches.open('ascendbeta-3.1-beta5-fluid-010').then(c=>c.match('./atlas.css?v=3.1-beta5-fluid-010')).then(Boolean)")
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')

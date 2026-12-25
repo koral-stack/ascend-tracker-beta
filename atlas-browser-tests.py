@@ -1,5 +1,6 @@
 """Approved Atlas UI on the real HTTP-served beta, with an empty isolated browser profile."""
 from playwright.sync_api import sync_playwright,expect
+import base64
 with sync_playwright() as pw:
  b=pw.chromium.launch(args=['--no-sandbox'])
  c=b.new_context(viewport={'width':393,'height':852},is_mobile=True,has_touch=True,reduced_motion='reduce')
@@ -7,8 +8,26 @@ with sync_playwright() as pw:
  p.on('dialog',lambda d:d.accept())
  p.goto('http://127.0.0.1:8765/')
  p.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
- assert p.evaluate("ASCEND_BUILD32")=='ascendbeta-3.1-beta5-atlas-009'
+ assert p.evaluate("ASCEND_BUILD32")=='ascendbeta-3.1-beta5-fluid-010'
  assert p.evaluate("KEY")=='ascend.beta.v1'
+ expect(p.locator('#brand-home-rc2 .fluid-signet')).to_be_visible()
+ expect(p.locator('#brand-home-rc2 .fluid-wordmark')).to_be_visible()
+ expect(p.locator('#brand-home-rc2 .slash')).to_have_count(0)
+ assert p.locator('#brand-home-rc2').get_attribute('aria-label')=='ASCEND — return to Home'
+ p.evaluate("state.settings.appearance4='dark';applyTheme4()")
+ assert p.evaluate("getComputedStyle(document.querySelector('.fluid-signet')).color")=='rgb(203, 223, 163)'
+ assert p.evaluate("fetch('./manifest.webmanifest').then(r=>r.json()).then(m=>m.id==='./?beta=1'&&m.icons.every(i=>i.src.startsWith('icon-fluid-'))&&m.icons.some(i=>i.purpose==='maskable'))")
+ for width in [320,350,393,430]:
+  p.set_viewport_size({'width':width,'height':852})
+  assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
+  assert p.locator('#brand-home-rc2').bounding_box()['height']>=44
+ p.set_viewport_size({'width':393,'height':852})
+ print('FLUID_HEADER_DARK='+base64.b64encode(p.locator('header').screenshot(type='jpeg',quality=92)).decode())
+ p.evaluate("state.settings.appearance4='light';applyTheme4()")
+ assert p.evaluate("getComputedStyle(document.querySelector('.fluid-signet')).color")=='rgb(64, 83, 51)'
+ assert p.evaluate("getComputedStyle(document.querySelector('.fluid-lockup')).color")=='rgb(32, 39, 35)'
+ print('FLUID_HEADER_LIGHT='+base64.b64encode(p.locator('header').screenshot(type='jpeg',quality=92)).decode())
+ p.evaluate("state.settings.appearance4='dark';applyTheme4()")
  assert p.evaluate('state.sessions.length+state.runs.length+state.checkins.length')==0
  assert p.evaluate('state.schemaVersion')==1
  assert p.evaluate('typeof atlasShow44')=='undefined'
@@ -17,6 +36,11 @@ with sync_playwright() as pw:
  p.locator('.atlas-home-action44 [data-id=today]').click()
  expect(p.locator('h1')).to_have_text('Today')
  expect(p.locator('nav')).to_be_visible()
+ for width in [320,393,430]:
+  p.set_viewport_size({'width':width,'height':852})
+  assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
+  assert p.evaluate("""() => {const a=document.querySelector('#brand-home-rc2').getBoundingClientRect();const b=document.querySelector('#network').getBoundingClientRect();return a.right<=b.left+1||!b.width}""")
+ p.set_viewport_size({'width':393,'height':852})
  p.locator('nav [data-tab=progress]').click()
  expect(p.locator('h1')).to_have_text('Progress')
  assert p.locator('.atlas-performance44 [data-tone42=running]').count()==1
@@ -74,6 +98,8 @@ with sync_playwright() as pw:
  before=p.evaluate('JSON.stringify(state.active)')
  c.set_offline(True)
  p.reload()
+ assert p.evaluate("Promise.all(['icon-fluid-192.png','icon-fluid-512.png','icon-fluid-maskable-512.png','apple-touch-icon-fluid-180.png','favicon-fluid-48.png'].map(x=>fetch('./'+x).then(r=>r.ok))).then(xs=>xs.every(Boolean))")
+ expect(p.locator('#brand-home-rc2 .fluid-signet')).to_be_visible()
  assert p.evaluate('JSON.stringify(state.active)')==before
  assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--material-identity-strength').trim()")=='#d5729d'
  p.evaluate("openExerciseGuide33(exerciseKeyForName('Cat-Cow'))")
