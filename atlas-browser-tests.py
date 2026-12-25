@@ -1,0 +1,79 @@
+"""Approved Atlas UI on the real HTTP-served beta, with an empty isolated browser profile."""
+from playwright.sync_api import sync_playwright,expect
+with sync_playwright() as pw:
+ b=pw.chromium.launch(args=['--no-sandbox'])
+ c=b.new_context(viewport={'width':393,'height':852},is_mobile=True,has_touch=True,reduced_motion='reduce')
+ p=c.new_page();errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
+ p.on('dialog',lambda d:d.accept())
+ p.goto('http://127.0.0.1:8765/')
+ p.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
+ assert p.evaluate("ASCEND_BUILD32")=='ascendbeta-3.1-beta5-atlas-009'
+ assert p.evaluate("KEY")=='ascend.beta.v1'
+ assert p.evaluate('state.sessions.length+state.runs.length+state.checkins.length')==0
+ assert p.evaluate('state.schemaVersion')==1
+ assert p.evaluate('typeof atlasShow44')=='undefined'
+ expect(p.locator('h1')).to_contain_text('Built to')
+ expect(p.locator('nav')).to_be_hidden()
+ p.locator('.atlas-home-action44 [data-id=today]').click()
+ expect(p.locator('h1')).to_have_text('Today')
+ expect(p.locator('nav')).to_be_visible()
+ p.locator('nav [data-tab=progress]').click()
+ expect(p.locator('h1')).to_have_text('Progress')
+ assert p.locator('.atlas-performance44 [data-tone42=running]').count()==1
+ assert p.locator('.atlas-performance44 [data-tone42=strength]').count()==1
+ p.evaluate("navigate('milestones4')")
+ expect(p.locator('.atlas-award44')).to_have_count(13)
+ p.evaluate("navigate('journeyRC2')")
+ expect(p.locator('.atlas-season-track44 span')).to_have_count(12)
+ p.locator('#brand-home-rc2').click()
+ expect(p.locator('h1')).to_contain_text('Built to')
+ p.evaluate("navigate('exerciseLibrary33')")
+ expect(p.locator('.exercise-result33 .exercise-thumb44 svg')).to_have_count(119)
+ p.locator('[data-action=r2-muscle-filter]').click()
+ expect(p.locator('.r3-anatomy svg')).to_have_count(2)
+ p.locator('dialog[open] [data-muscle=Core]').first.click()
+ p.locator('dialog[open] [data-muscle=Glutes]').first.click()
+ p.locator('[data-r2-apply]').click()
+ expect(p.locator('input[name=muscle]')).to_have_value('Core|Glutes')
+ assert p.locator('.exercise-result33').count()<119
+ p.evaluate("navigate('skills')")
+ expect(p.locator('.r2-garden h2')).to_have_text('Seedling')
+ for cat,names in p.evaluate('Object.entries(SKILLS)'):
+  p.evaluate('(k)=>navigate(k)','branch4_'+cat)
+  expect(p.locator('.r3-skill-row')).to_have_count(len(names))
+  expect(p.locator('.r3-skill-row .r3-skill-visual')).to_have_count(len(names))
+  p.locator('.r3-art-button').first.click()
+  a=p.locator('dialog[open] .r3-watch')
+  expect(a).to_be_visible()
+  assert a.get_attribute('href').startswith('https://')
+  p.locator('dialog[open] [data-r2-close]').click()
+  p.locator('.r3-skill-row select').first.select_option('focus')
+  assert p.evaluate('(k)=>state.skills[k]',cat+':'+names[0])=='focus'
+  for width in [320,393,430]:
+   p.set_viewport_size({'width':width,'height':852})
+   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(cat,width)
+ p.set_viewport_size({'width':393,'height':852})
+ p.evaluate("""() => {for (const [k,v] of Object.entries(SKILLS))for(const n of v.slice(0,Math.ceil(v.length*.74)))state.skills[k+':'+n]='achieved';save();navigate('skills')}""")
+ expect(p.locator('.r3-tree')).to_be_visible()
+ p.evaluate("navigate('restorelib3')")
+ expect(p.get_by_text('DOWNSHIFT',exact=True)).to_be_visible()
+ assert p.evaluate('RECOVERY_PLANS45.length')==3
+ assert p.evaluate('PLAN.length')==11
+ p.evaluate("navigate('run')")
+ p.locator('input[name=km]').fill('5')
+ p.locator('input[name=minutes]').fill('27.5')
+ expect(p.locator('[data-r2-pace]')).to_have_text('5:30')
+ p.evaluate("""() => {state.active=null;state.timer=null;startSession({get:k=>({id:'foundation',minutes:'60'})[k],has:()=>false});goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-7'));logSet({get:k=>({weight:'35',reps:'7',rir:'3',convention:'total',equipment31:'new',equipmentName31:'QA machine',equipmentStep31:'2.5',equipmentConvention31:'total'})[k]??null,has:()=>false});save();}""")
+ expect(p.locator('#current-exercise')).to_have_text('Machine Hip Thrust')
+ before=p.evaluate('JSON.stringify(state.active)')
+ c.set_offline(True)
+ p.reload()
+ assert p.evaluate('JSON.stringify(state.active)')==before
+ assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--material-identity-strength').trim()")=='#d5729d'
+ p.evaluate("openExerciseGuide33(exerciseKeyForName('Cat-Cow'))")
+ expect(p.locator('h1')).to_have_text('Cat-Cow')
+ expect(p.locator('.guide-pictogram41')).to_have_count(2)
+ assert p.evaluate('state.active.logs.length')==1
+ assert not errors,errors
+ b.close()
+ print('PASS: actual empty beta startup, landing, navigation, semantic colors, milestones/journey, anatomical muscle filter, all 95 skills, source actions, optional recovery, run pace, offline shell/guide/active workout persistence')

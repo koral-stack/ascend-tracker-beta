@@ -33,5 +33,7 @@ assert.equal(ascent.exerciseKey,elevate.exerciseKey);
 assert.notEqual(ascent.id,elevate.id);
 assert.deepEqual([ascent.sets,ascent.target,elevate.sets,elevate.target],[2,'5–6',3,'6–8']);
 for (const workout of current.plan) for (const exercise of workout.exercises) delete exercise.exerciseKey;
-assert.deepEqual(current,old,'Existing masterplan and skill tree must not change');
+const approvedTitles={'restore-a':'RESTORE A · HIP & ANKLE','restore-b':'RESTORE B · UPPER BODY','restore-c':'RESTORE C · FLEXIBILITY & CONTROL'};
+for(const w of current.plan){if(approvedTitles[w.id]){assert.equal(w.title,approvedTitles[w.id]);w.title=old.plan.find(x=>x.id===w.id).title;}}
+assert.deepEqual(current,old,'Existing exercise prescriptions and skill tree must not change');
 console.log('PASS: 133 unchanged workout slots; 119 stable exercise identities; shared keys and distinct contexts.');

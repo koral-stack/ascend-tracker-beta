@@ -1,6 +1,3 @@
-# ASCEND // 3.1 Beta · Build 005
+# ASCEND // Atlas 009 — approved beta
 
-Local-first, offline-capable workout tracker for HYBRID // ASCEND 2.1.
-**Beta only:** https://koral-stack.github.io/ascend-tracker-beta/
-
-See [release and test notes](README-BETA.txt). Production and the 11 masterplan modules remain unchanged. No account, cloud sync, athlete data or credentials are bundled.
+Local-first PWA for HYBRID // ASCEND 2.1. Install/update only in the ascend-tracker-beta repository. See README-BETA.txt for instructions and remaining physical-device checks.

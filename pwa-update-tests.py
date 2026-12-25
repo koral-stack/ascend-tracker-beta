@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent
 BASELINE=os.environ.get('ASCEND_BASELINE','a8a3091b4c674e68a99c26253072c57e5b3f7926')
 OLD_CACHE=os.environ.get('ASCEND_OLD_CACHE','ascendbeta-3.0-rc2-signature-final-02-001')
-NEW_CACHE='ascendbeta-3.1-beta5-matcha-008'
-ASSETS=['index.html','app.js','plan.js','guide-visuals.js','style.css','field.css','material.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
+NEW_CACHE='ascendbeta-3.1-beta5-atlas-009'
+ASSETS=['index.html','app.js','plan.js','guide-visuals.js','style.css','field.css','material.css','atlas.css','sw.js','manifest.webmanifest','chrome-reflection-39.svg','chrome-studio-40.webp']
 with TemporaryDirectory() as tmp:
     directory=Path(tmp)/'www'
     directory.mkdir()
@@ -94,7 +94,7 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate('state.active.logs[0].weight')==35
             assert page.evaluate('state.sessions[0].id')=='upgrade-history'
             page.evaluate("navigate('exerciseLibrary33')")
-            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-','ascendbeta-3.1-beta5-preview-','ascendbeta-3.1-beta5-field-','ascendbeta-3.1-beta5-material-')) else 119
+            expected_count=120 if OLD_CACHE.startswith(('ascendbeta-3.1-beta3-preview-','ascendbeta-3.1-beta4-preview-','ascendbeta-3.1-beta5-preview-','ascendbeta-3.1-beta5-field-','ascendbeta-3.1-beta5-material-','ascendbeta-3.1-beta5-matcha-')) else 119
             expect(page.locator('.catalog-count33')).to_have_text(str(expected_count)+' exercises')
             if expected_count==120:
                 assert page.evaluate('exerciseByName33("Synthetic upgrade exercise").id')=='custom-ex-upgrade-fixture'
@@ -114,6 +114,8 @@ with TemporaryDirectory() as tmp:
             expect(page.locator('form[data-form=set] [name=weight]')).to_have_value('')
             assert page.evaluate('state.active.logs.length')==2
             page.reload()
+            if not page.locator('#current-exercise').count():
+                page.evaluate("navigate('train')")
             expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
             assert page.evaluate('current().exerciseKey')=='ex-cable-glute-kickback'
             # Exercise feedback remains editable without losing the live workout while offline.
@@ -124,6 +126,8 @@ with TemporaryDirectory() as tmp:
             feedback.locator('button[type=submit]').click()
             assert page.evaluate('state.active.exerciseFeedback34[0].exerciseKey')=='ex-cable-glute-kickback'
             page.reload()
+            if not page.locator('#current-exercise').count():
+                page.evaluate("navigate('train')")
             expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
             assert page.evaluate('state.active.exerciseFeedback34[0].technique')=='controlled'
             # Coach import must reject any active workout change and preserve stored logs.
@@ -145,13 +149,13 @@ with TemporaryDirectory() as tmp:
             # The new permanent Home root must work offline after upgrading an active session.
             current_workout=page.evaluate('JSON.stringify(state.active)')
             page.locator('#brand-home-rc2').click()
-            expect(page.locator('h1')).to_have_text('Today')
+            expect(page.locator('h1')).to_contain_text('Built to')
             assert page.evaluate('history.state.depth')==0
-            page.locator('.field-session42 [data-action=resume]').click()
+            page.locator('.atlas-home-action44 [data-id=train]').click()
             expect(page.locator('#current-exercise')).to_have_text('Cable Glute Kickback')
             assert page.evaluate('JSON.stringify(state.active)')==current_workout
             page.go_back()
-            expect(page.locator('h1')).to_have_text('Today')
+            expect(page.locator('h1')).to_contain_text('Built to')
             assert page.evaluate('JSON.stringify(state.active)')==current_workout
             # Every masterplan guide must be available offline, including newly added guidance.
             page.evaluate("openExerciseGuide33(exerciseKeyForName('Cat-Cow'))")
@@ -176,6 +180,7 @@ with TemporaryDirectory() as tmp:
                 assert page.evaluate("fetch('./material.css?v=3.1-beta5-material-007').then(r=>r.text()).then(s=>s.includes('--material-version:007'))"),'Old controlled client must still get its own versioned material CSS while offline'
 
             assert page.evaluate('getComputedStyle(document.querySelector("nav")).display==="flex"')
+            assert page.evaluate("caches.open('ascendbeta-3.1-beta5-atlas-009').then(c=>c.match('./atlas.css?v=3.1-beta5-atlas-009')).then(Boolean)")
             assert not errors,errors
             browser.close()
             print('PASS: old client stays open; activation is not blocked; no forced reload; active workout and history survive explicit reload and offline logging.')

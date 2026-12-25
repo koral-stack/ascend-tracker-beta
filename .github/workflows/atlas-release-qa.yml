@@ -1,0 +1,63 @@
+name: ASCEND Atlas 009 Release QA
+on:
+  push:
+    branches: [atlas-release-2027]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  masterplan-and-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check app.js
+          node foundation-tests.cjs
+          node atlas-regression.cjs
+          git worktree add --detach /tmp/ascend-rc2 a8a3091b4c674e68a99c26253072c57e5b3f7926
+          ASCEND_SOURCE=/tmp/ascend-rc2 node tests.cjs
+          python3 generate-material.py
+          git diff --exit-code -- material.css
+  actual-app-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/ascend-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          python atlas-browser-tests.py
+  pwa-update-offline:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - baseline: 4bffa1ed52c4d5376158003905ae48a9c554c4ee
+            cache: ascendbeta-3.1-beta5-matcha-008
+          - baseline: a8a3091b4c674e68a99c26253072c57e5b3f7926
+            cache: ascendbeta-3.0-rc2-signature-final-02-001
+          - baseline: 12e2829f5d86ce2ed7d371542c148e0b3767e6fb
+            cache: ascendbeta-3.1-beta5-material-007
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: ${{ matrix.baseline }}
+          ASCEND_OLD_CACHE: ${{ matrix.cache }}

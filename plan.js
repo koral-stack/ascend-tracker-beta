@@ -206,14 +206,14 @@ Side Plank|1|20–30 sec/side|0|timeSide
 Hip Flexor Stretch|1|30 sec/side|0|timeSide
 Thoracic Rotation|1|5/side|0|side
 Relaxed Breathing|1|60 sec|0|time`]]),
-W('restore-a','RESTORE A','Mobility',15,'Lower body · Hips · Ankles', [['Mobility',`90/90 Hip Switch|2|6/side|0|side
+W('restore-a','RESTORE A · HIP & ANKLE','Mobility',15,'Lower body · Hips · Ankles', [['Mobility',`90/90 Hip Switch|2|6/side|0|side
 Adductor Rockback|1|10/side|0|side
 Cossack Squat|1|6/side|0|side
 Couch Stretch|1|45 sec/side|0|timeSide
 Half-Kneeling Hamstring Stretch|1|45 sec/side|0|timeSide
 Knee-to-Wall Ankle Mobilization|2|8/side|0|side
 Deep Squat Hold|2|30 sec|0|time`]]),
-W('restore-b','RESTORE B','Mobility',15,'Upper body · Thoracic spine · Wrists',[['Mobility',`Cat-Cow|1|8
+W('restore-b','RESTORE B · UPPER BODY','Mobility',15,'Upper body · Thoracic spine · Wrists',[['Mobility',`Cat-Cow|1|8
 Thread the Needle|1|6/side|0|side
 Open Book Rotation|1|6/side|0|side
 Shoulder CARs|1|5/side|0|side
@@ -221,7 +221,7 @@ Wall Slides|2|10
 Puppy Pose|2|30 sec|0|time
 Dead Hang|2|20–30 sec|0|time
 Wrist Flexion & Extension Rocks|1|60–120 sec|0|time`]]),
-W('restore-c','RESTORE C','Mobility',20,'Active flexibility · Stability',[['Mobility & strength',`Hip CARs|1|5/side|0|side
+W('restore-c','RESTORE C · FLEXIBILITY & CONTROL','Mobility',20,'Active flexibility · Stability',[['Mobility & strength',`Hip CARs|1|5/side|0|side
 Active Straight Leg Raise|2|6/side|0|side
 Seated Pike Compression Lift|2|8
 Seated Straddle Compression Lift|2|6
@@ -234,6 +234,22 @@ W('home-core','HOME CORE','Core',12,'Optional · Replaces another core finisher'
 Ab Wheel Rollout|2|6–10|60
 L-Sit|2|10–20 sec|45|time
 Dead Bug|2|6/side|30|side`]])];
+const RECOVERY_ONLY45=new Set(['recovery-downshift','recovery-desk-reset','recovery-leg-reset']);
+const RECOVERY_PLANS45=[
+ W('recovery-downshift','DOWNSHIFT','Mobility',8,'Slow breathing · gentle spine & hips',[['Cooldown',`90/90 Breathing|2|90 sec|0|time
+Cat-Cow|1|6|0|reps
+Open Book Rotation|1|5/side|0|side
+90/90 Hip Switch|1|5/side|0|side`]]),
+ W('recovery-desk-reset','DESK RESET','Mobility',10,'Gentle shoulders · wrists · thoracic rotation',[['Cooldown',`Cat-Cow|1|6|0|reps
+Open Book Rotation|1|6/side|0|side
+Wall Slides|1|6|0|reps
+Wrist Flexion & Extension Rocks|1|30 sec|0|time
+90/90 Breathing|1|90 sec|0|time`]]),
+ W('recovery-leg-reset','LEG RESET','Mobility',10,'Low-effort hips · calves · ankles',[['Cooldown',`90/90 Hip Switch|1|5/side|0|side
+Knee-to-Wall Ankle Mobilization|1|6/side|0|side
+Half-Kneeling Hamstring Stretch|1|20 sec/side|0|timeSide
+90/90 Breathing|1|90 sec|0|time`]])
+];
 const SKILLS={PULL:['Dead Hang','Active Hang','Scapular Pull-Up','Australian Row','Chin-Up','Neutral Grip Pull-Up','Pull-Up','Wide Pull-Up','Commando Pull-Up','Chest-to-Bar Pull-Up','Explosive Pull-Up','High Pull-Up','Archer Pull-Up','Typewriter Pull-Up','Towel Pull-Up','Weighted Pull-Up','L-Sit Pull-Up','Muscle-Up Transition','Bar Muscle-Up','Ring Muscle-Up','One Arm Pull-Up Progression','One Arm Pull-Up'],PUSH:['Incline Push-Up','Knee Push-Up','Push-Up','Close Grip Push-Up','Diamond Push-Up','Wide Push-Up','Decline Push-Up','Uneven Push-Up','Archer Push-Up','Typewriter Push-Up','Ring Push-Up','Planche Lean','Pseudo Planche Push-Up','Pike Push-Up','Ring Dips','Handstand Push-Up Progression','Handstand Push-Up','One Arm Push-Up Progression','One Arm Push-Up','Planche Push-Up'],HANDSTAND:['Wall Handstand','Wall Line Hold','Weight Shifts','Shoulder Taps','Toe Pulls','Kick-Ups','Freestanding Handstand','Walking Handstand','Press to Handstand','Handstand Push-Up','Deficit Handstand Push-Up'],CORE:['Hollow Hold','Hanging Knee Raise','Hanging Leg Raise','Toes-to-Bar','L-Sit','V-Sit','Compression Hold','Dragon Flag Negative','Dragon Flag','Manna'],'FRONT LEVER':['Tuck Front Lever','Advanced Tuck Front Lever','One Leg Front Lever','Straddle Front Lever','Full Front Lever','Front Lever Pull-Up'],'BACK LEVER':['German Hang','Skin The Cat','Tuck Back Lever','Advanced Tuck Back Lever','One Leg Back Lever','Straddle Back Lever','Full Back Lever'],PLANCHE:['Frog Stand','Crow Pose','Planche Lean','Tuck Planche','Advanced Tuck Planche','One Leg Planche','Straddle Planche','Full Planche','Planche Push-Up'],LOWER:['Assisted Pistol Squat','Box Pistol Squat','Counterweight Pistol Squat','Full Pistol Squat','Shrimp Squat','Nordic Curl'],'HUMAN FLAG':['Vertical Flag Hold','Tuck Human Flag','Straddle Human Flag','Human Flag']};
 
 // ASCEND 3.1 exercise catalogue. Explicit classifications, distinct exercise identities.

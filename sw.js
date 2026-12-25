@@ -1,7 +1,7 @@
 // ASCEND: install a complete versioned shell before activating; never force-reload open workouts.
-const CACHE='ascendbeta-3.1-beta5-matcha-008';
-const PREVIOUS=['ascendbeta-3.1-beta5-material-007','ascendbeta-3.1-beta5-field-006','ascendbeta-3.1-beta5-preview-005','ascendbeta-3.1-beta5-preview-004','ascendbeta-3.1-beta5-preview-003','ascendbeta-3.1-beta5-preview-002','ascendbeta-3.1-beta5-preview-001','ascendbeta-3.1-beta4-preview-002','ascendbeta-3.1-beta4-preview-001','ascendbeta-3.1-beta3-preview-003','ascendbeta-3.1-beta3-preview-002','ascendbeta-3.1-beta3-preview-001','ascendbeta-3.1-beta2-002','ascendbeta-3.1-beta2-001','ascendbeta-3.1-beta1-001','ascendbeta-3.0-rc2-signature-final-02-001'];
-const FILES=['./','./chrome-reflection-39.svg','./chrome-studio-40.webp','./index.html','./style.css?v=3.1-beta5-matcha-008','./field.css?v=3.1-beta5-matcha-008','./material.css?v=3.1-beta5-matcha-008','./plan.js?v=3.1-beta5-matcha-008','./guide-visuals.js?v=3.1-beta5-matcha-008','./app.js?v=3.1-beta5-matcha-008','./manifest.webmanifest','./icon-signature-192.png','./icon-signature-512.png','./icon-signature-maskable-512.png','./apple-touch-icon-signature.png','./favicon-signature-48.png'];
+const CACHE='ascendbeta-3.1-beta5-atlas-009';
+const PREVIOUS=['ascendbeta-3.1-beta5-matcha-008','ascendbeta-3.0-rc1-001','ascendbeta-3.1-beta5-material-007','ascendbeta-3.1-beta5-field-006','ascendbeta-3.1-beta5-preview-005','ascendbeta-3.1-beta5-preview-004','ascendbeta-3.1-beta5-preview-003','ascendbeta-3.1-beta5-preview-002','ascendbeta-3.1-beta5-preview-001','ascendbeta-3.1-beta4-preview-002','ascendbeta-3.1-beta4-preview-001','ascendbeta-3.1-beta3-preview-003','ascendbeta-3.1-beta3-preview-002','ascendbeta-3.1-beta3-preview-001','ascendbeta-3.1-beta2-002','ascendbeta-3.1-beta2-001','ascendbeta-3.1-beta1-001','ascendbeta-3.0-rc2-signature-final-02-001'];
+const FILES=['./','./chrome-reflection-39.svg','./chrome-studio-40.webp','./index.html','./style.css?v=3.1-beta5-atlas-009','./field.css?v=3.1-beta5-atlas-009','./material.css?v=3.1-beta5-atlas-009','./atlas.css?v=3.1-beta5-atlas-009','./plan.js?v=3.1-beta5-atlas-009','./guide-visuals.js?v=3.1-beta5-atlas-009','./app.js?v=3.1-beta5-atlas-009','./manifest.webmanifest','./icon-signature-192.png','./icon-signature-512.png','./icon-signature-maskable-512.png','./apple-touch-icon-signature.png','./favicon-signature-48.png'];
 const scoped=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
@@ -21,7 +21,7 @@ self.addEventListener('fetch',e=>{
   const own=await c.match(r);if(own)return own;
   // Old controlled documents may still request their exact versioned assets.
   const u=new URL(r.url);
-  if(u.searchParams.has('v')&&/\/(app\.js|guide-visuals\.js|plan\.js|style\.css|field\.css|material\.css)$/.test(u.pathname)){
+  if(u.searchParams.has('v')&&/\/(app\.js|guide-visuals\.js|plan\.js|style\.css|field\.css|material\.css|atlas\.css)$/.test(u.pathname)){
    const keys=await caches.keys();
    for(const name of PREVIOUS)if(keys.includes(name)){const hit=await (await caches.open(name)).match(r);if(hit)return hit;}
    return Response.error();
