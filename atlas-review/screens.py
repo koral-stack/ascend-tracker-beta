@@ -129,3 +129,13 @@ for g,items in GROUPS.items():
  GROUPS[g]=[(k,n,R2_NOTES.get(k,'Bewegungsspezifische vorhandene Miniaturen, sonst gekennzeichnetes Pfad-Symbol. Status bleibt manuell.' if k.startswith('branch4_') else d)) for k,n,d in items]
 
 GROUPS['05 · Performance'] += [('skills:seed','Skill garden · Seedling','Startzustand ohne bestätigte Skills; kleine Pflanze ohne Streak.'),('skills:canopy','Skill garden · Canopy','Grosser Baum bei vielen bestätigten Skills; exemplarischer, fiktiver Zustand.')]
+R3_NOTES={
+ 'exerciseLibrary33:muscles':'Anatomisch proportionierte weibliche Vorder- und Rückansicht, interaktive Muskelregionen mit Matcha/Pink. Mehrfachauswahl bleibt erhalten. MIT-Körpergrafik.',
+ 'skills:canopy':'Asymmetrischer, organisch verzweigter Baum mit holzigem Stamm, feinen Matcha-Blattgruppen und auf tatsächlich bestätigten Skills basierender Krone. Seedling und Sprout bleiben unverändert.'
+}
+for g,items in GROUPS.items():
+ GROUPS[g]=[(k,n,R3_NOTES.get(k,'Eigene bewegungsspezifische Illustrationen und eigener Technikaufruf pro Skill. Die externen Video-/Demonstrationsreferenzen öffnen die Originalquelle; Status bleibt manuell. Illustration dient der Orientierung, nicht der Formanleitung.' if k.startswith('branch4_') else d)) for k,n,d in items]
+GROUPS['06 · Skill pathways'] += [
+ ('branch4_PULL:technique','Pull · technique detail','Beispiel für das neue Detail-Sheet: individuelle Illustration, passende Originalreferenz und klare Trennung von Orientierung und Technik.'),
+ ('branch4_FRONT LEVER:technique','Front Lever · technique detail','Beispiel einer fortgeschrittenen Bewegung: Originalquelle online öffnen, individuelle Freigabe und Technikprüfung bleiben erforderlich.')
+]

@@ -62,18 +62,30 @@ with sync_playwright() as pw:
   page.locator('input[name=km]').fill('5')
   page.locator('input[name=minutes]').fill('27.5')
   assert page.locator('[data-r2-pace]').inner_text()=='5:30'
+ if group=='6':
+  for cat,names in page.evaluate('Object.entries(SKILLS)'):
+   page.evaluate('(k)=>atlasShow44(k)','branch4_'+cat)
+   assert page.locator('.r3-skill-row').count()==len(names)
+   assert page.locator('.r3-skill-row .r3-skill-visual').count()==len(names)
+   page.locator('.r3-skill-row .r3-art-button').first.click()
+   assert page.locator('dialog[open] .r3-watch').count()==1
+   page.locator('dialog[open] [data-r2-close]').click()
+   page.locator('.r3-skill-row select').first.select_option('focus')
+   assert page.locator('.r3-skill-row select').first.input_value()=='focus'
  if group=='5':
   page.evaluate("atlasShow44('skills:seed')")
   assert page.locator('.r2-garden h2').inner_text()=='Seedling'
   page.evaluate("atlasShow44('skills:canopy')")
   assert page.locator('.r2-garden h2').inner_text() in ['Canopy','Mature tree']
+  assert page.locator('.r3-tree ellipse').count()>100
  for k,n,desc in GROUPS[key]:
   try:
    page.evaluate('(k)=>atlasShow44(k)',k)
    page.wait_for_timeout(80)
    heading=page.locator('h1').first.inner_text() if page.locator('h1').count() else page.locator('#app').inner_text()[:70]
    assert 'could not be read' not in heading and heading.strip(),heading
-   if k=='exerciseLibrary33:muscles': assert page.locator('dialog[open] [data-muscle]').count()>20
+   if k=='exerciseLibrary33:muscles': assert page.locator('dialog[open] [data-muscle]').count()>20 and page.locator('.r3-anatomy svg').count()==2
+   if k.endswith(':technique'): assert page.locator('dialog[open] .r3-watch').count()==1
    if k=='live:video': assert heading=='Kettlebell Swing' and page.locator('dialog[open] [data-video]').count()==1
    if k=='workoutBuilder41:picker': assert page.locator('dialog[open] [data-r2-pick]').count()==119
    if k=='swap33': assert heading=='Swap exercise',heading

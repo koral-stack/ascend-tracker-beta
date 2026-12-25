@@ -37,6 +37,7 @@ function atlasShow44(key,light=false){
  const r={type:'page',tab:key};
  if(key.startsWith('preview:')){r.type='preview';r.tab='library';r.id=key.split(':')[1];}
  if(key==='exerciseLibrary33:muscles')r.tab='exerciseLibrary33';
+ if(key.endsWith(':technique')&&key.startsWith('branch4_'))r.tab=key.split(':')[0];
  if(key==='strength3')selectedExercise='Machine Hip Thrust';
  if(key==='workoutBuilder41:picker')r.tab='workoutBuilder41';
  if(['skills:seed','skills:canopy'].includes(key)){r.tab='skills';state.skills={};if(key==='skills:canopy')Object.entries(SKILLS).forEach(([cat,arr])=>arr.forEach((name,i)=>{if(i<Math.ceil(arr.length*.74))state.skills[cat+':'+name]='achieved'}));}
@@ -64,6 +65,8 @@ function atlasShow44(key,light=false){
  if(key==='exerciseLibrary33:muscles'){document.querySelector('[data-action=r2-muscle-filter]')?.click();document.querySelector('dialog[open] [data-muscle=Core]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}));document.querySelector('dialog[open] [data-muscle=Glutes]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
  if(key==='workoutBuilder41:picker')document.querySelector('[data-action=r2-picker]')?.click();
  if(key==='live:video')document.querySelector('[data-action=r2-live-video]')?.click();
+ if(key==='branch4_PULL:technique')skillTechnique46('Archer Pull-Up');
+ if(key==='branch4_FRONT LEVER:technique')skillTechnique46('Full Front Lever');
 }
 window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='atlas-screen'&&typeof e.data.key==='string')atlasShow44(e.data.key,!!e.data.light)});
 document.addEventListener('click',ev=>{const b=ev.target.closest?.('button');if(b&&(['snapshot','check-update32','export','import'].includes(b.dataset.action)||['coach35','backup3','install3'].includes(b.dataset.id))&&window.parent===window){/* sample-only forms remain local */}},true);

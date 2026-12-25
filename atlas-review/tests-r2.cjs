@@ -360,3 +360,11 @@ assert(run('pages3.recovery3().includes("r2-habit-grid")&&!checkin().includes("r
 assert(run('garden45().includes("SKILL GARDEN")'));
 assert(run('pages3.weeksummary().includes("r2-week-chart")'));
 console.log('PASS: R2 separate optional recovery templates, planner choices, canonical muscle filter, visual movement picker, explicit video references, pace display, separated habit tracker, actual skill garden and week charts.');
+assert.equal(run('Object.keys(atlasSkillRefs46).length'),92);
+assert.equal(run('Object.keys(A46).length'),92);
+assert.equal(run('Object.values(SKILLS).flat().length'),95);
+assert(run('Object.values(SKILLS).flat().every(n=>A46[n]&&atlasSkillRefs46[n]&&skillArt46(n).includes("r3-skill-visual"))'));
+assert.equal(run('new Set(Object.values(A46).map(x=>JSON.stringify(x))).size'),92);
+assert(run('Object.entries(SKILLS).every(([k,a])=>pages3["branch4_"+k]().match(/class="r3-skill-row"/g).length===a.length)'));
+assert(run('muscleMap45(false).includes("r3-anatomy")&&muscleMap45(true).includes("data-muscle=\\"Glutes\\"")'));
+console.log('PASS: R3 all 95 pathway entries, 92 distinct movement illustrations and source references, anatomical front and back map.');
