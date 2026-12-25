@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw:
  b=pw.chromium.launch(args=['--no-sandbox'])
  c=b.new_context(viewport={'width':393,'height':852},is_mobile=True,has_touch=True,reduced_motion='reduce')
- p=c.new_page();errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
+ p=c.new_page();p.set_default_timeout(10000);errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
  p.on('dialog',lambda d:d.accept())
  p.goto('http://127.0.0.1:8765/')
  p.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
@@ -31,8 +31,14 @@ with sync_playwright() as pw:
  expect(p.locator('.exercise-result33 .exercise-thumb44 svg')).to_have_count(119)
  p.locator('[data-action=r2-muscle-filter]').click()
  expect(p.locator('.r3-anatomy svg')).to_have_count(2)
- p.locator('dialog[open] [data-muscle=Core]').first.click()
- p.locator('dialog[open] [data-muscle=Glutes]').first.click()
+ # A group's bounding box may contain empty space between anatomical paths.
+ # Click an actual painted point, not the unpainted center of the SVG group.
+ core=p.locator('dialog[open] g[data-muscle=Core] path').first
+ core.scroll_into_view_if_needed()
+ xy=core.evaluate('''path=>{const b=path.getBBox(),m=path.getScreenCTM();for(let i=1;i<20;i++)for(let j=1;j<20;j++){const v=new DOMPoint(b.x+b.width*i/20,b.y+b.height*j/20);if(path.isPointInFill(v)){const q=v.matrixTransform(m);if(document.elementFromPoint(q.x,q.y)?.closest('[data-muscle=Core]'))return [q.x,q.y]}}throw Error('Missing clickable anatomical region')}''')
+ p.mouse.click(*xy)
+ expect(p.locator('dialog[open] button[data-muscle=Core]')).to_have_attribute('aria-pressed','true')
+ p.locator('dialog[open] button[data-muscle=Glutes]').click()
  p.locator('[data-r2-apply]').click()
  expect(p.locator('input[name=muscle]')).to_have_value('Core|Glutes')
  assert p.locator('.exercise-result33').count()<119
