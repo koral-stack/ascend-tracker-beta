@@ -1,0 +1,32 @@
+name: FLUID 010 final label and cache revision QA
+on:
+  push:
+    branches: [fluid-final-qa-2027]
+permissions:
+  contents: read
+jobs:
+  final-browser-and-upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright pillow
+      - run: python -m playwright install chromium
+      - run: |
+          node --check app.js
+          node atlas-regression.cjs
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/ascend-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          python atlas-browser-tests.py
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: 4e1eef7ef66c80d45be2a153d1db7b91ef509a7b
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-atlas-009
+      - run: python pwa-update-tests.py
+        env:
+          ASCEND_BASELINE: 21769b129b8d047eb2c387d8a3bec753221287fc
+          ASCEND_OLD_CACHE: ascendbeta-3.1-beta5-fluid-010

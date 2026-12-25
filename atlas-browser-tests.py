@@ -8,7 +8,7 @@ with sync_playwright() as pw:
  p.on('dialog',lambda d:d.accept())
  p.goto('http://127.0.0.1:8765/')
  p.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
- assert p.evaluate("ASCEND_BUILD32")=='ascendbeta-3.1-beta5-fluid-010'
+ assert p.evaluate("ASCEND_BUILD32")=='ascendbeta-3.1-beta5-fluid-010-r1'
  assert p.evaluate("KEY")=='ascend.beta.v1'
  expect(p.locator('#brand-home-rc2 .fluid-signet')).to_be_visible()
  expect(p.locator('#brand-home-rc2 .fluid-wordmark')).to_be_visible()
@@ -33,6 +33,10 @@ with sync_playwright() as pw:
  assert p.evaluate('typeof atlasShow44')=='undefined'
  expect(p.locator('h1')).to_contain_text('Built to')
  expect(p.locator('nav')).to_be_hidden()
+ p.locator('#settings42').click()
+ expect(p.get_by_text('ASCEND Fluid · Build 010',exact=True)).to_be_visible()
+ p.locator('#brand-home-rc2').click()
+ expect(p.locator('h1')).to_contain_text('Built to')
  p.locator('.atlas-home-action44 [data-id=today]').click()
  expect(p.locator('h1')).to_have_text('Today')
  expect(p.locator('nav')).to_be_visible()
