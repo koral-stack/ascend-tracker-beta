@@ -27,12 +27,16 @@ state.runs.push({id:'atlas-run',type:'Easy',date:dateAgo44(2),km:5.2,minutes:32,
 [0,3,7,12,15].forEach((n,i)=>state.checkins.push({id:'atlas-check-'+i,date:dateAgo44(n),sleep:7.5-i*.1,energy:8-i%2,recovery:7+i%2,soreness:2,weight:62+i*.15,fuel:'Adequate',notes:'Fictional review data',updatedAt:iso()}));
 state.skills['PULL:Dead Hang']='achieved';state.skills['PULL:Active Hang']='focus';
 state.skills['PUSH:Incline Push-Up']='achieved';state.skills['PUSH:Planche Lean']='focus';
+makePersonalWorkout41({title:'Hybrid technique',category:'Athletic',minutes:20,rows:[newPersonalRow41('ex-kb-swing'),newPersonalRow41('ex-bird-dog')]});
 collectAchievements36();let atlasFixture44=JSON.stringify(state);
 function atlasShow44(key,light=false){
- state=JSON.parse(atlasFixture44); state.settings.appearance4=light?'light':'dark';
- state.active=null;state.timer=null;depthBeta=0;pendingBeta=null;communityStep4=0;stampBeta({type:'page',tab:'welcomeRC2'},0,true);
+ document.querySelectorAll('dialog[open]').forEach(x=>x.close());state=JSON.parse(atlasFixture44); state.settings.appearance4=light?'light':'dark';
+ state.active=null;state.timer=null;filters33={q:'',muscle:'',equipment:'',discipline:'',difficulty:'',pattern:''};personalDraft41=null;habitOffset45=0;runningRange45=4;depthBeta=0;pendingBeta=null;communityStep4=0;stampBeta({type:'page',tab:'welcomeRC2'},0,true);
  const r={type:'page',tab:key};
  if(key.startsWith('preview:')){r.type='preview';r.tab='library';r.id=key.split(':')[1];}
+ if(key==='exerciseLibrary33:muscles')r.tab='exerciseLibrary33';
+ if(key==='workoutBuilder41:picker')r.tab='workoutBuilder41';
+ if(key==='live:video')r.tab='train';
  if(key==='exerciseGuide33'){r.id='ex-bird-dog'}
  if(key==='exerciseGuide33:swing'){r.tab='exerciseGuide33';r.id='ex-kb-swing';}
  if(key==='journal4'){journalId4='atlas-session-0'}
@@ -43,9 +47,9 @@ function atlasShow44(key,light=false){
  if(key==='edit-community'){r.type='edit';r.tab='history';r.kind='session';r.id='atlas-community'}
  if(key==='community:stations'){r.tab='community';communityStep4=1}
  if(key==='community:review'){r.tab='community';communityStep4=2}
- if(['live','live:timer','live:focus','finish','swap33'].includes(key)){
-  startSession({get:k=>({id:'foundation',minutes:'60',mode32:'full'})[k],has:()=>false});
-  goExercise4(state.active.queue.findIndex(q=>q.exerciseId==='foundation-7'));
+ if(['live','live:timer','live:focus','live:video','finish','swap33'].includes(key)){
+  startSession({get:k=>({id:key==='live:video'?'ignition':'foundation',minutes:'60',mode32:'full'})[k],has:()=>false});
+  goExercise4(state.active.queue.findIndex(q=>key==='live:video'?q.exerciseKey==='ex-kb-swing'||q.exerciseKey==='ex-kettlebell-swing':q.exerciseId==='foundation-7'));
   r.tab=key==='swap33'?'swap33':'train';if(key==='finish')r.type='finish';if(key==='swap33'){r.id=state.active.id;r.slotId=current().id;r.queueIndex=state.active.index;r.parentTab='train';}
   if(key==='live:focus')state.settings.focus42=true;if(key==='live:timer')startTimer(60,'REST TIMER');
  }
@@ -53,6 +57,9 @@ function atlasShow44(key,light=false){
  if(!routeOK(r))throw Error('Unknown screen '+key);
  if(key==='welcomeRC2')stampBeta(r,0,true);else stampBeta(r,1,depthBeta===1);
  if(key.startsWith('community:'))showCommunityStep4();
+ if(key==='exerciseLibrary33:muscles')document.querySelector('[data-action=r2-muscle-filter]')?.click();
+ if(key==='workoutBuilder41:picker')document.querySelector('[data-action=r2-picker]')?.click();
+ if(key==='live:video')document.querySelector('.r2-live-technique')?.setAttribute('open','');
 }
 window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='atlas-screen'&&typeof e.data.key==='string')atlasShow44(e.data.key,!!e.data.light)});
 document.addEventListener('click',ev=>{const b=ev.target.closest?.('button');if(b&&(['snapshot','check-update32','export','import'].includes(b.dataset.action)||['coach35','backup3','install3'].includes(b.dataset.id))&&window.parent===window){/* sample-only forms remain local */}},true);

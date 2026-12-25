@@ -92,3 +92,38 @@ for k in ['PULL','PUSH','HANDSTAND','CORE','FRONT LEVER','BACK LEVER','PLANCHE',
 ('legal3','Legal notice','Platzhalter kenntlich lassen; keine erfundenen Publisher-Daten.'),
 ('credits3','Changelog & licences','Versionshistorie und Medienherkunft transparent; Lizenzen unverändert erhalten.')
 ]}
+
+# R2 scope: carry over accepted screens, add new interactive states and only revised notes.
+GROUPS['01 · Einstieg & Plan'] += [('workoutBuilder41:picker','Movement picker','Durchsuchbare Bildliste im Sheet; die bisherige Eingabe bleibt erhalten.')]
+GROUPS['02 · Exercise & Training'] += [('exerciseLibrary33:muscles','Muscle map','Vorder- und Rückansicht mit Mehrfachauswahl und standardisierten Muskelgruppen. Anatomische Orientierung, keine medizinische Grafik.'),('live:video','Live · technique video','Video-Hilfe bei vorhandener Referenz, ohne den laufenden Satz zu verlassen.')]
+GROUPS['03 · Workout previews'] += [('preview:'+k,n,'Separate sanfte optionale Recovery-Routine, nicht automatisch eingeplant.') for k,n in [('recovery-downshift','DOWNSHIFT'),('recovery-desk-reset','DESK RESET'),('recovery-leg-reset','LEG RESET')]]
+R2_NOTES={
+ 'weeksummary':'Farbcodierte Aktivitätsminuten pro Tag und tatsächlicher Trainingsmix.',
+ 'libstrength':'Kurzer Kategorietext: Kraft und Progression.',
+ 'libathletic':'Kurzer Kategorietext: Speed, Power, Koordination.',
+ 'libcombat':'Kurzer Kategorietext: Technik, Footwork, Kondition.',
+ 'librestore':'Eindeutige Untertitel für die drei unveränderten Restore-Programme; kurze Beschreibung.',
+ 'restorelib3':'Drei eigenständige sanfte Routinen für Atmung, Schreibtisch und Beine; nicht zusätzlich verpflichtend.',
+ 'personalWorkouts41':'Kategorie und Planerzuordnung, mit Bestätigung bei Ersatz eines Tagesplans.',
+ 'workoutBuilder41':'Bewegungsauswahl mit Bild und Suche, Textliste bleibt optional.',
+ 'exerciseLibrary33':'Muskelgruppen per Körperkarte und Mehrfachauswahl, case-insensitive Filterung.',
+ 'exerciseGuide33':'Video zuerst: HSS Bird Dog, mit konkreten schriftlichen Formhinweisen; Quelle statt redundanter History.',
+ 'exerciseGuide33:swing':'Video zuerst: StrongFirst Swing Basics; konkrete Formhinweise, keine Piktogramme im Profil.',
+ 'live':'Aufklappbare Technik-Hilfe, redundanter Bestätigungstext entfernt.',
+ 'edit-run':'Pace wird aus Distanz und Zeit berechnet; Strava-Verbindung als nicht verbunden markiert.',
+ 'run':'Live berechnete Pace; Verbindungsentwurf mit Strava und NRC, keine simulierte Synchronisierung.',
+ 'checkin':'Eingabe getrennt von Verlauf; eigener Recovery Tracker als Link.',
+ 'recovery3':'14-Tage Habit-Ansicht und datierte Verlaufswerte, ohne Streak-Druck.',
+ 'strength3':'Notwendige Daten und Vergleichbarkeit behalten, Methodenhinweise zusammenfalten.',
+ 'skills3':'Organischer Skill-Garten wächst ausschließlich mit bestätigten Skills.',
+ 'running3':'Zeitraumauswahl, Distanz, gewichtete Durchschnittspace, Wochenbalken und Laufliste, ohne erfundene GPS-Splits.',
+ 'reviews3':'Visuelle Wochen- und Saison-Karten inklusive Trainingsrhythmus und Mix.',
+ 'skills':'Wachsender Garten und kompakte Skill-Pfade.',
+ 'skillattempt4':'Texte reduziert; gemessene Leistung bleibt erforderlich.',
+ 'roadmap4':'Mobile Pfadübersicht, kompakte visuelle Karten statt Textwänden.',
+ 'guide3':'Als nachrangige Hilfe unter About erhalten, nicht im Settings-Hub.',
+ 'install3':'Unter Hilfe in About erreichbar, damit Offline-Installation supportbar bleibt.',
+ 'credits3':'Unter Version & Lizenzen in About; Attribution bleibt erhalten.'
+}
+for g,items in GROUPS.items():
+ GROUPS[g]=[(k,n,R2_NOTES.get(k,'Bewegungsspezifische vorhandene Miniaturen, sonst gekennzeichnetes Pfad-Symbol. Status bleibt manuell.' if k.startswith('branch4_') else d)) for k,n,d in items]

@@ -51,6 +51,8 @@ with sync_playwright() as pw:
    page.wait_for_timeout(80)
    heading=page.locator('h1').first.inner_text() if page.locator('h1').count() else page.locator('#app').inner_text()[:70]
    assert 'could not be read' not in heading and heading.strip(),heading
+   if k=='exerciseLibrary33:muscles': assert page.locator('dialog[open] [data-muscle]').count()>20
+   if k=='workoutBuilder41:picker': assert page.locator('dialog[open] [data-r2-pick]').count()==119
    if k=='swap33': assert heading=='Swap exercise',heading
    if k=='finish': assert heading.startswith('Finish'),heading
    if k=='achievementReveal36': assert heading=='Achievement unlocked',heading
@@ -59,7 +61,7 @@ with sync_playwright() as pw:
    shot=Image.open(io.BytesIO(page.screenshot(type='jpeg',quality=78))).convert('RGB')
    shot=shot.resize((218,473),Image.Resampling.LANCZOS)
    out=io.BytesIO();shot.save(out,'JPEG',quality=62,optimize=True)
-   blocks=page.evaluate('''() => [...document.querySelectorAll('header,#app>*,nav:not([hidden]),#timer:not([hidden]),#resume42:not([hidden])')].map(e=>{let r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),tag:e.tagName.toLowerCase(),label:(e.matches('h1,h2,.field-heading42')?e.textContent.trim().slice(0,35):'')};}).filter(r=>r.w>0&&r.h>0&&r.y<852&&r.y+r.h>0).slice(0,23)''')
+   blocks=page.evaluate('''() => [...document.querySelectorAll('header,#app>*,nav:not([hidden]),#timer:not([hidden]),#resume42:not([hidden]),dialog[open]')].map(e=>{let r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),tag:e.tagName.toLowerCase(),label:(e.matches('h1,h2,.field-heading42')?e.textContent.trim().slice(0,35):'')};}).filter(r=>r.w>0&&r.h>0&&r.y<852&&r.y+r.h>0).slice(0,23)''')
    data.append(dict(key=k,name=n,note=desc,heading=heading,blocks=blocks,img=base64.b64encode(out.getvalue()).decode()))
    print('PASS_SCREEN',k,heading,flush=True)
   except Exception as e: print('FAIL_SCREEN',k,str(e),flush=True);raise

@@ -52,7 +52,7 @@ function initBeta(){
  $('#back').addEventListener('click',()=>{if(depthBeta&&!pendingBeta)h.back()});
 }
 
-const getPlan=id=>PLAN.find(w=>w.id===id)||personalWorkouts41().find(w=>w.id===id), activePlan=()=>state.active?.planSnapshot35||getPlan(state.active?.planId), records=()=>state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)).flatMap(s=>s.logs.map(l=>({...l,date:s.date,sessionId:s.id}))), byName=n=>records().filter(l=>l.name===n&&!l.warmup), sameName=(a,b)=>a===b;
+const getPlan=id=>PLAN.find(w=>w.id===id)||RECOVERY_PLANS45.find(w=>w.id===id)||personalWorkouts41().find(w=>w.id===id), activePlan=()=>state.active?.planSnapshot35||getPlan(state.active?.planId), records=()=>state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)).flatMap(s=>s.logs.map(l=>({...l,date:s.date,sessionId:s.id}))), byName=n=>records().filter(l=>l.name===n&&!l.warmup), sameName=(a,b)=>a===b;
 function weekStart(d=new Date()){d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);return localDate(d)}
 function weekNumber(){return seasonWeek221(today())}function dateParts(s){let [y,m,d]=s.split('-').map(Number);return[y,m-1,d]}
 function phase(w){return w>12?'Next season review':w===12?'ASSESS':w===4||w===8?'REVIEW':w<4?'REBUILD':w<8?'DEVELOP':'ASCEND'}function rirGoal(){let w=weekNumber();return w<=4?'3':w<=8?'2–3':'1–3'}
@@ -300,7 +300,7 @@ function ensure22(){state.planner??={};state.skillLogs??=[];state.settings??={};
 const select22=(label,name,options,value)=>`<label>${label}<select name="${name}">${options.map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
 const categories22=['Athletic','Strength','Combat','Mobility'];
 const dates22=(offset=weekOffset)=>Array.from({length:7},(_,i)=>{let d=parseDate(weekStart());d.setDate(d.getDate()+i+7*offset);return localDate(d)});
-const choices22=[['unplanned','Not planned'],['rest','Rest'],['run','NRC run'],['community','Community workout'],...PLAN.map(w=>[w.id,w.title])];
+const choices22=[['unplanned','Not planned'],['rest','Rest'],['run','NRC run'],['community','Community workout'],...PLAN.map(w=>[w.id,w.title]),...RECOVERY_PLANS45.map(w=>[w.id,w.title+' · Recovery'])];
 const default22=['foundation','ascent','rest','run','sculpt','elevate','strike'];
 function planned22(d){return state.planner[d]??(d<today()?'unplanned':default22[(parseDate(d).getDay()+6)%7])}
 function old_planner22(){return panel(`<h2>Weekly planner</h2><p>Change or replace sessions, not add missed workouts. Plans are not completed activities.</p>${form('planner22',dates22().map(d=>select22(new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),d,plannerChoices41(),planned22(d))+`<small>${esc(state.sessions.filter(s=>s.date===d).map(s=>s.title).concat(state.runs.filter(r=>r.date===d).map(r=>r.type+' run')).join(' · ')||'No activity logged')}</small>`).join('')+'<button class="primary full">SAVE WEEK</button>')}<small>Default preserves the previous app schedule ideas, not a coach-prescribed schedule. Keep a full rest day.</small>`)}
@@ -321,7 +321,7 @@ function readStationsBeta(fd){if(typeof fd.getAll!=='function')return null;let n
 function stationTextBeta(s){return [s.weight!=null?fmt(s.weight)+' kg'+(s.convention?' ('+s.convention+')':''):'',s.reps!=null?fmt(s.reps)+' reps':'',s.distance!=null?fmt(s.distance)+' m':'',s.seconds!=null?fmt(s.seconds)+' s':'',s.notes||''].filter(Boolean).join(' · ')}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.action==='station-add'){let list=$('#station-list');list.querySelectorAll('details').forEach(x=>x.open=false);list.insertAdjacentHTML('beforeend',stationBeta());let row=list.lastElementChild;row.open=true;draft2();row.scrollIntoView({block:'start',behavior:'smooth'})}if(b.dataset.action==='station-remove'){let row=b.closest('.station-beta');if(row&&confirm('Remove this station from the form?')){row.remove();draft2()}}});
 function edit22(s,kind){return `<h1>Edit ${esc(s.title||s.type)}</h1>${panel(form('edit22',`<input type="hidden" name="id" value="${esc(s.id)}"><input type="hidden" name="kind" value="${kind}">${field('Date','date','date',s.date,`required max="${today()}"`)}${field('Duration (min)','duration','number',kind==='run'?s.minutes:s.durationMinutes,'required min="1" max="1440"')}${kind==='run'?field('Distance (km)','km','number',s.km,'required min="0.01" step="0.01"'):''}${field('RPE','rpe','number',s.rpe??'','min="1" max="10"')}<label>Notes<textarea name="notes">${esc(s.notes||'')}</textarea></label><label>Physical complaints (optional)<textarea name="complaints">${esc(s.complaints||'')}</textarea></label>${kind==='session'?s.logs.map((l,i)=>`<details><summary>${esc(l.name)} · Set ${esc(l.set)}</summary>${['weight','assistance','reps','right','seconds','distance','rir'].filter(k=>l[k]!=null).map(k=>field(k,`log-${i}-${k}`,'number',l[k],`min="0" step="any" ${k==='rir'?'max="10"':''}`)).join('')}${l.bandNames?field('Resistance bands',`log-${i}-bands`,'text',l.bandNames,'required'):''}</details>`).join(''):''}<button class="primary full">SAVE CHANGES</button>`))}`}
-function weekLoadBeta(offset=0){let a=parseDate(weekStart());a.setDate(a.getDate()+offset*7);let b=new Date(a);b.setDate(b.getDate()+6);let start=localDate(a),end=localDate(b),limit=end>today()?today():end;let all=state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.date>=start&&s.date<=limit).map(s=>({m:s.durationMinutes,r:s.rpe,category:s.category,community:s.planId==='community'})).concat(state.runs.filter(r=>actualRecord36(r)&&r.date>=start&&r.date<=limit).map(r=>({m:r.minutes,r:r.rpe,category:'Running',community:false})));let rated=all.filter(x=>Number.isFinite(x.m)&&x.m>0&&Number.isFinite(x.r)&&x.r>=1&&x.r<=10),categories={Strength:0,Athletic:0,Running:0,Combat:0,Mobility:0};all.forEach(x=>{if(Object.hasOwn(categories,x.category))categories[x.category]++});return {start,end,minutes:all.reduce((a,x)=>a+(Number(x.m)||0),0),load:rated.reduce((a,x)=>a+x.m*x.r,0),rated:rated.length,total:all.length,categories,community:all.filter(x=>x.community).length}}
+function weekLoadBeta(offset=0){let a=parseDate(weekStart());a.setDate(a.getDate()+offset*7);let b=new Date(a);b.setDate(b.getDate()+6);let start=localDate(a),end=localDate(b),limit=end>today()?today():end;let all=state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.date>=start&&s.date<=limit).map(s=>({m:s.durationMinutes,r:s.rpe,category:s.category,community:s.planId==='community'})).concat(state.runs.filter(r=>actualRecord36(r)&&r.date>=start&&r.date<=limit).map(r=>({m:r.minutes,r:r.rpe,category:'Running',community:false})));let rated=all.filter(x=>Number.isFinite(x.m)&&x.m>0&&Number.isFinite(x.r)&&x.r>=1&&x.r<=10),categories={Strength:0,Athletic:0,Running:0,Combat:0,Mobility:0,Core:0};all.forEach(x=>{if(Object.hasOwn(categories,x.category))categories[x.category]++});return {start,end,minutes:all.reduce((a,x)=>a+(Number(x.m)||0),0),load:rated.reduce((a,x)=>a+x.m*x.r,0),rated:rated.length,total:all.length,categories,community:all.filter(x=>x.community).length}}
 function oldWorkloadBeta(){let weeks=[-3,-2,-1,0].map(weekLoadBeta),now=weeks[3];return panel(`<h2>Weekly workload</h2><div class="grid"><div class="metric"><small>Minutes this week</small><b>${fmt(now.minutes)}</b></div><div class="metric"><small>Session RPE load</small><b>${now.rated?fmt(now.load)+' AU':'—'}</b></div></div><p><small>${now.rated}/${now.total} activities rated · ${now.community} community · duration × RPE, arbitrary units. Missing RPE is not zero.</small></p><h3>Last four calendar weeks</h3><div class="scroll"><table><thead><tr><th>Week from</th><th>Activities</th><th>Minutes</th><th>Load (AU)</th><th>Rated</th></tr></thead><tbody>${weeks.map((w,i)=>`<tr><td>${esc(w.start)}${i===3?' *':''}</td><td>${w.total}</td><td>${fmt(w.minutes)}</td><td>${w.rated?fmt(w.load):'—'}</td><td>${w.rated}/${w.total}</td></tr>`).join('')}</tbody></table></div><p><small>* Current week is incomplete; totals represent logged activity only. Community sessions are included once by category. Not a readiness score or instruction to add volume.</small></p><div class="grid">${Object.entries(now.categories).map(([k,v])=>`<div class="metric"><small>${esc(k)}</small><b>${v}</b></div>`).join('')}</div>`)}
 function load22(){const {ss}=weekly(), runs=state.runs.filter(r=>actualRecord36(r)&&r.date>=weekStart()&&r.date<=today()), activities=ss.map(s=>({m:s.durationMinutes,r:s.rpe})).concat(runs.map(r=>({m:r.minutes,r:r.rpe})));return {minutes:activities.reduce((a,x)=>a+(Number(x.m)||0),0),load:activities.filter(x=>Number.isFinite(x.r)&&Number.isFinite(x.m)).reduce((a,x)=>a+x.m*x.r,0),rated:activities.filter(x=>Number.isFinite(x.r)&&Number.isFinite(x.m)).length,total:activities.length}}
 function analytics22(){let rows=records().filter(l=>!l.warmup&&l.name===selectedExercise),last=rows.at(-1),comp=rows.filter(l=>l.convention===last?.convention&&l.mode===last?.mode&&l.equipmentId===last?.equipmentId),groups=[...new Set(comp.map(l=>l.sessionId))].map(id=>comp.filter(l=>l.sessionId===id)),sum=a=>a.reduce((n,l)=>n+(l.weight||0)*((l.reps||0)+(l.right||0)),0),weighted=groups.filter(a=>a.some(l=>l.weight!=null&&l.reps!=null)),rir=groups.map(a=>{let v=a.filter(l=>l.rir!=null);return {date:a[0].date,value:v.length?v.reduce((n,l)=>n+l.rir,0)/v.length:null}}).filter(x=>x.value!=null),e=PLAN.flatMap(w=>w.exercises).find(e=>e.name===selectedExercise),load=load22();return workloadBeta()+panel(`<h2>Comparable exercise trends</h2>${last?`<p>${esc(selectedExercise)} · ${esc(last.convention||'unspecified convention')}</p>${pr22(groups)}<h3>Recorded load × reps</h3>${chart(weighted.map(a=>({date:a[0].date,value:sum(a)})).slice(-20),'Logged volume')}<small>Uses entered load, not inferred total dumbbell load; side reps summed. Compare identical conventions.</small><h3>Mean set RIR</h3>${chart(rir.slice(-20),'RIR')}<p>${e?esc(suggestion(e).message):'No programmed progression for this exercise.'}</p>`:'<p>No comparable working sets yet.</p>'}`)}
@@ -1470,10 +1470,10 @@ document.addEventListener('click',ev=>{
 });
 
 const personalBlocks41=['Movement prep','Main strength','Skill','Accessory','Cooldown'];
-const personalCategories41=['Strength','Athletic','Combat','Mobility'];
+const personalCategories41=['Strength','Athletic','Combat','Mobility','Core'];
 function personalWorkouts41(){return state.settings?.customWorkouts41||[];}
 function allWorkouts41(){return PLAN.concat(personalWorkouts41());}
-function basePlanForBackup41(o,id){return PLAN.find(w=>w.id===id)||(o.settings?.customWorkouts41||[]).find(w=>w.id===id);}
+function basePlanForBackup41(o,id){return PLAN.find(w=>w.id===id)||RECOVERY_PLANS45.find(w=>w.id===id)||(o.settings?.customWorkouts41||[]).find(w=>w.id===id);}
 function plannerChoices41(custom=personalWorkouts41()){return choices22.concat(custom.map(w=>[w.id,w.title+' · Personal']));}
 function validCustomWorkouts41(list,custom){
  if(list===undefined)return true;
@@ -1849,6 +1849,207 @@ decorateField42=function(){
  main.querySelectorAll('.journal4').forEach(el=>{const r=state.sessions.find(s=>s.id===el.dataset.id)||state.runs.find(s=>s.id===el.dataset.id);if(!r)return;el.dataset.tone42=recordTone42(r);if(!el.querySelector('.atlas-journal-badge44')){const label=document.createElement('span');label.className='atlas-journal-badge44';label.textContent=r.category||((state.runs.includes(r))?'Running':'Unassigned');el.prepend(label)}});
  if(tab==='exerciseGuide33'){const e=exerciseProfile33(routeBeta.id);if(e)main.dataset.tone42=e.disciplines.length===1?categoryTone43(e.disciplines[0]):'neutral';}
 };
+
+/* ATLAS R2 — review feedback, keeps all historical IDs and existing logs. */
+const catCopy45={'Strength':'Build strength, control and progressive overload.','Athletic':'Develop speed, power and coordination.','Combat':'Practice striking, footwork and conditioning.','Mobility & Core':'Move through range and build trunk control.'};
+libraryOld3=function(categories){
+ const title=categories?categories.join(' & '):'Workout library',items=PLAN.filter(w=>!RECOVERY_ONLY45.has(w.id)&&(!categories||categories.includes(w.category)));
+ return fieldHeading42(title,catCopy45[title]||'Choose your next workout.')+'<div class="field-workouts42">'+items.map(workoutCard42).join('')+'</div>';
+};
+pages3.restorelib3=()=>fieldHeading42('Recovery library','Gentle movement and breathing; stop before fatigue.')+
+ '<div class="field-workouts42">'+RECOVERY_PLANS45.map(w=>'<article class="r2-recovery-card" data-tone42="mobility">'+workoutCard42(w)+'<small>'+esc(w.description)+'</small></article>').join('')+'</div>'+
+ '<small>Optional low-effort routines · a rest day is still a valid choice.</small>';
+const recoverBase45=restore;
+restore=function(){return recoverBase45()+go3('Recovery library','restorelib3','Gentle reset routines');};
+const filterWorkoutsBase45=filterWorkouts42;
+filterWorkouts42=function(){
+ const q=libraryQuery42.toLowerCase().trim(),items=PLAN.filter(w=>!RECOVERY_ONLY45.has(w.id)&&(libraryFilter42==='All'||w.category===libraryFilter42)&&(!q||[w.title,w.category,w.description,...w.exercises.map(x=>x.name)].join(' ').toLowerCase().includes(q)));
+ return '<small class="field-result-count42">'+items.length+' '+(items.length===1?'workout':'workouts')+'</small>'+(items.length?'<div class="field-workouts42">'+items.map(workoutCard42).join('')+'</div>':'<div class="panel"><h3>No matching workouts</h3></div>');
+};
+const personalListBase45=personalListPage41;
+pages3.personalWorkouts41=()=>title3('Personal workouts')+btn('Create workout','personal-new41','primary full')+
+ (personalWorkouts41().length?personalWorkouts41().map(w=>'<section class="panel r2-personal" data-tone42="'+categoryTone43(w.category)+'"><small class="r2-chip">'+esc(w.category)+'</small><h2>'+esc(w.title)+'</h2><p>'+w.exercises.length+' exercises · '+w.minutes+' min</p>'+btn('Preview workout','preview','full','data-id="'+esc(w.id)+'"')+btn('Schedule in planner','r2-personal-plan','quiet full','data-id="'+esc(w.id)+'"')+btn('Copy & customize','personal-copy41','quiet full','data-id="'+esc(w.id)+'"')+'</section>').join(''):'<p>No personal workouts yet.</p>')+
+ '<small>Category determines your journal and analytics colors.</small>';
+const builderBase45=personalBuilderPage41;
+pages3.workoutBuilder41=()=>builderBase45().replace(/(<label>Movement<select name="key-(\d+)"[\s\S]*?<\/select><\/label>)/g,(_,label,index)=>{
+ const e=exerciseProfile33(personalDraft41.rows[Number(index)].key);
+ return '<div class="r2-movement-select">'+btn(thumb44(e)+'<span><small>Movement</small><b>'+esc(e?.name||'Choose movement')+'</b></span><span>›</span>','r2-picker','r2-movement-button','data-index="'+index+'"')+'<details><summary>Choose from text list</summary>'+label+'</details></div>';
+});
+function r2Dialog(title,content){
+ const d=document.createElement('dialog');d.className='sheet4 r2-dialog';d.innerHTML='<div class="row"><h2>'+esc(title)+'</h2><button type="button" class="quiet" data-r2-close aria-label="Close">×</button></div>'+content;document.body.append(d);
+ d.addEventListener('click',e=>{if(e.target.closest('[data-r2-close]'))d.close()});d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;
+}
+function r2MovementPicker(i,f){
+ const d=r2Dialog('Choose movement','<label>Search exercises<input type="search" data-r2-search placeholder="Name, equipment or muscle" autocomplete="off"></label><div class="r2-picker-list" data-r2-results></div>');
+ function refresh(){let list=exerciseFilter33({q:d.querySelector('[data-r2-search]').value});d.querySelector('[data-r2-results]').innerHTML=list.map(e=>'<button type="button" class="r2-movement-button" data-r2-pick="'+esc(e.id)+'">'+thumb44(e)+'<span><b>'+esc(e.name)+'</b><small>'+esc(e.muscles+' · '+e.equipment)+'</small></span><span>›</span></button>').join('')||'<p>No results</p>'}
+ refresh();d.addEventListener('input',refresh);d.addEventListener('click',ev=>{let b=ev.target.closest('[data-r2-pick]');if(!b)return;personalDraft41=readPersonalDraft41(f);const e=exerciseProfile33(b.dataset.r2Pick);personalDraft41.rows[i].key=e.id;personalDraft41.rows[i].target=defaultSwapTarget33(e);d.close();render();});
+}
+// Canonical muscle taxonomy, matching case-insensitively and avoiding free-text errors.
+const muscleNames45=['Chest','Shoulders','Rear deltoids','Biceps','Triceps','Forearms','Back','Core','Trunk','Serratus','Hips','Hip flexors','Glutes','Adductors','Quadriceps','Hamstrings','Calves','Ankles','Wrists','Grip','Breathing','Lower body','Whole body'];
+const canonMuscle45=s=>String(s||'').trim().toLowerCase();
+let muscleFilters45=new Set();
+const muscleFilterBase45=exerciseFilter33;
+exerciseFilter33=function(filters={}){
+ const chosen=filters.muscle===undefined?[]:String(filters.muscle||'').split('|').filter(Boolean).map(canonMuscle45);
+ const items=muscleFilterBase45({...filters,muscle:''});
+ return items.filter(e=>!chosen.length||e.muscles.split(' / ').some(v=>chosen.includes(canonMuscle45(v))));
+};
+function muscleMap45(back){
+ const paths=back?[
+ ['Back','M42 43 Q60 51 60 81 L48 96 36 79 32 53Z'],['Back','M78 43 Q60 51 60 81 L72 96 84 79 88 53Z'],
+ ['Rear deltoids','M34 42Q20 44 20 57L29 69 37 56Z'],['Rear deltoids','M86 42Q100 44 100 57L91 69 83 56Z'],
+ ['Triceps','M23 67L30 65 34 85 25 99 18 89Z'],['Triceps','M97 67L90 65 86 85 95 99 102 89Z'],
+ ['Glutes','M42 100Q60 92 59 122L39 132 34 116Z'],['Glutes','M78 100Q60 92 61 122L81 132 86 116Z'],
+ ['Hamstrings','M40 135L57 125 54 170 43 180 36 160Z'],['Hamstrings','M80 135L63 125 66 170 77 180 84 160Z'],
+ ['Calves','M42 187L55 187 53 215 47 225 40 210Z'],['Calves','M78 187L65 187 67 215 73 225 80 210Z']
+ ]:[
+ ['Chest','M40 45L57 48 57 70Q44 77 32 63Z'],['Chest','M80 45L63 48 63 70Q76 77 88 63Z'],
+ ['Shoulders','M35 42Q19 43 20 59L29 69 38 55Z'],['Shoulders','M85 42Q101 43 100 59L91 69 82 55Z'],
+ ['Biceps','M24 70L32 65 34 87 26 98 18 88Z'],['Biceps','M96 70L88 65 86 87 94 98 102 88Z'],
+ ['Forearms','M18 96L28 101 23 125 14 133 11 122Z'],['Forearms','M102 96L92 101 97 125 106 133 109 122Z'],
+ ['Core','M48 75L72 75 78 96 72 115 60 123 48 115 42 96Z'],
+ ['Hip flexors','M40 110L48 116 58 128 47 136 36 125Z'],['Hip flexors','M80 110L72 116 62 128 73 136 84 125Z'],
+ ['Adductors','M55 139L60 128 59 174 51 180Z'],['Adductors','M65 139L60 128 61 174 69 180Z'],
+ ['Quadriceps','M38 135L51 140 51 177 43 183 34 165Z'],['Quadriceps','M82 135L69 140 69 177 77 183 86 165Z'],
+ ['Calves','M43 190L54 190 51 221 43 225 39 206Z'],['Calves','M77 190L66 190 69 221 77 225 81 206Z']
+ ];
+ return '<div class="r2-muscle-body"><small>'+(back?'BACK':'FRONT')+'</small><svg viewBox="0 0 120 246" role="group" aria-label="'+(back?'Back':'Front')+' muscle regions"><path class="r2-body-outline" d="M47 29Q42 18 48 9Q60 0 72 9Q78 18 73 29L68 38Q98 35 103 58L112 122 115 140 107 144 95 131 83 100 89 128 83 175 82 221 87 238 67 238 61 218 60 173 59 218 53 238 33 238 38 221 37 175 31 128 37 100 25 131 13 144 5 140 8 122 17 58Q22 35 52 38Z"/>'+paths.map(([name,d])=>'<path tabindex="0" role="button" aria-label="'+esc(name)+'" aria-pressed="false" class="r2-muscle-zone" data-muscle="'+esc(name)+'" d="'+d+'"/>').join('')+'</svg></div>';
+}
+function chooseMuscles45(initial,done){
+ let selected=new Set(initial.map(canonMuscle45));const d=r2Dialog('Primary muscle groups','<div class="r2-muscle-maps">'+muscleMap45(false)+muscleMap45(true)+'</div><small>Tap regions or choose groups below · multiple selections</small><div class="r2-muscle-chips">'+muscleNames45.map(n=>'<button type="button" data-muscle="'+esc(n)+'" class="r2-muscle-chip" aria-pressed="false">'+esc(n)+'</button>').join('')+'</div><div class="row"><button type="button" class="quiet" data-r2-clear>Clear</button><button type="button" class="primary" data-r2-apply>Apply</button></div>');
+ function refresh(){d.querySelectorAll('[data-muscle]').forEach(x=>x.setAttribute('aria-pressed',String(selected.has(canonMuscle45(x.dataset.muscle)))));d.querySelector('[data-r2-apply]').textContent='Apply · '+selected.size;}
+ function toggle(el){let name=canonMuscle45(el.dataset.muscle);selected.has(name)?selected.delete(name):selected.add(name);refresh();}
+ d.addEventListener('click',e=>{const el=e.target.closest('[data-muscle]');if(el)toggle(el);if(e.target.closest('[data-r2-clear]')){selected.clear();refresh();}if(e.target.closest('[data-r2-apply]')){done(muscleNames45.filter(m=>selected.has(canonMuscle45(m))));d.close();}});
+ d.addEventListener('keydown',e=>{if(e.target.matches('path[data-muscle]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(e.target);}});refresh();
+}
+const libraryExerciseBase45=exerciseLibrary33;
+pages3.exerciseLibrary33=()=>libraryExerciseBase45().replace(/<label>Muscle group<select name="muscle"[\s\S]*?<\/select><\/label>/,'<input type="hidden" name="muscle" value="'+esc(filters33.muscle)+'">').replace(/(<details[^>]*><summary>Filter exercises<\/summary>)/,'<div class="r2-muscle-field">'+btn(filters33.muscle?esc(filters33.muscle.split('|').join(', ')):'Primary muscles · select groups','r2-muscle-filter','full')+'</div>$1').replace('<summary>Filter exercises</summary>','<summary>Equipment, discipline & more</summary>');
+// Keep the familiar Add exercise form, with optional standardized selection instead of typing.
+const customExerciseBase45=customExerciseForm33;
+pages3.customExercise33=()=>customExerciseBase45().replace(/<label>Primary muscles<input name="muscles"[^>]*><\/label>/,'<label>Primary muscles<input name="muscles" type="text" readonly required placeholder="Select one or more muscle groups"></label>'+btn('Select muscle groups','r2-muscle-custom','full'));
+// Video first, explicit opt-in via external player. No substitute footage for unknown exercises.
+const videos45={
+ 'ex-bird-dog':{name:'Hospital for Special Surgery · Bird Dog',url:'https://www.youtube.com/watch?v=xo7Qpb_NTKE',embed:'xo7Qpb_NTKE'},
+ 'ex-kb-swing':{name:'StrongFirst · Kettlebell Swing Basics',url:'https://www.youtube.com/watch?v=yHxcTn1UeAc',embed:'yHxcTn1UeAc'},
+ 'ex-kettlebell-swing':{name:'StrongFirst · Kettlebell Swing Basics',url:'https://www.youtube.com/watch?v=yHxcTn1UeAc',embed:'yHxcTn1UeAc'}
+};
+function r2Video(e,compact=false){
+ const v=videos45[e?.id],m=GUIDE_MEDIA38[e?.name];
+ if(!v&&!m)return compact?btn('Technique guide','exercise-guide33','quiet full','data-id="'+esc(e?.id||'')+'"'):'<div class="r2-video r2-video-empty"><span class="r2-play">▷</span><strong>Video not yet available</strong><small>Written instructions below.</small></div>';
+ const link=v?.url||m.url,name=v?.name||m.label;
+ return '<section class="r2-video '+(compact?'r2-video-compact':'')+'"><div class="r2-video-top">'+(v?btn('<span class="r2-play">▶</span><span><b>Watch technique</b><small>'+esc(name)+'</small></span>','r2-play-video','r2-video-play','data-video="'+esc(v.embed)+'"'):'<a class="r2-video-play" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer"><span class="r2-play">▶</span><span><b>Watch technique</b><small>'+esc(name)+'</small></span></a>')+'</div><div class="r2-video-foot"><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open original ↗</a><small>Online · source reference'+(m&&!v?' · '+esc(m.author)+' · '+esc(m.license):'')+'</small></div></section>';
+}
+guideAtlas44=function(e,g,drawing){
+ const ref=atlasRefs44[e.id],steps=ref?.steps?'<ol class="guide-steps44">'+ref.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<p>'+esc(g.description)+'</p>';
+ return r2Video(e)+'<section class="panel"><h2>How to perform</h2>'+steps+'</section><section class="panel atlas-cue44"><h2>Form checkpoints</h2><p>'+esc(ref?.check||g.cue)+'</p><h3>Avoid</h3><p>'+esc(g.error)+'</p></section>'+
+ '<details><summary>Variations & secondary muscles</summary><p>'+esc(g.variants||GUIDE_VARIANTS38[e.name]||'Choose a controlled range and record the exact setup.')+'</p><small>'+esc(g.secondary)+'</small></details>'+
+ (ref?'<small><a href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer">Written source · '+esc(ref.name)+' ↗</a></small>':'');
+};
+pages3.exerciseGuide33=()=>{
+ const e=exerciseProfile33(routeBeta.id);if(!e)return title3('Exercise not found')+go3('Exercise Library','exerciseLibrary33');
+ const g=EXERCISE_GUIDES38[e.id];
+ return title3(e.name,'Exercise profile')+(g?guideAtlas44(e,g,''):'<p>'+esc(e.description||'No detailed guide available.')+'</p>')+
+ '<div class="exercise-meta33"><small>Primary muscles</small><b>'+esc(e.muscles)+'</b><small>Equipment</small><b>'+esc(e.equipment)+'</b><small>Movement</small><b>'+esc(e.pattern)+'</b></div>'+
+ btn('Create personal workout with this exercise','personal-add41','full','data-id="'+esc(e.id)+'"')+(state.active?btn('Resume workout','resume','primary full'):'')+go3('Exercise Library','exerciseLibrary33');
+};
+const trainR2Base45=train;
+train=function(){
+ let h=trainR2Base45().replace('<p class="field-confirm42">Confirm actual values before saving.</p>',''),e=current(),profile=e&&exerciseProfile33(e.exerciseKey||e.exerciseId)||e&&exerciseByName33(e.name);
+ if(profile&&state.active&&!state.settings.focus42){
+ const marker='<div class="workcontrols3">';
+ h=h.replace(marker,'<details class="r2-live-technique"><summary>Exercise video & technique</summary>'+r2Video(profile,true)+btn('Full exercise guide','exercise-guide33','quiet full','data-id="'+esc(profile.id)+'"')+'</details>'+marker);
+ }
+ return h;
+};
+// Live calculated pace from actual distance and duration; stored values remain canonical.
+function paceCard45(km,minutes){return '<div class="r2-pace-card" data-tone42="running"><small>Average pace</small><strong data-r2-pace>'+esc(pace(minutes,km))+'</strong><span>min / km</span></div>'}
+function runConnections45(){return '<section class="panel r2-connections"><h2>Connected running</h2><div class="row"><b>Strava</b><span class="r2-chip">Not connected</span></div><small>Account authorization required for automatic import.</small>'+btn('Connection setup','r2-connect','full')+'<div class="row"><b>Nike Run Club</b><span class="r2-chip">Via Strava</span></div><a href="https://www.nike.com/help/a/connect-nrc-partner-apps-devices/app" target="_blank" rel="noopener noreferrer">Connect NRC to Strava ↗</a></section>'}
+const runBase45=run;
+run=function(){return runBase45().replace('<p>Follow your NRC plan; no automatic sync. Running is part of total workload.</p>','').replace('<label>Intervals / notes',paceCard45(null,null)+'<label>Intervals / notes')+runConnections45()};
+const editBase45=edit22;
+edit22=function(s,kind){let h=editBase45(s,kind);return kind==='run'?h.replace('required min="1" max="1440"','required min="0.1" max="1440" step="0.1"').replace('<label>Notes',paceCard45(s.km,s.minutes)+'<label>Notes')+runConnections45():h};
+function updatePace45(f){const box=f.querySelector('[data-r2-pace]');if(!box)return;const km=Number(f.elements.namedItem('km')?.value),m=Number((f.elements.namedItem('minutes')||f.elements.namedItem('duration'))?.value);box.textContent=km>0&&m>0?pace(m,km):'—';}
+document.addEventListener('input',e=>{const f=e.target.closest?.('form[data-form=run],form[data-form=edit22]');if(f)updatePace45(f)});
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest?.('[data-action]');if(!b)return;
+ if(b.dataset.action==='r2-personal-plan'){
+  const w=getPlan(b.dataset.id);if(!w)return;const d=r2Dialog('Schedule '+w.title,'<label>Date<input type="date" data-r2-plan-date value="'+today()+'"></label><small>Replaces the planned entry for this date. Does not log a completed workout.</small><button type="button" class="primary full" data-r2-schedule>Schedule workout</button>');
+  d.addEventListener('click',e=>{if(!e.target.closest('[data-r2-schedule]'))return;const date=d.querySelector('[data-r2-plan-date]').value;if(!dateValid35(date))return;const existing=planned22(date);if(existing!=='unplanned'&&existing!==w.id&&!confirm('Replace the existing plan for '+date+'?'))return;state.planner[date]=w.id;save();d.close();weekOffset=Math.round((parseDate(weekStart(parseDate(date)))-parseDate(weekStart()))/604800000);navigate('planner');toast('Workout scheduled')});
+ }
+ if(b.dataset.action==='r2-picker'){const f=b.closest('form');r2MovementPicker(Number(b.dataset.index),f)}
+ if(b.dataset.action==='r2-muscle-filter'){const f=b.closest('form');chooseMuscles45(filters33.muscle.split('|').filter(Boolean),names=>{f.elements.namedItem('muscle').value=names.join('|');updateExerciseFilters33(f);b.textContent=names.join(', ')||'Select muscle groups';})}
+ if(b.dataset.action==='r2-muscle-custom'){const f=b.closest('form'),el=f.elements.namedItem('muscles');chooseMuscles45(el.value.split(' / ').filter(Boolean),names=>{el.value=names.join(' / ');el.setCustomValidity(names.length?'':'Choose at least one muscle group.');})}
+ if(b.dataset.action==='r2-play-video'){
+  const id=b.dataset.video;if(!Object.values(videos45).some(x=>x.embed===id))return;
+  const d=r2Dialog('Technique video','<p>Loading this video contacts YouTube. Internet required.</p><button type="button" class="primary full" data-r2-load>Load video</button><a href="https://www.youtube.com/watch?v='+esc(id)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>');
+  d.addEventListener('click',e=>{const load=e.target.closest('[data-r2-load]');if(load){const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';frame.title='Exercise technique reference';frame.allow='fullscreen; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.className='r2-video-frame';load.replaceWith(frame);}});
+ }
+ if(b.dataset.action==='r2-connect')r2Dialog('Connect Strava','<p>This review does not connect to your account. The production integration requires a registered Strava application, OAuth consent and a secure token service.</p><p>NRC can share runs with Strava through Nike’s partner settings.</p><a href="https://www.nike.com/help/a/connect-nrc-partner-apps-devices/app" target="_blank" rel="noopener noreferrer">NRC partner setup ↗</a><a href="https://developers.strava.com/docs/authentication/" target="_blank" rel="noopener noreferrer">Strava authorization documentation ↗</a><button type="button" data-r2-close class="full">Back</button>');
+});
+// Data-driven visual reviews. No invented measurements or automatic performance grades.
+const actualActivities45=(start,end)=>state.sessions.filter(s=>actualRecord36(s)&&!isTestSession31(s)&&s.date>=start&&s.date<=end).map(s=>({date:s.date,tone:recordTone42(s),m:Number(s.durationMinutes)||0,r:s.rpe,name:s.title})).concat(state.runs.filter(r=>actualRecord36(r)&&r.date>=start&&r.date<=end).map(r=>({date:r.date,tone:'running',m:Number(r.minutes)||0,r:r.rpe,name:r.type+' run'})));
+const tones45=['strength','athletic','combat','running','mobility','core','neutral'];
+const toneLabel45=t=>t==='neutral'?'Other':t[0].toUpperCase()+t.slice(1);
+function mix45(acts){
+ const rows=tones45.map(t=>[t,acts.filter(a=>a.tone===t)]).filter(([,xs])=>xs.length);
+ return rows.length?'<div class="atlas-mix-bar44" role="img" aria-label="'+esc(rows.map(([t,x])=>toneLabel45(t)+' '+x.length+' activities').join(', '))+'">'+rows.map(([t,x])=>'<span data-tone42="'+t+'" style="flex:'+x.length+'"></span>').join('')+'</div><div class="atlas-mix-labels44">'+rows.map(([t,x])=>'<span data-tone42="'+t+'"><i></i>'+toneLabel45(t)+' · '+x.length+'</span>').join('')+'</div>':'<p>No recorded activity</p>';
+}
+function weekGraph45(acts,ds=dates22(0)){
+ const max=Math.max(1,...ds.map(d=>acts.filter(a=>a.date===d).reduce((n,a)=>n+a.m,0)));
+ return '<div class="r2-week-chart" role="img" aria-label="Training minutes per day">'+ds.map(d=>{const a=acts.filter(x=>x.date===d),minutes=a.reduce((n,x)=>n+x.m,0);return '<div class="r2-day-col"><small>'+fmt(minutes)+'</small><div class="r2-day-track"><div class="r2-day-fill" style="height:'+minutes/max*100+'%">'+a.map(x=>'<span data-tone42="'+x.tone+'" style="flex:'+Math.max(.1,x.m)+'" title="'+esc(x.name)+'"></span>').join('')+'</div></div><small>'+parseDate(d).toLocaleDateString('en-GB',{weekday:'short'})+'</small></div>'}).join('')+'</div>';
+}
+pages3.weeksummary=()=>{
+ const w=weekLoadBeta(0),acts=actualActivities45(w.start,today());
+ return fieldHeading42('Weekly summary',w.start+' – '+w.end)+'<section class="panel r2-week-overview"><div class="grid three">'+metric3('Activities',w.total)+metric3('Minutes',fmt(w.minutes))+metric3('Load AU',w.rated?fmt(w.load):'—')+'</div><h2>Training rhythm</h2>'+weekGraph45(acts)+'<h2>Session mix</h2>'+mix45(acts)+'</section>'+go3('Weekly planner','planner')+go3('Training journal','history')+go3('Workload','workload3');
+};
+const checkinBase45=checkin;
+checkin=function(){const html=checkinBase45(),i=html.indexOf('</form>');return (i>=0?html.slice(0,i+7)+'</section>':html)+go3('Recovery tracker','recovery3','Daily check-ins & trends');};
+let habitOffset45=0;
+function habitTracker45(){
+ const end=parseDate(today());end.setDate(end.getDate()+habitOffset45*14);const ds=Array.from({length:14},(_,i)=>{let d=new Date(end);d.setDate(d.getDate()-13+i);return localDate(d)});
+ const seen=ds.filter(d=>state.checkins.some(c=>c.date===d)).length;
+ const rows=[['sleep','Sleep'],['energy','Energy'],['recovery','Recovery'],['soreness','Soreness'],['weight','Weight']];
+ return '<section class="panel r2-habit"><div class="row"><h2>Check-in calendar</h2><span class="r2-chip">'+seen+' / 14 days</span></div><div class="row">'+btn('‹','r2-habit-prev','quiet','aria-label="Previous two weeks"')+'<small>'+ds[0].slice(5)+' – '+ds.at(-1).slice(5)+'</small>'+btn('›','r2-habit-next','quiet',habitOffset45===0?'disabled aria-label="Next two weeks"':'aria-label="Next two weeks"')+'</div><div class="r2-habit-grid"><div></div>'+ds.map(d=>'<small>'+parseDate(d).getDate()+'</small>').join('')+rows.map(([k,label])=>'<b>'+label+'</b>'+ds.map(d=>{const c=state.checkins.find(c=>c.date===d);let logged=Number.isFinite(c?.[k]);return '<span class="'+(logged?'r2-habit-filled':'')+'" title="'+esc(d+' · '+label+': '+(logged?c[k]:'not logged'))+'" aria-label="'+esc(d+' '+label+' '+(logged?c[k]:'not logged'))+'"></span>'}).join('')).join('')+'</div><small>Filled = value recorded; empty = no value. No streak penalty.</small></section>';
+}
+pages3.recovery3=()=>fieldHeading42('Recovery tracker','Daily check-ins & trends')+habitTracker45()+recovery22()+'<section class="panel"><h2>Recorded check-ins</h2>'+[...state.checkins].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(c=>'<div class="line"><b>'+esc(c.date)+'</b><small>Sleep '+fmt(c.sleep)+' h · Energy '+fmt(c.energy)+' · Recovery '+fmt(c.recovery)+'</small></div>').join('')+'</section>'+btn('Daily check-in','checkin','primary full');
+document.addEventListener('click',e=>{const a=e.target.closest?.('[data-action]')?.dataset.action;if(a==='r2-habit-prev'){habitOffset45--;render()}if(a==='r2-habit-next'&&habitOffset45<0){habitOffset45++;render()}});
+const strengthBase45=pages3.strength3;
+pages3.strength3=()=>strengthBase45().replace(/<small>([^<]*(?:Uses entered load|Not a|No estimated|Comparable only|not inferred)[^<]*)<\/small>/gi,'<details><summary>Method</summary><small>$1</small></details>');
+let runningRange45=4;
+pages3.running3=()=>{
+ const start=parseDate(weekStart());start.setDate(start.getDate()-(runningRange45-1)*7);const rs=state.runs.filter(r=>actualRecord36(r)&&r.date>=localDate(start)&&r.date<=today()).sort((a,b)=>a.date.localeCompare(b.date));
+ const km=rs.reduce((n,r)=>n+(Number(r.km)||0),0),minutes=rs.reduce((n,r)=>n+(Number(r.minutes)||0),0),valid=rs.filter(r=>r.km>0&&r.minutes>0),p=pace(valid.reduce((n,r)=>n+r.minutes,0),valid.reduce((n,r)=>n+r.km,0));
+ const weeks=Array.from({length:runningRange45},(_,i)=>{const a=new Date(start);a.setDate(a.getDate()+i*7);const b=new Date(a);b.setDate(b.getDate()+6);return {start:localDate(a),km:rs.filter(r=>r.date>=localDate(a)&&r.date<=localDate(b)).reduce((n,r)=>n+(Number(r.km)||0),0)}}),max=Math.max(1,...weeks.map(w=>w.km));
+ return fieldHeading42('Running','Performance & distance')+'<div class="pillrow">'+[4,8,12].map(n=>btn(n+' weeks','r2-run-range',n===runningRange45?'active':'','data-n="'+n+'"')).join('')+'</div><section class="r2-running-hero" data-tone42="running"><small>Total distance</small><h2>'+fmt(km)+' <span>km</span></h2><div class="grid three">'+metric3('Runs',rs.length)+metric3('Avg pace',p+' /km')+metric3('Time',fmt(minutes)+' min')+'</div></section><section class="panel"><h2>Distance by week</h2><div class="r2-run-bars">'+weeks.map(w=>'<div><small>'+fmt(w.km)+'</small><i style="height:'+Math.max(3,100*w.km/max)+'px"></i><small>'+w.start.slice(5)+'</small></div>').join('')+'</div></section><section class="panel"><h2>Pace trend</h2>'+chart(valid.map(r=>({date:r.date,value:r.minutes/r.km})),'Average pace · min/km')+'<small>Lower time per km means faster pace.</small></section><section class="panel"><h2>Recent runs</h2>'+rs.slice().reverse().slice(0,10).map(r=>'<button class="r2-run-row" data-action="journal4" data-id="'+esc(r.id)+'"><span><b>'+esc(r.type)+'</b><small>'+esc(r.date)+'</small></span><span><b>'+fmt(r.km)+' km</b><small>'+pace(r.minutes,r.km)+' /km</small></span></button>').join('')+'</section>'+btn('Log run','run','primary full')+runConnections45();
+};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-action=r2-run-range]');if(b){runningRange45=Number(b.dataset.n);render()}});
+pages3.reviews3=()=>{
+ const w=weekLoadBeta(0),weekly=actualActivities45(w.start,today()),season=actualActivities45(state.seasonStart,today()),total=season.reduce((n,r)=>n+r.m,0);
+ return fieldHeading42('Performance reviews','Your week and season at a glance')+
+ '<section class="panel r2-review-card"><small>THIS WEEK</small><h2>'+w.total+' activities</h2><div class="grid">'+metric3('Time',fmt(w.minutes)+' min')+metric3('Load AU',w.rated?fmt(w.load):'—')+'</div>'+weekGraph45(weekly)+mix45(weekly)+go3('Weekly summary','weeksummary')+'</section>'+
+ '<section class="panel r2-review-card"><small>SEASON TO DATE</small><h2>'+season.length+' activities</h2><div class="grid">'+metric3('Training time',fmt(total)+' min')+metric3('Weeks',weekNumber())+'</div>'+mix45(season)+'<h3>Recent weekly minutes</h3>'+bars3(4,'minutes')+go3('Athlete journey','journeyRC2')+'</section>'+go3('Workload','workload3');
+};
+// Visual skill garden: only explicitly achieved skills grow its branches.
+const branchArt45={PULL:'M12 12H84M48 28L48 54 48 68M48 35L30 12M48 35L66 12M48 68L38 89M48 68L58 89',PUSH:'M12 75H88M24 61L53 49 80 65M53 49L52 76M24 61L12 75',HANDSTAND:'M12 91H84M48 66L48 38 48 12M48 66L30 91M48 66L66 91M48 12L40 5M48 12L56 5',CORE:'M10 80H86M23 60L48 72 72 48M48 72L84 72M23 60L15 73', 'FRONT LEVER':'M14 13H82M28 34L56 41 83 41M28 34L28 13M28 34L42 13', 'BACK LEVER':'M14 13H82M69 34L41 41 14 41M69 34L69 13M69 34L54 13',PLANCHE:'M8 80H90M24 48L52 49 85 51M52 49L43 80M52 49L62 80',LOWER:'M9 85H89M41 25L47 52 42 77 27 85M47 52L71 53 86 68M41 35L19 49', 'HUMAN FLAG':'M18 5V93M18 19L42 36 64 36 88 36M18 64L43 36'};
+function artSkill45(cat){return '<svg class="r2-branch-art" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+branchArt45[cat]+'"/></svg>'}
+function skillStats45(){let cats=Object.entries(SKILLS),total=cats.reduce((n,[k,v])=>n+v.length,0),ach=cats.reduce((n,[k,v])=>n+v.filter(s=>state.skills[k+':'+s]==='achieved').length,0);return {cats,total,ach}}
+function garden45(){
+ const {cats,total,ach}=skillStats45(),ratio=ach/total,stage=ach===0?'Seedling':ratio<.25?'Sprout':ratio<.6?'Sapling':ratio<.9?'Canopy':'Mature tree';
+ const active=cats.map(([k,v])=>v.filter(s=>state.skills[k+':'+s]==='achieved').length),branches=active.map((n,i)=>{const direction=i%2===0?-1:1,level=Math.floor(i/2),x=120+direction*(40+level*14),y=147-level*26;if(!n)return '';return '<path d="M120 '+(188-level*23)+' Q'+(120+direction*15)+' '+(y+18)+' '+x+' '+y+'" stroke="#8fae73" stroke-width="'+(2+Math.min(5,n))+'" fill="none" stroke-linecap="round"/>'+Array.from({length:Math.min(8,n)},(_,j)=>'<ellipse cx="'+(x+direction*(j%3)*8)+'" cy="'+(y-Math.floor(j/3)*8)+'" rx="8" ry="15" transform="rotate('+(direction*32)+' '+(x+direction*(j%3)*8)+' '+(y-Math.floor(j/3)*8)+')" fill="'+['#b9d7a0','#99ba7d','#e3c2d0'][j%3]+'"/>').join('')}).join('');
+ return '<section class="r2-garden" data-tone42="athletic"><div><small>SKILL GARDEN</small><h2>'+stage+'</h2><b>'+ach+' / '+total+' achieved</b><div class="bar"><span style="width:'+100*ratio+'%"></span></div></div><svg viewBox="0 0 240 235" role="img" aria-label="'+stage+', '+ach+' of '+total+' skills achieved"><ellipse cx="120" cy="213" rx="72" ry="12" fill="#6c8c62" opacity=".18"/><path d="M120 210 Q114 180 120 '+(ach?Math.max(45,180-ratio*125):185)+'" stroke="#90ad76" stroke-width="'+(ach?4+ratio*10:4)+'" fill="none" stroke-linecap="round"/><ellipse cx="109" cy="185" rx="8" ry="15" fill="#b5cf9e" transform="rotate(-40 109 185)"/><ellipse cx="132" cy="181" rx="8" ry="15" fill="#d2e0b0" transform="rotate(40 132 181)"/>'+branches+'</svg><small>Grows with manually confirmed skills, not training streaks.</small></section>';
+}
+function skillPaths45(){
+ return '<div class="r2-skill-paths">'+Object.entries(SKILLS).map(([k,arr])=>{const n=arr.filter(s=>state.skills[k+':'+s]==='achieved').length;return '<button class="r2-skill-path" data-action="route3" data-id="branch4_'+esc(k)+'"><span class="r2-branch-icon">'+artSkill45(k)+'</span><span><b>'+esc(k)+'</b><small>'+n+' / '+arr.length+' achieved</small><div class="bar"><span style="width:'+100*n/arr.length+'%"></span></div></span><span>›</span></button>'}).join('')+'</div>';
+}
+skills=function(){return fieldHeading42('Skill tree','Your skill garden')+garden45()+fieldSection42('Pathways')+skillPaths45()+go3('Log skill attempt','skillattempt4')+go3('Skill roadmap','roadmap4')};
+pages3.skills3=()=>fieldHeading42('Calisthenics','Skill practice & development')+garden45()+btn('Explore skill tree','skills','primary full')+go3('Log skill attempt','skillattempt4')+'<section class="panel"><h2>Recent skill performance</h2>'+skillSummary34()+'</section>';
+pages3.roadmap4=()=>fieldHeading42('Skill roadmap','Pick a pathway')+skillPaths45()+go3('Log skill attempt','skillattempt4');
+pages3.skillattempt4=()=>title3('Skill attempts')+skillPage34().replace('<p>Workout sets are linked automatically after the session is saved. Record only separate practice below.</p>','').replace('<small>Skill mastery remains a manual decision. Different variations, equipment and unconfirmed historical attempts are not treated as equivalent.</small>','<small>Linked workout sets are recorded automatically; log separate practice here.</small>').replace('<h2>Performance by variation</h2>','<h2>Recent attempts</h2>');
+Object.entries(SKILLS).forEach(([cat,arr])=>{pages3['branch4_'+cat]=()=>fieldHeading42(cat,'Skill pathway')+'<section class="r2-path-hero" data-tone42="athletic">'+artSkill45(cat)+'<div><h2>'+arr.filter(s=>state.skills[cat+':'+s]==='achieved').length+' / '+arr.length+'</h2><small>Skills achieved</small></div></section><div class="r2-branch-list">'+arr.map(n=>{const key=cat+':'+n,e=exerciseByName33(n);return '<label class="r2-branch-row">'+(e?thumb44(e):'<span class="r2-path-icon" aria-label="Pathway symbol">'+artSkill45(cat)+'</span>')+'<span><b>'+esc(n)+'</b><select data-skill="'+esc(key)+'" aria-label="Status: '+esc(n)+'">'+['later','focus','achieved'].map(v=>'<option value="'+v+'" '+((state.skills[key]||'later')===v?'selected':'')+'>'+v+'</option>').join('')+'</select></span></label>'}).join('')+'</div>'+go3('Skill tree','skills')+go3('Skill roadmap','roadmap4');});
+const moreBase45=more;
+more=()=>moreBase45().replace(/<button[^>]+data-id="guide3"[\s\S]*?<\/button>/,'');
+const aboutBase45=pages3.about3;
+pages3.about3=()=>aboutBase45().replace(/(<button[^>]+data-id="install3"[\s\S]*?<\/button>)/,'<details><summary>Help & installation</summary>$1'+go3('Training guide','guide3')+'</details>').replace(/(<button[^>]+data-id="credits3"[\s\S]*?<\/button>)/,'<details><summary>Version history & licences</summary>$1</details>');
 
 window.visualViewport?.addEventListener('resize',syncKeyboardRC2);document.addEventListener('focusin',syncKeyboardRC2);document.addEventListener('focusout',()=>document.body.classList.remove('keyboard-open-rc2'));
 
