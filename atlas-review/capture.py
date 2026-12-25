@@ -72,6 +72,7 @@ with sync_playwright() as pw:
    page.locator('dialog[open] [data-r2-close]').click()
    page.locator('.r3-skill-row select').first.select_option('focus')
    assert page.locator('.r3-skill-row select').first.input_value()=='focus'
+  page.wait_for_timeout(3000)
  if group=='5':
   page.evaluate("atlasShow44('skills:seed')")
   assert page.locator('.r2-garden h2').inner_text()=='Seedling'
